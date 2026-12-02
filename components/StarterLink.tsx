@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 
-import { track } from "@/lib/analytics-events";
 import { STARTER_ID } from "@/lib/utils/generator-path";
 
 export type StarterPage = "repo" | "score";
@@ -18,15 +17,7 @@ function openStarter(): boolean {
 }
 
 /** A link to this page's starter AGENTS.md. A real `#` link, so it still jumps without JS. */
-export function StarterLink({
-  page,
-  className,
-  children,
-}: {
-  page: StarterPage;
-  className?: string;
-  children: React.ReactNode;
-}) {
+export function StarterLink({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     <a
       href={`#${STARTER_ID}`}
@@ -34,7 +25,6 @@ export function StarterLink({
       onClick={(e) => {
         if (!openStarter()) return;
         e.preventDefault();
-        track({ name: "starter_open", page });
         history.pushState(null, "", `#${STARTER_ID}`);
       }}
     >

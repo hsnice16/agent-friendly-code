@@ -2,6 +2,7 @@
 
 import { Fragment, type ReactNode } from "react";
 
+import { track } from "@/lib/analytics-events";
 import type { AgentFileShare } from "@/lib/utils/agent-instructions";
 import { GENERATOR_PATH, STARTER_ID } from "@/lib/utils/generator-path";
 import { SIZE_REPORT_PATH } from "@/lib/utils/report-path";
@@ -10,6 +11,7 @@ import { CopySnippet } from "./CopySnippet";
 import { InfoRow } from "./InfoRow";
 import { IntentLink } from "./IntentLink";
 import { Panel, PanelHeading } from "./Panel";
+import type { StarterPage } from "./StarterLink";
 
 /** An agent file with its link on the host resolved; null when the default branch is unknown. */
 type LinkedFile = { name: string; href: string | null; note: string | null };
@@ -26,6 +28,7 @@ export type Props = {
   examples: { href: string; label: string }[];
   /** A starter AGENTS.md, for a repo without a usable one. */
   starter?: string | null;
+  starterOn?: StarterPage;
   /** Server-rendered per-agent stubs; without them the starter links to the generator. */
   companions?: ReactNode;
 };
@@ -144,6 +147,7 @@ export function AgentInstructionsView({
   examplesHref,
   examples,
   starter,
+  starterOn,
   companions,
 }: Props) {
   return (
@@ -179,7 +183,14 @@ export function AgentInstructionsView({
         )}
       </dl>
       {starter && (
-        <details id={STARTER_ID} className="scroll-mt-20">
+        <details
+          id={STARTER_ID}
+          className="scroll-mt-20"
+          // Here rather than on the links to it: most visitors open the summary itself.
+          onToggle={(e) => {
+            if (e.currentTarget.open && starterOn) track({ name: "starter_open", page: starterOn });
+          }}
+        >
           {/* Padding, not flex, for the 44px tap target: a flex summary loses its disclosure marker. */}
           <summary className="cursor-pointer py-2.5 text-[13px] font-medium ink-link">Get a starter AGENTS.md</summary>
           <p className="m-0 mb-2 text-[13px] text-muted">

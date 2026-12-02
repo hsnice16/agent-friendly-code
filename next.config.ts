@@ -86,7 +86,7 @@ const config: NextConfig = {
       { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
       ...ALIAS_REDIRECT,
       ...BOARD_REDIRECTS,
-      // The per-pair pages were mostly template; their averages now sit on /agents.
+      // The per-pair pages were mostly template; /agents carries their averages.
       { source: "/compare/:pair*", destination: COMPARE_ANCHOR, permanent: true },
     ];
   },

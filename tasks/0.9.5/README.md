@@ -2,7 +2,7 @@
 
 **Status**: released
 
-Scoring, Live Score and content work since 0.9.4, including [03-search-demand-pages.md](../0.10.0/03-search-demand-pages.md). Cut as a patch so [0.10.0](../0.10.0/README.md) stays the maintainer opt-out and registry release. The scorer changed, so the action and skill release 0.1.10 alongside.
+Scoring, Live Score and content work since 0.9.4, including [03-search-demand-pages.md](./03-search-demand-pages.md). Cut as a patch so [0.10.0](../0.10.0/README.md) stays the maintainer opt-out and registry release. The scorer changed, so the action and skill release 0.1.10 alongside.
 
 ## Shipped
 

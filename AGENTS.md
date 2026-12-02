@@ -21,7 +21,7 @@ bun x tsc --noEmit
 bun run score <url|path>
 bun run seed           # reconcile data/rank.db with scripts/seed-list.ts, then rescore every seed
 bun run seed-packages  # only the /package page's popular-package chips (`seed` runs it too)
-bun run init-db        # optional: migrate an older DB (the schema also applies on open)
+bun run init-db        # optional: add the newer columns and indexes to an older DB (core tables apply on open)
 bun run audit-seeds    # forks / mirrors / archived / renamed / gone / stale seeds (needs GITHUB_TOKEN)
 bun run badge-adopters # repos whose README shows their own badge, on or off the board (needs GITHUB_TOKEN)
 bun run file-census    # agent-file paths across the board via the GitHub tree API (needs GITHUB_TOKEN)
@@ -54,6 +54,7 @@ lib/
   version.ts  app and sibling constants (APP_URL, SIBLING_VERSION, install snippets, OG defaults)
   changelog.ts, roadmap.ts  what /changelog and /roadmap render
 scripts/      CLI entry points (run with tsx)
+public/       README screenshots (demo/) and the IndexNow key file, which must match scripts/indexnow.ts
 proxy.ts      /language/<spelling> and the retired /language/<x>/agents → canonical hub
 tests/        node --test suites; fixtures/repo-meta/ holds recorded host API responses
 tasks/        per-version task files
@@ -78,7 +79,7 @@ data/agents-md-contents.json  what each board AGENTS.md / CLAUDE.md contains, de
 - **Markup-heavy parts render as client components fed data** (`SiteHeader`, `SiteFooter`, `NotFoundView`, and the `*View` files behind repo sections and hub tables). The RSC payload carries a server component's whole rendered tree but only a client component's props, and payload bytes are billed as ISR reads. The prerendered HTML is unchanged. The server wrapper trims rows to the fields rendered and resolves anything server-only, and text that is the same on every page stays out of props: a view looks up check labels and fix text in `lib/signal-text.ts` and check URLs with `check-slug.ts`. A view imports only client-safe modules: no `lib/scoring/signals`, `scorer`, `db`, `ai-policy` (the whole dataset) or `MODELS` (every agent's sources); `tests/client-boundary.test.ts` fails on one. A value other than a component, exported from a `"use client"` file, reaches the server as a reference, not the value; share it from a plain module (`stance-chip.ts`).
 - **One place per URL shape.** Build repo URLs with `lib/utils/repo-path.ts`, check URLs with `check-path.ts`, board URLs with `leaderboard-href.ts`, links to a file on its host with `repo-file-url.ts`, report URLs with `report-path.ts`; guide, contribute and generator URLs each have their own `*-path.ts`.
 - **Page metadata.** Static-page titles and descriptions live in `PAGE_COPY` (`lib/page-meta.ts`); a page whose title or description carries live counts builds them in `generateMetadata` from a `lib/` helper instead. Length caps come from `lib/utils/page-title.ts`. Next.js shallow-merges `openGraph` / `twitter`, so a page that sets either re-spreads `OG_DEFAULTS` / `TWITTER_DEFAULTS` and sets an image: `ogImage(path, alt)` (`lib/utils/og-image.ts`) for a card under `app/og/`, else `DEFAULT_OG_IMAGE`. The Organization / WebSite nodes render only on the home page (`lib/site-json-ld.ts` says why); elsewhere a publisher is `PUBLISHER_JSON_LD`.
-- **Indexing.** A board page is `/`, `/model/<id>` or `…/page/<n>`; a searched, filtered or sorted view is the same prerendered page re-cut in the browser, so its canonical is the board. `…/page/<n>` keeps its own canonical but is `noindex, follow` (`leaderboard-meta.ts`). Never a robots.txt `Disallow` for them, which would hide the canonical. Package pages are noindex and stay out of the sitemap. Training and bulk crawlers are kept off `/repo/`, `/topic/` and `/og/` (`app/robots.ts`).
+- **Indexing.** A board page is `/`, `/model/<id>` or `…/page/<n>`; a searched, filtered or sorted view is the same prerendered page re-cut in the browser, so its canonical is the board. `…/page/<n>` keeps its own canonical but is `noindex, follow` (`leaderboard-meta.ts`). Never a robots.txt `Disallow` for them, which would hide the canonical. Package pages are noindex and stay out of the sitemap. Training and bulk crawlers, and crawlers that send few visitors, are kept off `/repo/`, `/topic/` and `/og/` (`app/robots.ts`).
 - **Signal IDs** (`agents_md`, `tests`, …) are stable. Renaming one is a migration.
 - **Path lookups** in signals go through `firstExisting` / `firstFile` / `resolveRelative` / `resolveAllRelative` / `createResolver` (`helpers.ts`), or `findNear` (`nearby.ts`) for the root and one folder down, never `existsSync(join(…))`. They match case-insensitively (`readme.md`, `README.MD`) so Linux CI and macOS agree, and must not depend on `readdir` order.
 - **A signal that reads a file's contents** adds it to `lib/live-score/content-files.ts` (`NEAR_CONTENT_CANDIDATES` if it is read one folder down too). Live Score fetches only those, and scores any other file as empty.

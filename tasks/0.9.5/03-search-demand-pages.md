@@ -36,4 +36,4 @@ MCP config is out of scope for now.
 
 ## What shipped
 
-All pages above, released in [0.9.5](../0.9.5/README.md).
+All pages above, released in [0.9.5](./README.md).

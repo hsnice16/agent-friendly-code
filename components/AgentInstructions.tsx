@@ -5,6 +5,7 @@ import { repoFileUrl } from "@/lib/utils/repo-file-url";
 
 import { AgentInstructionsView } from "./AgentInstructionsView";
 import { CompanionFiles } from "./CompanionFiles";
+import type { StarterPage } from "./StarterLink";
 
 type RepoLocation = Parameters<typeof repoFileUrl>[0];
 
@@ -14,6 +15,7 @@ export function AgentInstructions({
   slug,
   repo,
   starter,
+  starterOn,
   companions = false,
   examples = [],
   longerThan,
@@ -22,6 +24,7 @@ export function AgentInstructions({
   slug: string;
   repo: RepoLocation;
   starter?: string | null;
+  starterOn?: StarterPage;
   /** Off on repo pages: crawlers read all of them, and the stubs are the same on each, so they link to one copy. */
   companions?: boolean;
   /** This repo's language and framework example pages. */
@@ -41,6 +44,7 @@ export function AgentInstructions({
       examplesHref={checkSubPath("agents_md", "examples")}
       examples={examples}
       starter={starter}
+      starterOn={starterOn}
       companions={companions ? <CompanionFiles /> : null}
     />
   );

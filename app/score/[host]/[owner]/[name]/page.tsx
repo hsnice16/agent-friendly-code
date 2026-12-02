@@ -218,7 +218,14 @@ export default async function LiveScorePage({
 
         {instructions && (
           <Section id="agent-instructions">
-            <AgentInstructions data={instructions} slug={slug} repo={repo} starter={starter} companions />
+            <AgentInstructions
+              data={instructions}
+              slug={slug}
+              repo={repo}
+              starter={starter}
+              starterOn="score"
+              companions
+            />
             {starter && <GeneratorCallout page="score" className="mt-4" starterOn="score" />}
           </Section>
         )}

@@ -372,6 +372,30 @@
   }
 }
 
+/* The agent pills. Wrapped, they fill several rows on a phone and push the
+   board below the fold, so there they scroll sideways, faded at the edge to say so. */
+@utility pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+
+  @media (width < 40rem) {
+    /* The offsetParent BoardAgentPills measures the active pill against. */
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--spacing) * -3);
+    padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+    mask-image: linear-gradient(to right, transparent, black calc(var(--spacing) * 3), black calc(100% - var(--spacing) * 6), transparent);
+
+    & > * {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+}
+
 /* A link inside muted prose: set apart by weight and a darker ink, not a rule under it. */
 @utility prose-link {
   font-weight: var(--font-weight-medium);
@@ -844,7 +868,7 @@
   }
 }
 
-/* The Live Score prompt, on the home page and repo pages. */
+/* The Live Score prompt and the AGENTS.md generator call to action. */
 @utility callout {
   border-radius: var(--radius-xl);
   border: 1px solid color-mix(in oklab, var(--color-tip) 40%, transparent);

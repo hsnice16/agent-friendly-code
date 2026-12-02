@@ -4,6 +4,7 @@ import type { LeaderboardView } from "@/lib/leaderboard-view";
 import type { LeaderboardStats } from "@/lib/types/db";
 import { checkSubPath } from "@/lib/utils/check-path";
 import { GENERATOR_PATH } from "@/lib/utils/generator-path";
+import { GUIDE_PATH } from "@/lib/utils/guide-path";
 import { PACKAGE_PATH } from "@/lib/utils/package-path";
 import { APP_VERSION } from "@/lib/version";
 
@@ -94,15 +95,20 @@ export function HomeLeaderboard({ view, stats }: Props) {
           <IntentLink href="/skill" className={CTA}>
             agent skill
           </IntentLink>{" "}
-          locally, add the{" "}
+          locally, or add the{" "}
           <IntentLink href="/action" className={CTA}>
             GitHub Action
           </IntentLink>{" "}
-          to score every pull request, or read{" "}
+          to score every pull request. Making your own repo agent-friendly? Start with the{" "}
+          {/* Worded like the searches that land here wanting the guide hub. */}
+          <IntentLink href={GUIDE_PATH} className={CTA}>
+            agent-friendly codebase best practices
+          </IntentLink>{" "}
+          and{" "}
           <IntentLink href={checkSubPath("agents_md", "examples")} className={CTA}>
             AGENTS.md examples
-          </IntentLink>{" "}
-          from popular repos.
+          </IntentLink>
+          .
         </p>
       </PageHeader>
 

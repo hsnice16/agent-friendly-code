@@ -34,6 +34,12 @@ const BULK_LIMITED = [
   "cohere-training-data-crawler",
 ];
 
+// Crawlers that send few or no visitors, kept to the hubs like the bulk
+// crawlers: nearly every /repo/ fetch misses the CDN and is billed as an ISR
+// read. GoogleOther does R&D crawls and doesn't feed Search; meta-webindexer
+// feeds Meta AI answers, which can still cite the guides and hubs.
+const LOW_RETURN = ["GoogleOther", "meta-webindexer", "YandexBot", "Baiduspider"];
+
 // /score/* is unbounded — one URL per repo that exists anywhere — and its card
 // at /og/score/* can start a live score. Re-cut board URLs aren't disallowed: a
 // blocked URL's canonical is never read.
@@ -64,7 +70,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "*", allow: ALLOW, disallow: DISALLOW },
       { userAgent: AI_ANSWER_BOTS, allow: ALLOW, disallow: DISALLOW },
       { userAgent: LINK_PREVIEW, allow: ALLOW, disallow: PREVIEW_DISALLOW },
-      { userAgent: BULK_LIMITED, allow: ALLOW, disallow: BULK_DISALLOW },
+      { userAgent: [...BULK_LIMITED, ...LOW_RETURN], allow: ALLOW, disallow: BULK_DISALLOW },
       { userAgent: BLOCKED, disallow: "/" },
     ],
   };

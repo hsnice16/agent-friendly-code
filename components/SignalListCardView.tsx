@@ -52,10 +52,7 @@ export function SignalListCardView({ variant, ids, empty, starterOn }: Props) {
                 {SIGNAL_TEXT[id].label}
               </IntentLink>
               {starterOn && id === "agents_md" && (
-                <StarterLink
-                  page={starterOn}
-                  className="ml-auto shrink-0 text-[13px] font-medium text-tip hover:text-ink"
-                >
+                <StarterLink className="ml-auto shrink-0 text-[13px] font-medium text-tip hover:text-ink">
                   Draft one ↓
                 </StarterLink>
               )}

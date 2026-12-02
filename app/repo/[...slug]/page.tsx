@@ -197,6 +197,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
               slug={slug}
               repo={repo}
               starter={starter}
+              starterOn="repo"
               examples={exampleLinksForRepo(agentsMd, repo)}
               longerThan={ownLength == null ? undefined : longerThan(ownLength, agentsMd.rows)}
             />

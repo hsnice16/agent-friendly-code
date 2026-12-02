@@ -19,8 +19,17 @@ describe("robots", () => {
     }
   });
 
-  it("keeps training crawlers and AI indexes off repo and topic pages but not the guides", () => {
-    for (const agent of ["ShapBot", "GPTBot", "ClaudeBot", "ExaSearchBot"]) {
+  it("keeps training, AI-index and low-return crawlers off repo and topic pages but not the guides", () => {
+    for (const agent of [
+      "ShapBot",
+      "GPTBot",
+      "ClaudeBot",
+      "ExaSearchBot",
+      "GoogleOther",
+      "meta-webindexer",
+      "YandexBot",
+      "Baiduspider",
+    ]) {
       const disallow = [ruleFor(agent)?.disallow].flat();
       for (const path of ["/repo/", "/topic/", "/api/", "/score/"])
         assert.ok(disallow.includes(path), `${agent} ${path}`);
@@ -33,6 +42,10 @@ describe("robots", () => {
     for (const agent of ["*", "Twitterbot", "PerplexityBot"]) {
       assert.ok(![ruleFor(agent)?.disallow].flat().includes("/og/"), agent);
     }
+  });
+
+  it("leaves the search crawlers that send visitors on the default rules", () => {
+    for (const agent of ["Googlebot", "Bingbot", "DuckDuckBot"]) assert.equal(ruleFor(agent), undefined, agent);
   });
 
   it("lets answer engines read repo pages", () => {

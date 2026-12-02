@@ -39,7 +39,7 @@ export function GeneratorCallout({
       {starterOn ? (
         <>
           <OpenStarterOnHash />
-          <StarterLink page={starterOn} className={BUTTON}>
+          <StarterLink className={BUTTON}>
             Show the draft
             <ArrowUp size={14} weight="bold" aria-hidden="true" className={`${ICON} group-hover:-translate-y-0.5`} />
           </StarterLink>
