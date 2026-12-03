@@ -191,7 +191,7 @@
     "https://github.com/pytorch/pytorch": {"agentsMd":["2026-07-21","2026-07-21"],"agentSkills":["2026-10-24","2026-10-24"]},
     "https://github.com/qdrant/qdrant": {"claudeMd":["2026-06-17","2026-10-21","2026-10-20"]},
     "https://github.com/quarkusio/quarkus": {"agentsMd":["2026-08-25","2026-08-25"],"agentSkills":["2026-10-24","2026-10-24"]},
-    "https://github.com/questdb/questdb": {"claudeMd":["2026-06-17","2026-06-17"]},
+    "https://github.com/questdb/questdb": {"agentsMd":["2026-06-17","2026-12-03","2026-12-01"],"claudeMd":["2026-06-17","2026-06-17"]},
     "https://github.com/qwenlm/qwen-code": {"agentsMd":["2026-07-21","2026-07-21"]},
     "https://github.com/rails/rails": {"agentsMd":["2026-05-08","2026-05-08"]},
     "https://github.com/ray-project/ray": {"agentsMd":["2026-04-24","2026-07-14","2026-07-10"]},

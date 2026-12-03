@@ -158,6 +158,7 @@
     {"date":"2026-11-27","repos":434,"withFile":260,"agentsMd":238,"claudeMd":18,"medianChars":7104,"geminiMd":7,"cursorRules":23,"agentSkills":77,"openhandsSetup":2,"aiderConf":1},
     {"date":"2026-11-28","repos":434,"withFile":260,"agentsMd":238,"claudeMd":18,"medianChars":7104,"geminiMd":7,"cursorRules":23,"agentSkills":78,"openhandsSetup":2,"aiderConf":1},
     {"date":"2026-11-29","repos":434,"withFile":260,"agentsMd":238,"claudeMd":18,"medianChars":7104,"geminiMd":7,"cursorRules":23,"agentSkills":78,"openhandsSetup":2,"aiderConf":1},
-    {"date":"2026-12-01","repos":434,"withFile":262,"agentsMd":240,"claudeMd":18,"medianChars":7115,"geminiMd":7,"cursorRules":23,"agentSkills":78,"openhandsSetup":2,"aiderConf":1}
+    {"date":"2026-12-01","repos":434,"withFile":262,"agentsMd":240,"claudeMd":18,"medianChars":7115,"geminiMd":7,"cursorRules":23,"agentSkills":78,"openhandsSetup":2,"aiderConf":1},
+    {"date":"2026-12-03","repos":434,"withFile":262,"agentsMd":241,"claudeMd":17,"medianChars":7115,"geminiMd":7,"cursorRules":23,"agentSkills":78,"openhandsSetup":2,"aiderConf":1}
   ]
 }
