@@ -71,6 +71,7 @@
     "https://github.com/excalidraw/excalidraw": {"agentsMd":["2026-05-08","2026-08-26","2026-08-25"],"claudeMd":["2026-05-08","2026-05-08"]},
     "https://github.com/expensify/app": {"agentsMd":["2026-11-17","2026-11-17"]},
     "https://github.com/expo/expo": {"agentsMd":["2026-07-15","2026-10-14","2026-10-13"]},
+    "https://github.com/facebookresearch/faiss": {"agentsMd":["2026-04-24","2026-12-04","2026-12-03"],"agentSkills":["2026-10-24","2026-12-04","2026-12-03"]},
     "https://github.com/farzaa/clicky": {"agentsMd":["2026-04-23","2026-04-23"]},
     "https://github.com/fastlane/fastlane": {"agentsMd":["2026-07-15","2026-10-02","2026-10-01"]},
     "https://github.com/filamentphp/filament": {"agentsMd":["2026-05-08","2026-08-31","2026-08-28"],"claudeMd":["2026-05-08","2026-05-08"],"agentSkills":["2026-10-24","2026-10-24"]},
