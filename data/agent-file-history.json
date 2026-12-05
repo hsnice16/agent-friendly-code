@@ -135,6 +135,7 @@
     "https://github.com/mattermost/mattermost": {"agentsMd":["2026-05-08","2026-05-08"]},
     "https://github.com/medusajs/medusa": {"agentsMd":["2026-06-01","2026-10-21","2026-10-20"],"claudeMd":["2026-06-01","2026-06-01"]},
     "https://github.com/meilisearch/meilisearch": {"agentsMd":["2026-04-24","2026-04-24"]},
+    "https://github.com/mermaid-js/mermaid": {"agentsMd":["2026-08-25","2026-12-05","2026-12-04"],"agentSkills":["2026-10-24","2026-12-05","2026-12-04"]},
     "https://github.com/meta/infer": {"agentsMd":["2026-10-15","2026-10-15"]},
     "https://github.com/metabase/metabase": {"agentsMd":["2026-08-23","2026-10-27","2026-10-26"],"claudeMd":["2026-08-23","2026-08-23"]},
     "https://github.com/microsoft/playwright": {"agentsMd":["2026-04-24","2026-10-07","2026-10-06"],"claudeMd":["2026-04-24","2026-04-24"]},
