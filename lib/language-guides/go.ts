@@ -1,6 +1,6 @@
-import type { AgentsMdGuide } from "../framework-guides/types";
+import type { LanguageGuide } from "../framework-guides/types";
 
-export const GO: AgentsMdGuide = {
+export const GO: LanguageGuide = {
   slug: "go",
   label: "Go",
   intro:

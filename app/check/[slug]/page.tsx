@@ -147,26 +147,22 @@ export default async function CheckPage({ params }: { params: Promise<Params> })
       )}
 
       {examples && (
-        <div className="mt-3.5">
-          <AgentsMdGuide
-            medianLength={examples.medianLength}
-            files={examples.rows.length}
-            byLanguage={languageExampleLinks(examples)}
-            byFramework={frameworkExampleLinks(examples)}
-          />
-        </div>
-      )}
-
-      {examples && (
-        <div className="mt-3.5">
-          <GeneratorCallout page="check" />
-        </div>
-      )}
-
-      {examples && (
-        <div className="mt-3.5">
-          <AgentsMdPractices />
-        </div>
+        <>
+          <div className="mt-3.5">
+            <AgentsMdGuide
+              medianLength={examples.medianLength}
+              files={examples.rows.length}
+              byLanguage={languageExampleLinks(examples)}
+              byFramework={frameworkExampleLinks(examples)}
+            />
+          </div>
+          <div className="mt-3.5">
+            <GeneratorCallout page="check" />
+          </div>
+          <div className="mt-3.5">
+            <AgentsMdPractices />
+          </div>
+        </>
       )}
 
       <div className="mt-3.5 grid grid-cols-1 items-stretch gap-3.5 md:grid-cols-2">

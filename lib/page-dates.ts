@@ -50,8 +50,8 @@ const COPY = {
 export const frameworkModified = (f: { rows: Dated[] }) => pageModified(COPY.frameworkGuides, f.rows);
 
 // A language without a guide has no prose of its own, so only its rows date it.
-export function languageExamplesModified(lang: { rows: Dated[]; guide: unknown }): string | null {
-  return lang.guide ? pageModified(COPY.languageGuides, lang.rows) : rowsModified(lang.rows);
+export function languageExamplesModified(lang: { rows: Dated[]; guide: { updated?: string } | null }): string | null {
+  return lang.guide ? pageModified(lang.guide.updated ?? COPY.languageGuides, lang.rows) : rowsModified(lang.rows);
 }
 
 export function checkModified(id: string): string {

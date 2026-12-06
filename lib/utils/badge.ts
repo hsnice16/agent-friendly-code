@@ -23,8 +23,13 @@ function escapeXml(s: string): string {
 export const BADGE_HEIGHT = 20;
 export const BADGE_LABEL = "agent friendly";
 
+/** `slug` is `host/owner/name`. */
+export function badgePath(slug: string): string {
+  return `/api/badge/${slug}.svg`;
+}
+
 export function badgeMarkdown(appUrl: string, slug: string, repoPagePath: string): string {
-  return `[![Agent Friendly](${appUrl}/api/badge/${slug}.svg)](${appUrl}${repoPagePath})`;
+  return `[![Agent Friendly](${appUrl}${badgePath(slug)})](${appUrl}${repoPagePath})`;
 }
 
 /** The rendered width, so an <img> of the badge can reserve its space. */

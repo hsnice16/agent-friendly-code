@@ -1,6 +1,6 @@
-import type { AgentsMdGuide } from "../framework-guides/types";
+import type { LanguageGuide } from "../framework-guides/types";
 
-export const RUST: AgentsMdGuide = {
+export const RUST: LanguageGuide = {
   slug: "rust",
   label: "Rust",
   intro:

@@ -31,9 +31,9 @@ import { formatDay, percent } from "@/lib/utils/format";
 import { modelPath } from "@/lib/utils/leaderboard-href";
 import { APP_URL, DEFAULT_OG_IMAGE } from "@/lib/version";
 
-export const metadata: Metadata = staticPageMetadata("/agents");
-
 const PATH = "/agents";
+
+export const metadata: Metadata = staticPageMetadata(PATH);
 const CODE = "font-mono text-[13px] text-ink";
 
 export default function AgentsPage() {

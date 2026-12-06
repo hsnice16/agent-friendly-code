@@ -110,7 +110,7 @@ export function SelectMenu({ label, options, value, onChange }: Props) {
       <button
         ref={btnRef}
         type="button"
-        aria-label={label}
+        aria-label={`${label}: ${current.label}`}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={`${id}-list`}

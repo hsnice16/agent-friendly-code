@@ -4,10 +4,9 @@ import type { Stance } from "@/lib/ai-policy";
 import { repoPath } from "@/lib/utils/repo-path";
 
 import { IntentLink } from "./IntentLink";
-import { STANCE_CHIP } from "./stance-chip";
+import { stanceChipClass } from "./stance-chip";
 
-// Labels and meanings arrive as props: lib/ai-policy.ts carries the whole policy dataset,
-// which must not ship to the browser.
+// Labels and meanings arrive as props: lib/ai-policy.ts must not ship to the browser.
 
 export type PolicyGroup = {
   stance: Stance;
@@ -27,7 +26,7 @@ export type PolicyGroup = {
 };
 
 function Chip({ stance, label }: { stance: Stance; label: string }) {
-  return <span className={`chip eyebrow whitespace-nowrap ${STANCE_CHIP[stance]}`}>{label}</span>;
+  return <span className={stanceChipClass(stance)}>{label}</span>;
 }
 
 export function AiPolicyTableView({ groups }: { groups: PolicyGroup[] }) {

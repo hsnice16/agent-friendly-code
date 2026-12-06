@@ -1,6 +1,6 @@
-import type { AgentsMdGuide } from "../framework-guides/types";
+import type { LanguageGuide } from "../framework-guides/types";
 
-export const JAVA: AgentsMdGuide = {
+export const JAVA: LanguageGuide = {
   slug: "java",
   label: "Java",
   intro:

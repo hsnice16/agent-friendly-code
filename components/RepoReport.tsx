@@ -9,6 +9,7 @@ import type { RepoReportData } from "@/lib/utils/repo-report";
 
 import { IntentLink } from "./IntentLink";
 import { Panel, PanelHeading } from "./Panel";
+import { ReportBar } from "./ReportStat";
 import { Stat } from "./Stat";
 
 function Diff({ diff }: { diff: number }) {
@@ -33,9 +34,7 @@ function RateRow({ id, share, text }: { id: string; share: number; text: string 
         </IntentLink>
         <span className="text-muted"> · {text}</span>
       </div>
-      <div aria-hidden className="h-[7px] overflow-hidden rounded-sm bg-line">
-        <div className="h-full rounded-sm bg-muted" style={{ width: percent(share, 1) }} />
-      </div>
+      <ReportBar part={share} total={1} />
     </li>
   );
 }

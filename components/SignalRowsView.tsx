@@ -48,14 +48,15 @@ function SignalRow({ signal, repo }: { signal: SignalRowData; repo?: RepoLocatio
       : null;
 
   return (
-    <div className="check-row">
+    // Visitors clicked the detail line expecting it to open the check page.
+    <div className="check-row link-target">
       <div role="img" aria-label={label} className={`mark-lg mt-0.5 ${cls}`}>
         {m.ch}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="text-[14.5px]">
-          <IntentLink href={checkPath(signal.id)} className="font-medium ink-link">
+          <IntentLink href={checkPath(signal.id)} className="cover-link font-medium ink-link">
             {SIGNAL_TEXT[signal.id].label}
           </IntentLink>
           <span className="check-pass">· {percent(signal.pass, 1)} pass</span>

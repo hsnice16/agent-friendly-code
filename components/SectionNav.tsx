@@ -229,7 +229,7 @@ export function FloatingSectionMenu({ sections, action }: SectionMenuProps) {
         id={menuId}
         aria-label="On this page"
         // `invisible`, not `hidden`, so closing can fade too; both take it out of the tab order.
-        className={`absolute bottom-12 right-0 z-10 max-h-[60vh] w-56 origin-bottom-right overflow-y-auto rounded-xl border border-line bg-surface p-4 shadow-lg transition-[opacity,scale,visibility] duration-150 ease-out motion-reduce:transition-none ${
+        className={`absolute bottom-12 right-0 z-10 max-h-[60vh] w-56 origin-bottom-right overflow-y-auto rounded-xl border border-line bg-surface p-4 shadow-lg transition-[opacity,scale,visibility] duration-150 ease-out ${
           open ? "visible scale-100 opacity-100" : "invisible scale-95 opacity-0"
         }`}
       >

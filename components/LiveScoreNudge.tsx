@@ -9,7 +9,8 @@ import { TrackedLink } from "./TrackedLink";
 // Client: see AGENTS.md → Conventions.
 export function LiveScoreNudge() {
   return (
-    <aside className="callout mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-3">
+    // The button covers the card: visitors clicked the heading expecting it to go somewhere.
+    <aside className="callout relative mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-3">
       <span aria-hidden="true" className="glyph size-10 bg-tip/10 text-tip">
         <span className="icon-gauge" />
       </span>
@@ -18,10 +19,11 @@ export function LiveScoreNudge() {
         <p className="m-0 text-[15px] font-semibold text-ink">Is your repo ready for AI agents?</p>
         <p className="m-0 mt-0.5 text-[13.5px] text-ink-dim">A score per agent and what to fix first, free.</p>
       </div>
+      {/* `static!`: btn-sm is relative, which would shrink the cover back to the button. */}
       <TrackedLink
         href="/score"
         event={{ name: "score_nudge_click" }}
-        className="group btn-primary btn-sm shrink-0 max-sm:w-full"
+        className="group cover-link btn-primary btn-sm static! shrink-0 max-sm:w-full"
       >
         Score your repo
         <ArrowRight

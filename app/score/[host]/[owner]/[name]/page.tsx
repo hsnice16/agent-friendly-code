@@ -140,8 +140,8 @@ export default async function LiveScorePage({
   // Every agent's list ships with the page, so a pill switches in the browser; a
   // `?model=` round trip would re-run the score.
   const agents = MODELS.map((m) => ({ id: m.id, label: m.label, suggestions: topImprovements(m.id, signals) }));
-  const strengths = score.signals.filter((s) => s.pass >= 1).slice(0, STRENGTHS_GAPS_VISIBLE_LIMIT);
-  const gaps = score.signals.filter((s) => s.pass === 0).slice(0, STRENGTHS_GAPS_VISIBLE_LIMIT);
+  const strengths = signals.filter((s) => s.pass >= 1).slice(0, STRENGTHS_GAPS_VISIBLE_LIMIT);
+  const gaps = signals.filter((s) => s.pass === 0).slice(0, STRENGTHS_GAPS_VISIBLE_LIMIT);
 
   const repo: RepoRow = {
     id: -1,
@@ -163,9 +163,9 @@ export default async function LiveScorePage({
   };
   const alternatives = similarRepos({ ...repo, score: score.overall }, listLeaderboardOverall(), ALTERNATIVES_LIMIT);
 
-  const instructions = agentInstructions(score.signals, agentFileShare(score.language));
+  const instructions = agentInstructions(signals, agentFileShare(score.language));
   // Built from matched paths and the sanitised description, never file contents.
-  const starter = starterIfMissing(instructions, repo, score.signals);
+  const starter = starterIfMissing(instructions, repo, signals);
   const slug = `${owner}/${name}`;
   const path = liveScorePath({ host, owner, name });
   // The repo page's order, less "How it compares", which ranks against the board.
@@ -182,7 +182,7 @@ export default async function LiveScorePage({
 
   return (
     <>
-      <Breadcrumbs parents={[{ name: "Live Score", path: "/score" }]} current={{ name: `${owner}/${name}`, path }} />
+      <Breadcrumbs parents={[{ name: "Live Score", path: "/score" }]} current={{ name: slug, path }} />
 
       <RecordScore host={host} owner={owner} name={name} score={score.overall} />
       <TrackEvent event={{ name: "live_score_result", outcome: "scored", tier: scoreTier(score.overall) }} />
@@ -191,7 +191,7 @@ export default async function LiveScorePage({
         <RepoHero repo={repo} commitSha={score.sha} />
 
         <Section id="overview">
-          <RepoSummary summary={summarizeScore(score.modelScores, score.signals)} />
+          <RepoSummary summary={summarizeScore(score.modelScores, signals)} />
         </Section>
 
         <Section id="has-missing" className="grid grid-cols-1 items-stretch gap-3.5 md:grid-cols-2">
@@ -213,7 +213,7 @@ export default async function LiveScorePage({
         </Section>
 
         <Section id="agent-scores">
-          <PerModelScores modelScores={score.modelScores} signals={score.signals} />
+          <PerModelScores modelScores={score.modelScores} signals={signals} />
         </Section>
 
         {instructions && (
@@ -235,11 +235,11 @@ export default async function LiveScorePage({
             id="all-checks"
             summary={
               <h2 className="m-0 text-[12.5px] eyebrow text-muted">
-                All {score.signals.length} checks · {score.signals.filter((s) => s.pass >= 1).length} passed
+                All {signals.length} checks · {signals.filter((s) => s.pass >= 1).length} passed
               </h2>
             }
           >
-            <SignalRows signals={score.signals} repo={repo} />
+            <SignalRows signals={signals} repo={repo} />
           </HashDetails>
         </Section>
 

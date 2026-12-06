@@ -64,7 +64,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
       <nav
         id="mobile-nav-menu"
         aria-label="Primary"
-        className={`absolute right-0 top-full z-30 mt-2 min-w-[180px] origin-top-right overflow-hidden rounded-lg border border-line bg-surface shadow-lg duration-150 ease-out motion-reduce:transition-none ${
+        className={`absolute right-0 top-full z-30 mt-2 min-w-[180px] origin-top-right overflow-hidden rounded-lg border border-line bg-surface shadow-lg duration-150 ease-out ${
           open
             ? "visible scale-100 opacity-100 transition-[opacity,scale]"
             : "invisible scale-95 opacity-0 transition-[opacity,scale,visibility]"

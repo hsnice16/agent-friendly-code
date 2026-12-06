@@ -121,7 +121,6 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   );
   const agents = MODELS.map((m) => ({ id: m.id, label: m.label, suggestions: topImprovements(m.id, signals) }));
   const strengths = signals.filter((s) => s.pass >= 1).slice(0, STRENGTHS_GAPS_VISIBLE_LIMIT);
-
   const gaps = signals.filter((s) => s.pass === 0).slice(0, STRENGTHS_GAPS_VISIBLE_LIMIT);
 
   const slug = `${repo.owner}/${repo.name}`;

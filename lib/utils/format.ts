@@ -5,16 +5,12 @@ const COMPACT_NUMBER = new Intl.NumberFormat("en", {
   maximumFractionDigits: 1,
 });
 
-function compactNumber(n: number): string {
-  return COMPACT_NUMBER.format(n).toLowerCase();
-}
-
 export function compactStars(n: number | null, withSuffix = true): string {
   if (n == null) {
     return "—";
   }
 
-  return `${compactNumber(n)}${withSuffix ? " ★" : ""}`;
+  return `${COMPACT_NUMBER.format(n).toLowerCase()}${withSuffix ? " ★" : ""}`;
 }
 
 export function relativeTime(epochSec: number): string {

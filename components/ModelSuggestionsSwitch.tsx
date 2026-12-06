@@ -74,7 +74,7 @@ export function ModelSuggestionsSwitch({
       ) : (
         <ol className="m-0 list-none divide-y divide-line p-0">
           {agent.fixes.map(([signalId, scoreGain], i) => (
-            <SuggestionItem key={signalId} suggestion={{ ...SIGNAL_TEXT[signalId], scoreGain }} index={i} />
+            <SuggestionItem key={signalId} suggestion={{ ...SIGNAL_TEXT[signalId], signalId, scoreGain }} index={i} />
           ))}
         </ol>
       )}

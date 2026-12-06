@@ -43,8 +43,7 @@ function PracticeTable({ table }: { table: NonNullable<CheckPractice["table"]> }
   );
 }
 
-// Client so the RSC payload carries this panel's strings, not its markup: the
-// pre-commit one holds a table and four snippets.
+// Client: see AGENTS.md → Conventions.
 export function CheckPracticePanelView({
   practice,
   sourceLabels,

@@ -16,7 +16,7 @@ Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4 (`@theme`
 bun install
 bun run prepare-hooks  # once — pre-commit hooks (CONTRIBUTING.md → Checks)
 bun run dev            # http://localhost:3000
-bun run test           # node --test + tsx
+bun run test
 bun x tsc --noEmit
 bun run score <url|path>
 bun run seed           # reconcile data/rank.db with scripts/seed-list.ts, then rescore every seed
@@ -43,7 +43,7 @@ lib/
   scoring/    signals (one file each, plus shared helpers), weights.ts (MODELS), scorer.ts — pure, vendored by the siblings
   live-score/ /score/…: host tree API → materialized directory → scoreRepo
   clients/    git clone, host APIs, package registries, language names
-  constants/  hosts, board and sort keys, page sizes and limits, cache headers, legal-page dates
+  constants/  hosts, board and sort keys, score thresholds, page sizes and limits, cache headers, legal-page dates
   db.ts       the only import path for queries; re-exports the query modules (schema in db-schema.ts);
               db-snapshot.ts reads old rank.db copies read-only (importing db.ts migrates rank.db)
   types/      DB row shapes (`RepoRow`, `LeaderboardRow`)
@@ -89,7 +89,7 @@ data/agents-md-contents.json  what each board AGENTS.md / CLAUDE.md contains, de
 - **Browser storage.** A `"use client"` component may use `localStorage` (no accounts), through a `lib/` helper (`live-score/recents.ts`, `release-notice.ts`, `analytics-consent.ts`) wrapped in try/catch, read after mount so server HTML matches.
 - **Tailwind utilities and `@theme` tokens**; no hex in JSX, no static inline styles, no `@apply`. A class string repeated in 3+ components, or many times on one page, may become a plain-CSS `@utility` in `globals.css` (`card`, `pill`, `check-row`…): in a server component every class string ships twice per page, in the HTML and the RSC payload.
 - **Shared UI.** Every page opens with `PageHeader` (breadcrumbs on sub-pages; `updated` shows the byline and must equal the JSON-LD `dateModified` and the sitemap `lastmod`, all from one helper (`lib/page-dates.ts`; `guideModified` for guides): the later of the page's copy date and what it lists, never a board-wide count. Editing a page's prose means bumping its copy date: `COPY` there, `CHECK_CONTENT[id].updated`, the guide's `updated` or the sitemap's `*_UPDATED`). Controls use the `btn-primary` / `btn-secondary` / `field` utilities (`btn-sm` beside text or inside a card), data tables `table-wrap` + `data-table`, FAQs `FaqSection` (visible questions and FAQPage JSON-LD from one list, which Google needs to match), tags `chip`, standalone "X →" links `arrow-link`. Panel tones have fixed meanings (`Panel.tsx`), and a toned `PanelHeading` takes an `icon` (a CSS-mask utility in `globals.css`); a new variant is a new shared style, not a one-off.
-- **Interaction.** A row, list item or tile that leads somewhere is one target, like a board row: its main link gets `cover-link` (inside `data-table`, `link-row` or `tile`), so all of it highlights on hover. A link in a list or table is an `IntentLink`, which prefetches on hover, focus or touch instead of in the viewport. `link-row` brings its own divider and height; don't add `py-*` or `divide-y`. Text links are `ink-link`, `dim-link`, `prose-link` (in muted prose) or `arrow-link`: hover changes the colour, never adds an underline. Motion stays CSS-only and off under `prefers-reduced-motion`.
+- **Interaction.** A row, list item or tile that leads somewhere is one target, like a board row: its main link gets `cover-link` (inside `data-table`, `link-row` or `tile`), so all of it highlights on hover. A link in a list or table is an `IntentLink`, which prefetches on hover, focus or touch instead of in the viewport. `link-row` brings its own divider and height; don't add `py-*` or `divide-y`. A row that keeps its own height and dividers (`fix-row`, `check-row`) takes `link-target` instead. Text links are `ink-link`, `dim-link`, `prose-link` (in muted prose) or `arrow-link`: hover changes the colour, never adds an underline. Motion stays CSS-only and off under `prefers-reduced-motion`.
 - **Comments say why, never what.** The shallow-clone note in `lib/clients/git.ts` is the model.
 - **File length**: `.ts` / `.tsx` under `app/`, `components/`, `lib/` stay ≤ 300 lines (pre-commit enforced). `scripts/` is exempt.
 - **Brand**: "Agent Friendly Code" in UI copy; `agent-friendly-code` as slug and `User-Agent`.
@@ -106,7 +106,7 @@ data/agents-md-contents.json  what each board AGENTS.md / CLAUDE.md contains, de
 
 `../agent-friendly-action/` (PR score-diff Action) and `../agent-friendly-skill/` (agent skill) each vendor `lib/scoring/` into `src/scoring/` and ship one `@vercel/ncc` bundle (`dist/`; the skill's under `skills/agent-friendly/`). The three copies are kept in sync by hand.
 
-**Whenever you change `lib/scoring/`**, in both siblings: copy the changed files (same layout), keeping each sibling's deliberate prunes (listed in its AGENTS.md, e.g. `MODEL_BY_ID` in `weights.ts`), rebuild `dist/`, and, if scores or output change, add a line under "Unreleased" in `CHANGELOG.md`. Their CI checks `dist/` against `src/` but cannot see upstream drift. If a sibling is not checked out, say so; never skip it silently.
+**Whenever you change `lib/scoring/`** or the constants it imports from `lib/constants/scoring.ts`, in both siblings: copy the changed files (same layout), keeping each sibling's deliberate prunes (listed in its AGENTS.md, e.g. `MODEL_BY_ID` in `weights.ts`), rebuild `dist/`, and, if scores or output change, add a line under "Unreleased" in `CHANGELOG.md`. Their CI checks `dist/` against `src/` but cannot see upstream drift. If a sibling is not checked out, say so; never skip it silently.
 
 Both siblings release the same major. `SIBLING_VERSION` in `lib/version.ts` builds `ACTION_USES` and `SKILL_INSTALL_CMD`; the major is also written in `skills-lock.json` (`ref`), `README.md`, **Leave alone** below, and the `/action` and `/skill` FAQ copy. Change them together, only when both siblings cut a new major.
 

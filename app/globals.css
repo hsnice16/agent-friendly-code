@@ -288,6 +288,25 @@
   }
 }
 
+/* link-row's hover for a row that keeps its own height and dividers
+   (fix-row, check-row). */
+@utility link-target {
+  position: relative;
+  margin-inline: calc(var(--spacing) * -2);
+  border-radius: var(--radius-md);
+  padding-inline: calc(var(--spacing) * 2);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  & :is(a, button):not(.cover-link) {
+    position: relative;
+  }
+}
+
 @utility link-list {
   margin: 0;
   display: flex;
@@ -552,8 +571,7 @@
   color: var(--color-muted);
 }
 
-/* Repo-page rows: each sits on all ~400 repo pages several times, so the class
-   strings live here once instead of in every row of every page. */
+/* Repo-page rows, repeated on every repo page: the class strings live here once. */
 @utility info-row {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -1217,7 +1235,6 @@ button,
 input,
 select,
 textarea,
-.transition-surface,
 .link-row,
 .tile,
 .data-table td,

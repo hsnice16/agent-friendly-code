@@ -1,4 +1,4 @@
-import { FloatingSectionMenu, type NavSection, SectionNav } from "@/components/SectionNav";
+import { FloatingSectionMenu, type NavSection, SectionNav } from "./SectionNav";
 
 // scroll-mt clears the sticky header when a nav link jumps here.
 export function Section({

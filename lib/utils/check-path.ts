@@ -1,8 +1,8 @@
 import { SIGNAL_BY_ID } from "@/lib/scoring/signals";
 
-import { type CheckSubPage, checkPath, checkSlug, checkSubPath } from "./check-slug";
+import { checkPath, checkSlug, checkSubPath } from "./check-slug";
 
-export { type CheckSubPage, checkPath, checkSlug, checkSubPath };
+export { checkPath, checkSlug, checkSubPath };
 
 export function signalIdFromSlug(slug: string): string | null {
   const id = slug.replace(/-/g, "_");

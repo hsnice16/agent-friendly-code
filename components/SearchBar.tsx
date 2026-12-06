@@ -9,16 +9,17 @@ type Props = {
   onChange: (value: string) => void;
   /** Results for what's typed are still loading. */
   busy?: boolean;
-  placeholder?: string;
 };
 
-export function SearchBar({ value, onChange, busy = false, placeholder = "Search repos by owner/name" }: Props) {
+const PLACEHOLDER = "Search repos by owner/name";
+
+export function SearchBar({ value, onChange, busy = false }: Props) {
   const Icon = busy ? CircleNotch : MagnifyingGlass;
 
   return (
     <search className="relative min-w-0 flex-1">
       <label htmlFor="repo-search" className="sr-only">
-        {placeholder}
+        {PLACEHOLDER}
       </label>
 
       <Icon
@@ -36,7 +37,7 @@ export function SearchBar({ value, onChange, busy = false, placeholder = "Search
         autoComplete="off"
         spellCheck={false}
         maxLength={MAX_SEARCH_LENGTH}
-        placeholder={placeholder}
+        placeholder={PLACEHOLDER}
         onChange={(e) => onChange(e.target.value)}
         className="field block w-full pl-9!"
       />

@@ -7,7 +7,7 @@ import type { CensusFacts, FirstSeenFact, PolicyFact, RepoRecord } from "@/lib/r
 import { InfoRow } from "./InfoRow";
 import { IntentLink } from "./IntentLink";
 import { Panel, PanelHeading } from "./Panel";
-import { STANCE_CHIP } from "./stance-chip";
+import { stanceChipClass } from "./stance-chip";
 
 const CODE = "font-mono text-[13px] text-ink";
 
@@ -93,7 +93,7 @@ function Census({ census }: { census: CensusFacts }) {
 function Policy({ policy }: { policy: PolicyFact }) {
   return (
     <>
-      <span className={`chip eyebrow mr-2 whitespace-nowrap ${STANCE_CHIP[policy.stance]}`}>{policy.label}</span>
+      <span className={`${stanceChipClass(policy.stance)} mr-2`}>{policy.label}</span>
       {policy.summary}{" "}
       <span className="text-muted">
         (

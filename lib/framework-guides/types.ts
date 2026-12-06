@@ -10,6 +10,11 @@ export type AgentsMdGuide = {
   sources: string[];
 };
 
+export type LanguageGuide = AgentsMdGuide & {
+  /** YYYY-MM-DD its copy last changed, for a guide added after the shared copy date in page-dates.ts. */
+  updated?: string;
+};
+
 export type FrameworkGuide = AgentsMdGuide & {
   /** YYYY-MM-DD its examples page first shipped. */
   published: string;

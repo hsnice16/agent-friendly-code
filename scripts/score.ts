@@ -90,7 +90,6 @@ async function scoreCommand(target: string): Promise<void> {
   } finally {
     // `bun run seed` scores hundreds of repos in one pass; keeping every tree would
     // put tens of gigabytes under CLONE_ROOT and eventually fill the disk.
-    // Nothing downstream reads the tree again — the score is already in memory.
     if (cloned) rmSync(cloned, { recursive: true, force: true });
   }
 

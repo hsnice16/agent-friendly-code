@@ -14,8 +14,6 @@ export function generateMetadata(): Metadata {
   return getTopicGroups().length > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
-const LINK_CLASS = "dim-link";
-
 export default function TopicsPage() {
   const topics = getTopicGroups();
   const hubs = getLanguageGroups().filter(isHub);
@@ -33,8 +31,7 @@ export default function TopicsPage() {
           {topics.map((t) => (
             <li key={t.slug} className="relative flex items-baseline justify-between gap-2 tile">
               <IntentLink href={topicPath(t.slug)} className="font-medium ink-link cover-link">
-                {/* Labels stay lowercase for use mid-sentence; a tile starts one. */}
-                <span>{t.label}</span>
+                {t.label}
               </IntentLink>
               <span className="text-[12px] text-muted">{t.rows.length} repos</span>
             </li>
@@ -51,7 +48,7 @@ export default function TopicsPage() {
         >
           <span>By language:</span>
           {hubs.map((g) => (
-            <IntentLink key={g.slug} href={hubPath(g.slug)} className={LINK_CLASS}>
+            <IntentLink key={g.slug} href={hubPath(g.slug)} className="dim-link">
               {g.label}
             </IntentLink>
           ))}

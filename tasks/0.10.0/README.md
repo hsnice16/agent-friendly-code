@@ -11,4 +11,5 @@
 
 ## Shipped since 0.9.6, owed a changelog line
 
-Nothing yet.
+- AGENTS.md guides for C++, C#, Dart, JavaScript, Kotlin, PHP, Ruby and Swift on their examples pages.
+- On repo pages, each fix in "What to fix first" and each row in "All checks" opens its check page; the whole "Score your repo" card is one link.

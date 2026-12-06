@@ -11,7 +11,14 @@ import { loadBoardData } from "@/lib/use-board-data";
 import { hostLabel } from "@/lib/utils/format";
 import { liveScorePath, repoPath } from "@/lib/utils/repo-path";
 
-export function LiveScoreForm({ className = "mt-5" }: { className?: string }) {
+export function LiveScoreForm({
+  className = "mt-5",
+  inputId,
+}: {
+  className?: string;
+  /** Set when a visible `<label>` names the input, so a click on it focuses the field. */
+  inputId?: string;
+}) {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +63,7 @@ export function LiveScoreForm({ className = "mt-5" }: { className?: string }) {
     <form onSubmit={submit} className={className}>
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <input
+          id={inputId}
           type="text"
           value={value}
           disabled={pending}
@@ -64,7 +72,7 @@ export function LiveScoreForm({ className = "mt-5" }: { className?: string }) {
           autoCorrect="off"
           autoCapitalize="none"
           spellCheck={false}
-          aria-label="Repo link"
+          aria-label={inputId ? undefined : "Repo link"}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "live-score-error" : undefined}
           placeholder="github.com/owner/name"

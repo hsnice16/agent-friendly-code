@@ -9,10 +9,10 @@ import {
 } from "@/lib/ai-policy";
 
 import { AiPolicyTableView } from "./AiPolicyTableView";
-import { STANCE_CHIP } from "./stance-chip";
+import { stanceChipClass } from "./stance-chip";
 
 export function StanceChip({ stance }: { stance: Stance }) {
-  return <span className={`chip eyebrow whitespace-nowrap ${STANCE_CHIP[stance]}`}>{STANCE_LABEL[stance]}</span>;
+  return <span className={stanceChipClass(stance)}>{STANCE_LABEL[stance]}</span>;
 }
 
 /** Grouped rather than filtered, so every stance has an anchor the breakdown links to. */

@@ -1,6 +1,6 @@
-import type { AgentsMdGuide } from "../framework-guides/types";
+import type { LanguageGuide } from "../framework-guides/types";
 
-export const TYPESCRIPT: AgentsMdGuide = {
+export const TYPESCRIPT: LanguageGuide = {
   slug: "typescript",
   label: "TypeScript",
   intro:

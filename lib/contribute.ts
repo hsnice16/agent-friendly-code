@@ -36,10 +36,6 @@ export type ContributeList = {
 // devcontainer, Docker file or the like starts at 0.7.
 const DEV_SETUP_PASS = 0.7;
 
-function byRepo(files: SignalFile[]): Map<number, SignalFile> {
-  return new Map(files.map((f) => [f.repoId, f]));
-}
-
 /**
  * Board repos with a CONTRIBUTING guide, tests and CI, in board order (score,
  * then stars). The author's own repos are left out: a list of picks reads as a
@@ -50,10 +46,9 @@ export function buildContributeList(
   signals: ContributeSignals,
   policies: ReadonlyMap<number, ContributePolicy> = new Map(),
 ): ContributeList {
-  const s = Object.fromEntries(CONTRIBUTE_SIGNAL_IDS.map((id) => [id, byRepo(signals[id])])) as Record<
-    keyof ContributeSignals,
-    Map<number, SignalFile>
-  >;
+  const s = Object.fromEntries(
+    CONTRIBUTE_SIGNAL_IDS.map((id) => [id, new Map(signals[id].map((f) => [f.repoId, f]))]),
+  ) as Record<keyof ContributeSignals, Map<number, SignalFile>>;
   const passes = (id: keyof ContributeSignals, repoId: number, min: number) => (s[id].get(repoId)?.pass ?? 0) >= min;
 
   const withWorkflow = board.filter(

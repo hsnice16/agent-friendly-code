@@ -7,24 +7,20 @@ type Props = {
   label?: string;
   totalPages: number;
   hrefFor: (page: number) => string;
-  size?: "default" | "compact";
   /** Called before the link is followed; it may `preventDefault` to page in place. */
   onPageClick?: (page: number, e: MouseEvent) => void;
 };
 
-const BASE_DEFAULT =
-  "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[13px] font-medium max-sm:min-h-[44px]";
-const BASE_COMPACT =
+const BASE =
   "inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-[13px] font-medium max-sm:min-h-[44px]";
 
 const ACTIVE = "border-line bg-surface text-ink-dim hover:bg-surface-hover hover:text-ink";
 const DISABLED = "cursor-not-allowed border-line/60 bg-transparent text-muted/60";
 
-export function Pagination({ page, hrefFor, totalPages, label = "Pages", size = "default", onPageClick }: Props) {
+export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageClick }: Props) {
   const iconSize = 12;
   const canPrev = page > 1;
   const canNext = page < totalPages;
-  const BASE = size === "compact" ? BASE_COMPACT : BASE_DEFAULT;
 
   const Prev = canPrev ? (
     <Link

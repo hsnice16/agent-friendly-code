@@ -1,4 +1,4 @@
-import type { AgentsMdGuide } from "./framework-guides/types";
+import type { LanguageGuide } from "./framework-guides/types";
 import { LANGUAGE_GUIDES } from "./language-guides";
 import type { LeaderboardRow, SignalFile } from "./types/db";
 import { fileLength, hasAgentFile } from "./utils/agent-instructions";
@@ -41,7 +41,7 @@ export type LanguageExamples = {
   rows: ExampleRow[];
   total: number;
   passing: number;
-  guide: AgentsMdGuide | null;
+  guide: LanguageGuide | null;
 };
 
 // People search "golang agents.md"; the board labels the language "Go".

@@ -8,7 +8,7 @@ import { hasSeenRelease, markReleaseSeen } from "@/lib/release-notice";
 
 type Props = {
   version: string;
-  /** Newest changelog headline — the whole point of the notice. */
+  /** Newest changelog headline. */
   title: string;
   /** Which side of the release's section it sits on; the arrow points at the section. */
   placement?: "above" | "below";

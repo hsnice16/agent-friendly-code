@@ -6,7 +6,7 @@ import { TrackEvent } from "@/components/TrackEvent";
 
 // Reached when scoring failed for a reason that could resolve on its own — a
 // host rate limit, a timeout — so it offers a retry, not a verdict.
-export default function LiveScoreError({ retry }: { error: Error; retry: () => void }) {
+export default function LiveScoreError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <Panel>
       <TrackEvent event={{ name: "live_score_result", outcome: "error" }} />

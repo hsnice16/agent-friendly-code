@@ -71,6 +71,7 @@ describe("page dates", () => {
       languageExamplesModified({ rows: [at("2030-01-01T00:00:00Z")], guide: {} }),
       "2030-01-01T00:00:00.000Z",
     );
+    assert.equal(languageExamplesModified({ rows: [], guide: { updated: "2031-01-01" } }), "2031-01-01T00:00:00.000Z");
     assert.equal(languageExamplesModified({ rows: [], guide: null }), null);
     assert.equal(
       languageExamplesModified({ rows: [at("2020-01-01T00:00:00Z")], guide: null }),

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isRegistry, REGISTRIES } from "@/lib/clients/registries";
 import { LIVE_CACHE_CONTROL } from "@/lib/constants/cache";
 import { lookupPackage } from "@/lib/package-lookup";
+import { badgePath } from "@/lib/utils/badge";
 import { APP_URL } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ registry: stri
           name: result.repo.name,
           owner: result.repo.owner,
         },
-        badge_url: `${APP_URL}/api/badge/${result.repo.host}/${result.repo.owner}/${result.repo.name}.svg`,
+        badge_url: `${APP_URL}${badgePath(`${result.repo.host}/${result.repo.owner}/${result.repo.name}`)}`,
       },
       { headers: HEADERS },
     );

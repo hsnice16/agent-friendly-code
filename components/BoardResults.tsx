@@ -69,7 +69,6 @@ export const BoardResults = memo(function BoardResults({
         <div data-board-pager className={notice || view.rows.length === 0 ? "invisible" : undefined}>
           <Pagination
             page={view.page}
-            size="compact"
             totalPages={view.totalPages}
             label="Leaderboard pages"
             hrefFor={(p) => leaderboardHref({ ...query, model, page: p })}

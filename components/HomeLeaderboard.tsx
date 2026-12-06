@@ -18,6 +18,7 @@ import { ReleaseAnnouncement } from "./ReleaseAnnouncement";
 import { TrackedLink } from "./TrackedLink";
 
 const CTA = "font-medium text-tip hover:text-ink";
+const HOME_REPO_INPUT = "home-repo-url";
 
 type Props = {
   view: LeaderboardView;
@@ -58,11 +59,12 @@ export function HomeLeaderboard({ view, stats }: Props) {
             <span aria-hidden="true" className="glyph size-8 bg-tip/10 text-tip">
               <span className="icon-link" />
             </span>
-            <p className="m-0 text-[15px] font-semibold text-ink">
+            {/* A label, so the click visitors aimed at this line lands in the field. */}
+            <label htmlFor={HOME_REPO_INPUT} className="m-0 cursor-text text-[15px] font-semibold text-ink">
               Is your repo ready for AI agents? Paste a GitHub URL to score it.
-            </p>
+            </label>
           </div>
-          <LiveScoreForm className="mt-3" />
+          <LiveScoreForm className="mt-3" inputId={HOME_REPO_INPUT} />
           <p className="m-0 mt-2.5 text-[13px] text-muted">
             No AGENTS.md yet?{" "}
             <TrackedLink
