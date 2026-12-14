@@ -45,6 +45,7 @@ type Props = {
   server: { page: number; totalPages: number; startIdx: number; rows: BoardRow[] };
   /** How many repos are tracked; sits beside the pager. */
   summary: ReactNode;
+  afterToolbar?: ReactNode;
 };
 
 // Set when a page link is followed to another prerendered page; the board
@@ -53,7 +54,7 @@ let scrollToBoardOnMount = false;
 
 type ShownPage = Omit<BoardView, "total">;
 
-export function BoardClient({ model, agents, activeLabel, intro, server, summary }: Props) {
+export function BoardClient({ model, agents, activeLabel, intro, server, summary, afterToolbar }: Props) {
   // Starts as the prerendered page so hydration matches; the address is read
   // in the first layout effect, before anything is painted.
   const [query, setQuery] = useState<BoardQuery>({ ...DEFAULT_QUERY, page: server.page });
@@ -276,7 +277,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
 
         <BoardFilters query={query} onChange={onFilter} />
       </div>
-
+      {afterToolbar}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>

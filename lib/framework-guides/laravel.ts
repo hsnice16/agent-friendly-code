@@ -36,10 +36,10 @@ export const LARAVEL: FrameworkGuide = {
     "Run `php artisan config:clear` before tests if config was cached.",
   ],
   sources: [
-    "https://laravel.com/docs/13.x/installation",
-    "https://laravel.com/docs/13.x/testing",
-    "https://laravel.com/docs/13.x/configuration",
-    "https://laravel.com/docs/13.x/pint",
-    "https://laravel.com/docs/master/boost",
+    "https://laravel.com/php/docs/13.x/installation",
+    "https://laravel.com/php/docs/13.x/testing",
+    "https://laravel.com/php/docs/13.x/configuration",
+    "https://laravel.com/php/docs/13.x/pint",
+    "https://laravel.com/php/docs/master/boost",
   ],
 };

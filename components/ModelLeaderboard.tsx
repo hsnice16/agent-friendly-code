@@ -2,6 +2,7 @@ import type { ExampleLink } from "@/lib/agents-md-example-links";
 import { boardLeader, HOSTS_TEXT, modelBoardTitle, pageRanks } from "@/lib/leaderboard-meta";
 import type { ModelPanel } from "@/lib/leaderboard-model-panel";
 import type { LeaderboardView } from "@/lib/leaderboard-view";
+import { introLabel } from "@/lib/model-labels";
 import { MODEL_BY_ID, type ModelId } from "@/lib/scoring/weights";
 import type { LeaderboardStats } from "@/lib/types/db";
 import { boardItemList } from "@/lib/utils/board-item-list";
@@ -14,6 +15,7 @@ import { IntentLink } from "./IntentLink";
 import { JsonLd } from "./JsonLd";
 import { LeaderboardBoard } from "./LeaderboardBoard";
 import { LeaderClause } from "./LeaderClause";
+import { LiveScoreNudge } from "./LiveScoreNudge";
 import { ModelReadsPanel } from "./ModelReadsPanel";
 import { PageHeader } from "./PageHeader";
 
@@ -29,7 +31,7 @@ type Props = {
 export function ModelLeaderboard({ model, view, stats, panel, examples }: Props) {
   const profile = MODEL_BY_ID[model];
   const { label } = profile;
-  const itemList = boardItemList(view, modelBoardTitle(label));
+  const itemList = boardItemList(view, modelBoardTitle(model));
   const crumbs = { current: { name: label, path: modelPath(model) } };
 
   if (view.page > 1) {
@@ -65,7 +67,7 @@ export function ModelLeaderboard({ model, view, stats, panel, examples }: Props)
         title={`Which public repos are easiest for ${label} to work in?`}
         lead={
           <>
-            Repos from {HOSTS_TEXT}, ranked by their {label} score.
+            Repos from {HOSTS_TEXT}, ranked by their {introLabel(model)} score.
             {top && <LeaderClause top={top} />}
           </>
         }
@@ -76,6 +78,7 @@ export function ModelLeaderboard({ model, view, stats, panel, examples }: Props)
 
       <h2 className="m-0 mb-3 text-[18px] font-semibold tracking-tight">Top repos for {label}</h2>
       <LeaderboardBoard view={view} stats={stats} rationale={false} />
+      <LiveScoreNudge page="model" title={`How does your repo score for ${label}?`} className="mt-5" />
 
       <div className="mt-8 mb-4 max-w-[80ch] text-[14px] leading-[1.55] text-muted">
         {panel?.why && <p className="m-0 mb-2 text-ink-dim">{panel.why}</p>}

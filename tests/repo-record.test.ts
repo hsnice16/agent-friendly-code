@@ -130,7 +130,7 @@ describe("fileReaders", () => {
       [signal("cursor_rules", 1, "web/.cursor/rules/a.mdc"), signal("gemini_md", 1, "GEMINI.md")],
       null,
     );
-    assert.deepEqual(lines, [{ file: "GEMINI.md", readers: "Gemini CLI" }]);
+    assert.deepEqual(lines, [{ file: "GEMINI.md", readers: "Gemini CLI and OpenHands" }]);
   });
 });
 

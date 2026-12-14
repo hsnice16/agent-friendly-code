@@ -6,6 +6,7 @@ import { boardPage } from "@/lib/utils/board-item-list";
 import { BoardClient } from "./BoardClient";
 import { CodeText } from "./CodeText";
 import { RelativeTime } from "./RelativeTime";
+import { SponsorMarquee } from "./SponsorSlots";
 
 const AGENTS = [{ id: "overall" as const, label: "Overall" }, ...MODELS.map((m) => ({ id: m.id, label: m.label }))];
 
@@ -16,9 +17,11 @@ type Props = {
   stats: LeaderboardStats;
   /** Off where the page shows the rationale elsewhere, or not at all. */
   rationale?: boolean;
+  /** Off where the page places the sponsor strip itself. */
+  sponsors?: boolean;
 };
 
-export function LeaderboardBoard({ view, stats, rationale: showRationale = true }: Props) {
+export function LeaderboardBoard({ view, stats, rationale: showRationale = true, sponsors = true }: Props) {
   const { page, totalPages, model } = view;
   const { startIdx, rows } = boardPage(view);
 
@@ -40,6 +43,7 @@ export function LeaderboardBoard({ view, stats, rationale: showRationale = true 
           )
         }
         server={{ page, totalPages, startIdx, rows: rows.map(toBoardRow) }}
+        afterToolbar={sponsors && <SponsorMarquee inline className="mb-4" />}
         summary={
           <p className="m-0 text-[12.5px] text-muted">
             Tracking <strong className="font-medium text-ink-dim">{stats.count}</strong>{" "}

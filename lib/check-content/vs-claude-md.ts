@@ -1,4 +1,4 @@
-// /check/agents-md/vs-claude-md. Every claim restates one of SOURCES.
+// /check/agents-md/vs-claude-md. Every claim restates one of VS_CLAUDE_MD_SOURCES.
 
 export type InstructionSetup = "import" | "symlink" | "separate";
 
@@ -6,9 +6,9 @@ export const SETUPS: { id: InstructionSetup; name: string; note: string; caption
   {
     id: "import",
     name: "A CLAUDE.md that imports AGENTS.md",
-    note: "The setup Anthropic's docs recommend. Works on every OS, and leaves room for Claude-only notes under the import.",
+    note: "The setup Anthropic's docs give when you also keep a CLAUDE.md. Works on every OS, and leaves room for Claude-only notes under the import.",
     caption: "CLAUDE.md",
-    snippet: "@AGENTS.md\n\n## Claude Code only\n- Run /memory to check both files loaded.\n",
+    snippet: "@AGENTS.md\n\n## Claude Code only\n- Run /context all to check CLAUDE.md loaded.\n",
   },
   {
     id: "symlink",
@@ -50,7 +50,7 @@ export const VS_CLAUDE_MD_SOURCES = [
   "https://code.claude.com/docs/en/memory#agents-md",
   "https://agents.md/",
   "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
-  "https://cursor.com/docs/rules",
+  "https://docs.grok.com/build/agents-window/rules",
   "https://docs.github.com/en/copilot/reference/custom-instructions-support",
   "https://geminicli.com/docs/cli/gemini-md/",
   "https://docs.devin.ai/onboard-devin/agents-md",

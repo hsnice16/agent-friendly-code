@@ -50,6 +50,7 @@ lib/
   utils/      URL builders, page titles, formatting, repo-page builders
   check-content/  prose for each /check/<slug> page, keyed by signal id
   framework-guides/, language-guides/  per-framework and per-language AGENTS.md guide content
+  sponsors/   paid sponsor slots: Upstash store, Dodo Payments checkout and webhook, input checks
   guides/     /guide/<slug> articles as typed data; `{{stat}}` tokens fill from guides/stats.ts
   version.ts  app and sibling constants (APP_URL, SIBLING_VERSION, install snippets, OG defaults)
   changelog.ts, roadmap.ts  what /changelog and /roadmap render
@@ -69,15 +70,15 @@ data/agents-md-contents.json  what each board AGENTS.md / CLAUDE.md contains, de
 ## I/O boundary
 
 - `lib/scoring/` is pure: it reads the tree it is given, nothing else.
-- External I/O lives in `lib/clients/`, `lib/live-score/` and `lib/db*.ts`. All SQL is in `lib/db-*.ts`, parameterised.
-- `app/` and `scripts/` are thin wrappers. Components don't fetch; pages fetch and pass props.
+- External I/O lives in `lib/clients/`, `lib/live-score/`, `lib/sponsors/` and `lib/db*.ts`. All SQL is in `lib/db-*.ts`, parameterised.
+- `app/` and `scripts/` are thin wrappers. Components don't fetch; pages fetch and pass props. Exception: sponsor slots are fetched in the browser (`SponsorSlots`, `AdvertiseForm`), since pages are prerendered and a sponsor change must not re-render them.
 
 ## Conventions
 
 - **Exact-pinned deps** (no `^`, no `latest`) — scoring must be deterministic.
 - **Server components by default.** Prefer `<Link>` and query params over client state. Exceptions, both because the page is prerendered: repo pages never read `?model=` (`ModelSuggestionsSwitch` reads it in the browser), and the boards never read search params: search, filter and sort run in `BoardClient` over `/api/board`, an internal payload whose order must match `listLeaderboard` (`tests/board.test.ts`).
 - **Markup-heavy parts render as client components fed data** (`SiteHeader`, `SiteFooter`, `NotFoundView`, and the `*View` files behind repo sections and hub tables). The RSC payload carries a server component's whole rendered tree but only a client component's props, and payload bytes are billed as ISR reads. The prerendered HTML is unchanged. The server wrapper trims rows to the fields rendered and resolves anything server-only, and text that is the same on every page stays out of props: a view looks up check labels and fix text in `lib/signal-text.ts` and check URLs with `check-slug.ts`. A view imports only client-safe modules: no `lib/scoring/signals`, `scorer`, `db`, `ai-policy` (the whole dataset) or `MODELS` (every agent's sources); `tests/client-boundary.test.ts` fails on one. A value other than a component, exported from a `"use client"` file, reaches the server as a reference, not the value; share it from a plain module (`stance-chip.ts`).
-- **One place per URL shape.** Build repo URLs with `lib/utils/repo-path.ts`, check URLs with `check-path.ts`, board URLs with `leaderboard-href.ts`, links to a file on its host with `repo-file-url.ts`, report URLs with `report-path.ts`; guide, contribute and generator URLs each have their own `*-path.ts`.
+- **One place per URL shape.** Build repo URLs with `lib/utils/repo-path.ts`, check URLs with `check-path.ts`, board URLs with `leaderboard-href.ts`, links to a file on its host with `repo-file-url.ts`, report URLs with `report-path.ts`; guide, contribute, generator and package URLs each have their own `*-path.ts`.
 - **Page metadata.** Static-page titles and descriptions live in `PAGE_COPY` (`lib/page-meta.ts`); a page whose title or description carries live counts builds them in `generateMetadata` from a `lib/` helper instead. Length caps come from `lib/utils/page-title.ts`. Next.js shallow-merges `openGraph` / `twitter`, so a page that sets either re-spreads `OG_DEFAULTS` / `TWITTER_DEFAULTS` and sets an image: `ogImage(path, alt)` (`lib/utils/og-image.ts`) for a card under `app/og/`, else `DEFAULT_OG_IMAGE`. The Organization / WebSite nodes render only on the home page (`lib/site-json-ld.ts` says why); elsewhere a publisher is `PUBLISHER_JSON_LD`.
 - **Indexing.** A board page is `/`, `/model/<id>` or `…/page/<n>`; a searched, filtered or sorted view is the same prerendered page re-cut in the browser, so its canonical is the board. `…/page/<n>` keeps its own canonical but is `noindex, follow` (`leaderboard-meta.ts`). Never a robots.txt `Disallow` for them, which would hide the canonical. Package pages are noindex and stay out of the sitemap. Training and bulk crawlers, and crawlers that send few visitors, are kept off `/repo/`, `/topic/` and `/og/` (`app/robots.ts`).
 - **Signal IDs** (`agents_md`, `tests`, …) are stable. Renaming one is a migration.
@@ -108,7 +109,7 @@ data/agents-md-contents.json  what each board AGENTS.md / CLAUDE.md contains, de
 
 **Whenever you change `lib/scoring/`** or the constants it imports from `lib/constants/scoring.ts`, in both siblings: copy the changed files (same layout), keeping each sibling's deliberate prunes (listed in its AGENTS.md, e.g. `MODEL_BY_ID` in `weights.ts`), rebuild `dist/`, and, if scores or output change, add a line under "Unreleased" in `CHANGELOG.md`. Their CI checks `dist/` against `src/` but cannot see upstream drift. If a sibling is not checked out, say so; never skip it silently.
 
-Both siblings release the same major. `SIBLING_VERSION` in `lib/version.ts` builds `ACTION_USES` and `SKILL_INSTALL_CMD`; the major is also written in `skills-lock.json` (`ref`), `README.md`, **Leave alone** below, and the `/action` and `/skill` FAQ copy. Change them together, only when both siblings cut a new major.
+Both siblings release the same major. `SIBLING_VERSION` in `lib/version.ts` builds `ACTION_USES` and `SKILL_INSTALL_CMD`; the major is also written in `skills-lock.json` (`ref`), `README.md`, **Leave alone** below, and the `/action` and `/skill` FAQ copy (`app/action/faq.ts`, `lib/skill-content.ts`). Change them together, only when both siblings cut a new major.
 
 ## Adding a signal
 
@@ -129,6 +130,8 @@ List it in `app/sitemap.ts` and `app/llms.txt/route.ts`. A share card of its own
 3. Existing repos have no `model_score` rows for it until rescored, and every query that joins `model_score` (its board, Live Score's similar repos) returns nothing. Run `scheduled-rescore.yml` via `workflow_dispatch` on deploy. Reweighting a model leaves stored scores stale the same way.
 4. Mirror the weights to both siblings.
 
+A renamed agent keeps its `id`, URLs and signal ids; put the old name in `FORMER_LABEL` (`lib/model-labels.ts`) so the pages that introduce it say "New (formerly Old)".
+
 ## Adding a host
 
 1. `parseRepoUrl` in `lib/repo-url.ts`.
@@ -144,7 +147,8 @@ List it in `app/sitemap.ts` and `app/llms.txt/route.ts`. A share card of its own
 - Private repos are never scored, live or by CLI, even when the token can read them.
 - `dangerouslySetInnerHTML` appears only in `components/JsonLd.tsx` (server-built JSON-LD, `<` escaped) and `BoardPendingScript.tsx` (a constant string). Owner-written repo descriptions and topics reach JSON-LD only after `lib/utils/repo-about.ts` sanitises them, and never reach OG images.
 - `data/rank.db` is public, freed pages included: `bun run check-db-leaks` must pass before committing it.
-- No auth. The only write a request can cause is caching a package → repo alias, off Vercel only, for a name valid on its registry. Auth arrives with `tasks/0.10.0/01-opt-out-claim-flow.md`; gate DB writes per user then.
+- No auth. Requests write in two places: a package → repo alias cache, off Vercel only, for a name valid on its registry; and sponsor slots in the Upstash store (`lib/sponsors/`), only from a signed Dodo webhook or a validated checkout hold, one live hold per visitor and 3 checkouts an hour, keyed on a keyed hash of the IP (an IPv6 /64), never the IP itself. A sponsor's link must be public `https:`, and its logo is served only once paid, as the type its bytes sniff to, with `nosniff` and a sandbox CSP. Auth arrives with `tasks/0.10.0/01-opt-out-claim-flow.md`; gate DB writes per user then.
+- Sponsorship never affects scores: nothing in `lib/sponsors/` is read by scoring, ranking or the seed list.
 - Secrets live in env vars only (`.env.example`). The production `GITHUB_TOKEN` must be read-only.
 - Missing: rate limits on the public API and the live-scored routes (an uncached slug spends the shared GitHub quota), and sandboxing the cloner.
 

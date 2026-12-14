@@ -16,10 +16,10 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
   name: "One file for every agent",
   title: "One instructions file for every AI coding agent",
   description:
-    "Keep one AGENTS.md for Claude Code, Codex, Cursor, Copilot, Gemini CLI and Aider: symlink or @import CLAUDE.md, and the settings the rest need.",
+    "Keep one AGENTS.md for Claude Code, Codex, Grok Build, Copilot, Gemini CLI and Aider: symlink or @import CLAUDE.md, and the settings the rest need.",
   lead: "Write the rules once in AGENTS.md. Most agents read it as is; for Claude Code, add a CLAUDE.md that contains `@AGENTS.md` (or is a symlink to it); for Gemini CLI and Aider, name AGENTS.md in their settings. Of {{censusRepos}} popular GitHub repos, {{claudeImportsAgents}} import AGENTS.md from CLAUDE.md and {{claudeLinksToAgents}} symlink it.",
   published: "2026-11-16",
-  updated: "2026-11-27",
+  updated: "2026-12-14",
   about: ["AGENTS.md", "CLAUDE.md", "Symlink", "AI coding agents"],
   sections: [
     {
@@ -35,7 +35,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
           caption: "What each coding agent needs to read a repo's AGENTS.md",
           head: ["Agent", "Reads AGENTS.md", "What to add"],
           rows: [
-            ["Codex, Cursor, Devin, Kimi Code CLI, OpenHands, Pi, OpenCode", "Always", "Nothing"],
+            ["Codex, Grok Build, Devin, Kimi Code CLI, OpenHands, Pi, OpenCode", "Always", "Nothing"],
             [
               "GitHub Copilot",
               "Cloud agent, code review, CLI and VS Code ([docs](https://docs.github.com/en/copilot/reference/custom-instructions-support))",
@@ -100,7 +100,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Put `@AGENTS.md` in a CLAUDE.md beside it. Claude reads the imported file first, then the rest of CLAUDE.md, so Claude-only instructions go below the import ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)). Anthropic's docs say the import never makes Claude read AGENTS.md twice, whatever the Project instructions setting ([docs](https://code.claude.com/docs/en/memory#remove-an-earlier-agents-md-workaround)).",
+          text: "Put `@AGENTS.md` in a CLAUDE.md beside it, with Claude-only instructions below the import ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)). Anthropic's docs say the import never makes Claude read AGENTS.md twice, whatever the Project instructions setting ([docs](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)).",
         },
         { kind: "snippet", caption: "CLAUDE.md", text: IMPORT },
       ],

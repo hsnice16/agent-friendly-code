@@ -53,7 +53,7 @@ export const CLAUDE_MD: Guide = {
     "Where CLAUDE.md goes, how Claude Code loads it, @imports, .claude/rules, the 200-line guidance, a starter template and real CLAUDE.md files.",
   lead: "CLAUDE.md is the Markdown file Claude Code loads into every session as project instructions. Put it at the repo root (or in `.claude/`), keep it under about 200 lines of concrete commands and conventions, and move what matters only for part of the codebase into `.claude/rules/` or a nested CLAUDE.md.",
   published: "2026-11-16",
-  updated: "2026-11-16",
+  updated: "2026-12-14",
   about: ["CLAUDE.md", "Claude Code", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -132,7 +132,7 @@ export const CLAUDE_MD: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Anthropic's target is under 200 lines per file: longer files use more context and are followed less closely ([docs](https://code.claude.com/docs/en/memory#write-effective-instructions)). The only hard limit: Claude Code skips a file over 4 MiB ([docs](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)). Splitting into `@imports` tidies a file but saves nothing, since imports load with the file that imports them. What saves context is moving rules for part of the codebase into path-scoped `.claude/rules/` files or subdirectory CLAUDE.md files, which load only when Claude works there.",
+          text: "Anthropic's target is under 200 lines per file: longer files use more context and are followed less closely ([docs](https://code.claude.com/docs/en/memory#write-effective-instructions)). Claude Code skips a file over 4 MiB ([docs](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)) and cuts one that loads on demand at 40,000 characters on a 200K context window. Splitting into `@imports` tidies a file but saves nothing, since imports load with the file that imports them. What saves context is moving rules for part of the codebase into path-scoped `.claude/rules/` files or subdirectory CLAUDE.md files, which load only when Claude works there.",
         },
         {
           kind: "p",
@@ -208,7 +208,7 @@ export const CLAUDE_MD: Guide = {
     },
     {
       q: "Is there a CLAUDE.md size limit?",
-      a: "None you'll hit: Claude Code skips only files over 4 MiB. The guidance is under 200 lines per file, and files that load on demand are cut at 40,000 characters on a 200K context window.",
+      a: "Claude Code skips a file over 4 MiB, and cuts one that loads on demand (a subdirectory CLAUDE.md, a path-scoped rule) at 40,000 characters on a 200K context window. The guidance is under 200 lines per file.",
     },
     {
       q: "CLAUDE.md vs AGENTS.md: do I need both?",

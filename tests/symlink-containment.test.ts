@@ -133,17 +133,22 @@ describe("walks stay bounded on a hostile tree", () => {
   });
 
   // A fresh resolver per folder re-listed the root each time: 5,000 folders took 13 s.
+  // Against a tenth of the folders, not a wall-clock limit, which flaked under
+  // the parallel suite: linear is ~10×, the old quadratic ~100×.
   it("scans thousands of folders for rules and skills in linear time", () => {
-    const dir = repo();
-    for (let i = 0; i < 5000; i++) {
-      mkdirSync(join(dir, `d${i}`));
-      mkdirSync(join(dir, ".agents", "skills", `s${i}`), { recursive: true });
-    }
+    const time = (folders: number) => {
+      const dir = repo();
+      for (let i = 0; i < folders; i++) {
+        mkdirSync(join(dir, `d${i}`));
+        mkdirSync(join(dir, ".agents", "skills", `s${i}`), { recursive: true });
+      }
+      const start = performance.now();
+      scoreRepo(dir);
+      return performance.now() - start;
+    };
 
-    const start = performance.now();
-    signal(dir, "cursor_rules");
-    signal(dir, "agent_skills");
-    const ms = performance.now() - start;
-    assert.ok(ms < 5000, `${ms.toFixed(0)}ms`);
+    const small = time(500);
+    const large = time(5000);
+    assert.ok(large < 30 * small, `${large.toFixed(0)}ms vs ${small.toFixed(0)}ms`);
   });
 });

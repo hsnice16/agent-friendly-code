@@ -1,0 +1,103 @@
+import Link from "next/link";
+
+import { track } from "@/lib/analytics-events";
+import {
+  ADVERTISE_PATH,
+  HOLD_SECONDS,
+  REFUNDS_ANCHOR,
+  SLOT_DAYS,
+  SPONSOR_PRICE_USD,
+  SPONSOR_SLOTS,
+} from "@/lib/sponsors/config";
+import { CONTACT_EMAIL } from "@/lib/version";
+
+/** `paid` only when Dodo's return URL said the charge succeeded. */
+export function CheckoutReturn({ paid }: { paid: boolean }) {
+  return (
+    <div role="status" className="callout">
+      <p className="m-0 font-semibold text-ink">{paid ? "Payment received. Thank you!" : "Back from checkout."}</p>
+      <p className="m-0 mt-1.5 text-[14px] text-ink-dim">
+        {paid ? (
+          <>
+            Your slot goes live within a few minutes, once Dodo Payments confirms the payment, and stays up for{" "}
+            {SLOT_DAYS} days. Dodo Payments emails your receipt.
+          </>
+        ) : (
+          <>
+            If you completed the payment, your slot goes live within a few minutes and Dodo Payments emails your
+            receipt. If it doesn&apos;t appear, email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="prose-link">
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+function PaymentTerms() {
+  return (
+    <p className="m-0 mt-1.5 text-[12.5px] text-muted">
+      Payments are handled by Dodo Payments, our merchant of record. By paying you agree to the{" "}
+      <Link href="/terms" prefetch={false} className="prose-link">
+        Terms
+      </Link>{" "}
+      and the{" "}
+      <a href={`${ADVERTISE_PATH}#${REFUNDS_ANCHOR}`} className="prose-link">
+        Refund policy
+      </a>
+      .
+    </p>
+  );
+}
+
+export function SlotsFull() {
+  return (
+    <p className="m-0 text-[14.5px] text-ink-dim">
+      All {SPONSOR_SLOTS} slots are taken. Each runs for {SLOT_DAYS} days, so one opens soon; check back.
+    </p>
+  );
+}
+
+/** In place of the hold note while checkout is switched off. */
+function BookingSoon() {
+  return (
+    <p className="m-0 mt-2 text-[12.5px] text-muted">
+      To hear when it opens, email{" "}
+      <a
+        href={`mailto:${CONTACT_EMAIL}?subject=Sponsor%20slot`}
+        className="prose-link"
+        onClick={() => track({ name: "advertise_interest" })}
+      >
+        {CONTACT_EMAIL}
+      </a>
+      . Meanwhile, the preview shows how your slot will look.
+    </p>
+  );
+}
+
+export function PayButton({ open, ready, sending }: { open: boolean; ready: boolean; sending: boolean }) {
+  return (
+    <div>
+      <button type="submit" className="btn-primary text-balance" disabled={!ready}>
+        {!open
+          ? "Booking opens soon"
+          : sending
+            ? "Opening checkout…"
+            : `Continue to payment · $${SPONSOR_PRICE_USD} for ${SLOT_DAYS} days`}
+      </button>
+      {open ? (
+        <p className="m-0 mt-2 text-[12.5px] text-muted">
+          {ready || sending
+            ? `Your slot is held for ${HOLD_SECONDS / 60} minutes while you check out.`
+            : "Fill in every field to continue."}
+        </p>
+      ) : (
+        <BookingSoon />
+      )}
+      <PaymentTerms />
+    </div>
+  );
+}

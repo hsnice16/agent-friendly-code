@@ -48,14 +48,14 @@ export const CHECK_PRACTICE: Record<string, CheckPractice> = {
     items: [
       "Say in AGENTS.md that `--no-verify` is off limits: when a hook fails, fix the cause and commit again.",
       "To enforce it in Claude Code, a `PreToolUse` hook on `Bash` that exits with code 2 blocks the command and sends its stderr back to Claude (last snippet below).",
-      'In Cursor, a `beforeShellExecution` hook in `.cursor/hooks.json` can answer `"permission": "deny"` to the same command.',
-      "Agent hooks also catch problems before commit time: Claude Code's `PostToolUse` or Cursor's `afterFileEdit` can format each file as it is edited, and a `Stop` hook keeps Claude working until a check passes.",
+      'In Grok Build, a `beforeShellExecution` hook in `.cursor/hooks.json` can answer `"permission": "deny"` to the same command.',
+      "Agent hooks also catch problems before commit time: Claude Code's `PostToolUse` or Grok Build's `afterFileEdit` can format each file as it is edited, and a `Stop` hook keeps Claude working until a check passes.",
       "OpenHands' docs move `.openhands/pre-commit.sh` checks into Stop hooks in `.openhands/hooks.json`.",
     ],
     table: {
-      caption: "Git hooks compared with Claude Code and Cursor hooks",
+      caption: "Git hooks compared with Claude Code and Grok Build hooks",
       rows: [
-        ["", "Git pre-commit hook", "Claude Code hook", "Cursor hook"],
+        ["", "Git pre-commit hook", "Claude Code hook", "Grok Build hook"],
         [
           "Config",
           "`.pre-commit-config.yaml`, `.husky/`, `lefthook.yml`",
@@ -111,7 +111,7 @@ export const CHECK_PRACTICE: Record<string, CheckPractice> = {
     sources: [
       "https://git-scm.com/docs/githooks",
       "https://code.claude.com/docs/en/hooks",
-      "https://cursor.com/docs/hooks",
+      "https://docs.grok.com/build/agents-window/hooks",
       "https://pre-commit.com/",
       "https://typicode.github.io/husky/get-started.html",
       "https://github.com/lint-staged/lint-staged",

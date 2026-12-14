@@ -1157,6 +1157,31 @@
   border: 1px solid var(--color-line);
 }
 
+/* Edge shadows say columns are hidden; the rounded border alone made a cut table look whole.
+   A scroll timeline is inactive when nothing overflows, so tables that fit get none.
+   Outside the utility: Tailwind drops an @supports nested in one. */
+@supports (animation-timeline: scroll()) {
+  .table-wrap {
+    animation: afc-table-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes afc-table-edges {
+  0% {
+    box-shadow: inset -14px 0 12px -12px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  }
+  4%,
+  96% {
+    box-shadow:
+      inset 14px 0 12px -12px color-mix(in srgb, var(--color-ink) 22%, transparent),
+      inset -14px 0 12px -12px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  }
+  100% {
+    box-shadow: inset 14px 0 12px -12px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  }
+}
+
 /* Tags, topics and versions. Colours stay classes (an ok-tinted tag sets its
    own); a status-type tag adds `eyebrow`. */
 @utility chip {
@@ -1392,4 +1417,113 @@ select:focus:not(:focus-visible) {
   :root[data-board-pending] [data-board] [data-board-rows] td:not(:last-child)::after {
     animation: afc-board-hide 0s 20s forwards !important;
   }
+}
+
+@utility slot-option {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  cursor: pointer;
+
+  &:has(input:checked) {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  &:has(input:disabled) {
+    cursor: not-allowed;
+  }
+
+  &[data-taken] {
+    opacity: 0.4;
+  }
+
+  @media (hover: hover) {
+    &:hover:not([data-taken]) {
+      border-color: var(--color-line-strong);
+    }
+  }
+}
+
+/* Sponsor slots: styled apart from the site's own cards on purpose, so a paid
+   slot reads as one. --brand is the logo's colour, set at runtime. */
+@utility sponsor-card {
+  --brand: 120 120 120;
+  overflow: hidden;
+  border: 1px solid rgb(var(--brand) / 0.3);
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, rgb(var(--brand) / 0.16), rgb(var(--brand) / 0.03) 70%),
+    var(--color-surface);
+  box-shadow: 0 6px 18px -10px rgb(var(--brand) / 0.55);
+  transition: box-shadow 150ms, translate 150ms;
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 8px 22px -8px rgb(var(--brand) / 0.65);
+    }
+  }
+}
+
+@utility sponsor-open {
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 14px;
+  color: var(--color-muted);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-ink-dim);
+      color: var(--color-ink);
+    }
+  }
+}
+
+@utility sponsor-plus {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+@keyframes afc-sponsor-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility sponsor-marquee {
+  animation: afc-sponsor-marquee 45s linear infinite;
+
+  &:hover,
+  &:focus-within {
+    animation-play-state: paused;
+  }
+}
+
+/* A page that places its own strip (under its search box) hides the layout's. */
+@utility sponsor-marquee-fallback {
+  body:has([data-sponsor-inline]) & {
+    display: none;
+  }
+}
+
+@utility sponsor-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }

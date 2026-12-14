@@ -1,9 +1,9 @@
 # Agent Friendly Code
 
-[![Release](https://img.shields.io/badge/release-0.9.6-blue?style=flat-square)](https://agentfriendlycode.com/changelog)
+[![Release](https://img.shields.io/badge/release-0.9.7-blue?style=flat-square)](https://agentfriendlycode.com/changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
 [![Node ≥22](https://img.shields.io/badge/node-%E2%89%A522-43853d?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-db61a2?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/hsnice16)
+[![Sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-db61a2?style=flat-square)](https://agentfriendlycode.com/advertise)
 [![Agent Friendly](https://agentfriendlycode.com/api/badge/github/hsnice16/agent-friendly-code.svg)](https://agentfriendlycode.com)
 
 **Scores how ready a repo is for AI coding agents, one score per agent, from static file checks.**
@@ -31,7 +31,7 @@ AI coding agents succeed far more often on some repos than others, and the diffe
 | [GitHub Action](https://github.com/hsnice16/agent-friendly-action)     | Comments on each pull request with how it changes the score. Runs in your CI.                                    |
 | Badge                                                                  | `https://agentfriendlycode.com/api/badge/<host>/<owner>/<name>.svg`, `?model=<id>` for one agent.               |
 
-Scored agents: Claude Code, Cursor, Devin, Codex, Gemini CLI, Kimi Code CLI, Aider, OpenHands and Pi. Each agent's weights cite its published docs; [/methodology](https://agentfriendlycode.com/methodology) shows them.
+Scored agents: Claude Code, Grok Build (formerly Cursor), Devin, Codex, Gemini CLI, Kimi Code CLI, Aider, OpenHands and Pi. Each agent's weights cite its published docs; [/methodology](https://agentfriendlycode.com/methodology) shows them.
 
 ### Public API
 
@@ -81,4 +81,4 @@ Code layout, conventions and security notes: [AGENTS.md](./AGENTS.md). PR workfl
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). If the project is useful to you, consider [sponsoring it](https://github.com/sponsors/hsnice16).
+MIT — see [LICENSE](./LICENSE). To support it, [sponsor a slot](https://agentfriendlycode.com/advertise) on the site; sponsorship never affects scores.

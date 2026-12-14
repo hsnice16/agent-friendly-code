@@ -6,10 +6,10 @@ export const AGENTS_MD_MONOREPO: Guide = {
   name: "AGENTS.md in a monorepo",
   title: "AGENTS.md in a monorepo: how each agent reads nested files",
   description:
-    "Yes, AGENTS.md can be nested. How Claude Code, Codex, Cursor, Copilot, Gemini CLI and others resolve per-package files, and what goes at the root.",
+    "Yes, AGENTS.md can be nested. How Claude Code, Codex, Grok Build, Copilot, Gemini CLI and others resolve per-package files, and what goes at the root.",
   lead: "Put one AGENTS.md at the repo root for what every package shares, and one in each package for its own commands and rules. Most agents read the file nearest the code they touch, but each finds nested files differently, and a few never look below the root.",
   published: "2026-11-16",
-  updated: "2026-11-27",
+  updated: "2026-12-14",
   about: ["AGENTS.md", "CLAUDE.md", "Monorepo", "AI coding agents"],
   sections: [
     {
@@ -65,8 +65,8 @@ export const AGENTS_MD_MONOREPO: Guide = {
               "Not read: only directories on the path to where you started count ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)). Start Codex inside the package.",
             ],
             [
-              "Cursor",
-              "AGENTS.md in the project root and in subdirectories, combined, the more specific taking precedence ([docs](https://cursor.com/docs/rules#agentsmd)). A CLAUDE.md is read the same way and always applied; the help page describes one at the project root ([help](https://cursor.com/help/customization/rules#how-does-claudemd-work-in-cursor)).",
+              "Grok Build",
+              "AGENTS.md in the project root and in subdirectories, combined, the more specific taking precedence ([docs](https://docs.grok.com/build/agents-window/rules#agentsmd)). A CLAUDE.md is read the same way and always applied; the help page describes one at the project root ([help](https://docs.grok.com/build/agents-window/help/customization/rules#how-does-claudemd-work-in-grok-build)). The terminal UI reads one per directory from the repo root down to the working directory ([docs](https://docs.grok.com/build/features/project-rules)).",
               "Read. Rules in `.cursor/rules/*.mdc` can also scope to a package with `globs`.",
             ],
             [
@@ -91,8 +91,8 @@ export const AGENTS_MD_MONOREPO: Guide = {
             ],
             [
               "OpenCode",
-              "AGENTS.md found by walking up from the current directory; CLAUDE.md if there is no AGENTS.md ([docs](https://opencode.ai/docs/rules/#claudemd-fallback)).",
-              "Read: reading a file or listing a directory loads any AGENTS.md between it and the workspace, nearest first ([docs](https://opencode.ai/docs/rules/#discovery)).",
+              "AGENTS.md found by walking up from the current directory; CLAUDE.md if there is no AGENTS.md ([docs](https://opencode.ai/docs/instructions/#claudemd-fallback)).",
+              "Read: reading a file or listing a directory loads any AGENTS.md between it and the workspace, nearest first ([docs](https://opencode.ai/docs/instructions/#discovery)).",
             ],
             [
               "Devin",
@@ -191,7 +191,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
         },
         {
           kind: "p",
-          text: "Claude Code reads AGENTS.md only where it finds no CLAUDE.md, so one CLAUDE.md anywhere above hides every AGENTS.md ([docs](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)). A one-line CLAUDE.md importing `@AGENTS.md` beside each file keeps both loading; Anthropic's docs say the import never makes Claude read the file twice ([docs](https://code.claude.com/docs/en/memory#remove-an-earlier-agents-md-workaround)). A symlink also works, but Git checks it out as a plain text file on Windows unless `core.symlinks` is on ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)).",
+          text: "Claude Code reads AGENTS.md only where it finds no CLAUDE.md, so one CLAUDE.md anywhere above hides every AGENTS.md ([docs](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)). A one-line CLAUDE.md importing `@AGENTS.md` beside each file keeps both loading; Anthropic's docs say the import never makes Claude read the file twice ([docs](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)). A symlink also works, but Git checks it out as a plain text file on Windows unless `core.symlinks` is on ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)).",
         },
       ],
     },
@@ -234,12 +234,12 @@ export const AGENTS_MD_MONOREPO: Guide = {
       a: "Only those on the path from the project root to the directory you started Codex in, one per directory, up to 32 KiB combined. A package's file is read if you start Codex in that package or below it.",
     },
     {
-      q: "Does Cursor support nested AGENTS.md?",
-      a: "Yes. Cursor reads AGENTS.md in the project root and in subdirectories, combines them, and lets the more specific one take precedence.",
+      q: "Does Grok Build (formerly Cursor) support nested AGENTS.md?",
+      a: "Yes. Grok Build reads AGENTS.md in the project root and in subdirectories, combines them, and lets the more specific one take precedence.",
     },
     {
       q: "Which AGENTS.md wins when two conflict?",
-      a: "The agents.md spec says the closest one to the edited file, with your chat prompt overriding both. Codex and Copilot document the same; Antigravity combines every file it finds without stating an order.",
+      a: "The agents.md spec says the closest one to the edited file, with your chat prompt overriding both. Codex and Copilot's cloud agent document the same; Copilot CLI, VS Code and Antigravity combine every file without stating an order.",
     },
     {
       q: "Can I use AGENTS.override.md in a monorepo?",
@@ -258,13 +258,14 @@ export const AGENTS_MD_MONOREPO: Guide = {
     "https://agents.md/",
     "https://code.claude.com/docs/en/memory",
     "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
-    "https://cursor.com/docs/rules",
-    "https://cursor.com/help/customization/rules",
+    "https://docs.grok.com/build/agents-window/rules",
+    "https://docs.grok.com/build/agents-window/help/customization/rules",
+    "https://docs.grok.com/build/features/project-rules",
     "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions",
     "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions",
     "https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference",
     "https://geminicli.com/docs/cli/gemini-md/",
-    "https://opencode.ai/docs/rules/",
+    "https://opencode.ai/docs/instructions/",
     "https://docs.devin.ai/onboard-devin/agents-md",
     "https://docs.devin.ai/desktop/devin-local/customizations",
     "https://antigravity.google/docs/rules",

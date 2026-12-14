@@ -120,7 +120,7 @@ export default function AgentsMdGeneratorPage() {
           <PanelHeading>Do I also need a CLAUDE.md, GEMINI.md or Copilot file?</PanelHeading>
           <p className="m-0 mb-3 max-w-[76ch] text-[14px] leading-relaxed text-muted">
             Keep one AGENTS.md. Gemini CLI needs a setting to read it, and Claude Code an import if you also keep a
-            CLAUDE.md; Copilot, Cursor and Codex read it as is.{" "}
+            CLAUDE.md; Grok Build, Codex and most Copilot surfaces read it as is.{" "}
             <Link href={checkSubPath("agents_md", "vs-claude-md")} className="prose-link">
               AGENTS.md vs CLAUDE.md
             </Link>

@@ -49,11 +49,11 @@ export function badgeSvg(label: string, value: string, score: number | null): st
   const valueX = labelW + valueW / 2;
   const ariaLabel = `${label}: ${value}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="20" role="img" aria-label="${escapeXml(
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${BADGE_HEIGHT}" role="img" aria-label="${escapeXml(
     ariaLabel,
   )}"><title>${escapeXml(
     ariaLabel,
-  )}</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><rect width="${totalW}" height="20" rx="3" fill="#fff"/><g shape-rendering="crispEdges"><rect width="${labelW}" height="20" fill="${LABEL_BG}"/><rect x="${labelW}" width="${valueW}" height="20" fill="${fill}"/><rect width="${totalW}" height="20" rx="3" fill="url(#s)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="${labelX}" y="14">${escapeXml(
+  )}</title><linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><rect width="${totalW}" height="${BADGE_HEIGHT}" rx="3" fill="#fff"/><g shape-rendering="crispEdges"><rect width="${labelW}" height="${BADGE_HEIGHT}" fill="${LABEL_BG}"/><rect x="${labelW}" width="${valueW}" height="${BADGE_HEIGHT}" fill="${fill}"/><rect width="${totalW}" height="${BADGE_HEIGHT}" rx="3" fill="url(#s)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="${labelX}" y="14">${escapeXml(
     label,
   )}</text><text x="${valueX}" y="14">${escapeXml(value)}</text></g></svg>`;
 }

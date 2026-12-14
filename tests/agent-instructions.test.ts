@@ -53,7 +53,7 @@ describe("agentInstructions", () => {
     assert.deepEqual(d?.absentMain, ["AGENTS.md", "CLAUDE.md", "AGENT.md", ".claude/CLAUDE.md", ".claude/AGENTS.md"]);
   });
 
-  it("links Cursor rules as a directory and notes the older file", () => {
+  it("links Cursor rules as a directory and notes the legacy file", () => {
     const rules = agentInstructions(
       [s("agents_md", 0, ""), s("cursor_rules", 1, "13 .mdc files in .cursor/rules/", ".cursor/rules/a.mdc")],
       share,

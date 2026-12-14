@@ -9,7 +9,7 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
     "llms.txt is a website file that points LLMs to your docs. AGENTS.md is a repo file coding agents read before they work. When each is worth writing.",
   lead: "llms.txt is a Markdown file at a website's root that tells a language model where the useful pages are. AGENTS.md is a Markdown file in a code repository that coding agents load before they change anything. Different readers: someone's model reading your docs, and an agent working in your code.",
   published: "2026-11-16",
-  updated: "2026-11-16",
+  updated: "2026-12-14",
   about: ["llms.txt", "AGENTS.md", "AI coding agents", "Documentation"],
   sections: [
     {
@@ -26,14 +26,14 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
           items: [
             "An H1 with the project or site name: the only required section ([spec](https://llmstxt.org/#format)).",
             "A blockquote with a short summary.",
-            "Optional paragraphs of detail, without headings.",
+            "An optional `Base URL:` line for resolving relative links.",
+            "Optional detail: paragraphs, lists, code or H3+ subheadings (H1 and H2 are reserved).",
             "H2 sections of link lists: `[name](url): notes`.",
-            "An optional `## Optional` section for links a reader can skip.",
           ],
         },
         {
           kind: "p",
-          text: "The same proposal suggests serving a Markdown copy of each page at its URL plus `.md` ([spec](https://llmstxt.org/#proposal)).",
+          text: "The same proposal suggests serving a Markdown copy of each page at its URL plus `.md`, or with its extension replaced by `.md` ([spec](https://llmstxt.org/#proposal)).",
         },
       ],
     },
@@ -71,7 +71,7 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Not as an instruction file. None of the agents we checked (Claude Code, Codex, Cursor, Copilot, Gemini CLI, OpenCode, Devin, Aider, Kiro, Antigravity) document reading an `llms.txt` from your repository. Their docs name the files they load (AGENTS.md, CLAUDE.md, GEMINI.md, rule directories), and llms.txt isn't one.",
+          text: "Not as an instruction file. None of the agents we checked (Claude Code, Codex, Grok Build, Copilot, Gemini CLI, OpenCode, Devin, Aider, Kiro, Antigravity) document reading an `llms.txt` from your repository. Their docs name the files they load (AGENTS.md, CLAUDE.md, GEMINI.md, rule directories), and llms.txt isn't one.",
         },
         {
           kind: "p",

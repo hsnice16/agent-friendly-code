@@ -14,7 +14,7 @@ export const CHECK_QUESTIONS: Record<string, CheckQuestions> = {
   },
   cursor_rules: {
     pass: "How many repos have Cursor rules?",
-    why: "Why use Cursor project rules?",
+    why: "Why use Grok Build project rules?",
     scoring: "What counts as Cursor rules?",
     fix: "How do I add Cursor rules, and why isn't one applied?",
     agents: "Which AI agents read Cursor rules?",

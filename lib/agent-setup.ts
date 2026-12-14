@@ -24,9 +24,9 @@ export type AgentSetup = {
 
 const CLAUDE = "https://code.claude.com/docs/en/memory";
 const CODEX = "https://learn.chatgpt.com/docs/agent-configuration/agents-md";
-const CURSOR = "https://cursor.com/docs/rules";
-const CURSOR_HELP = "https://cursor.com/help/customization/rules";
-const CURSOR_CLI = "https://cursor.com/docs/cli/using";
+const GROK_BUILD = "https://docs.grok.com/build/agents-window/rules";
+const GROK_BUILD_HELP = "https://docs.grok.com/build/agents-window/help/customization/rules";
+const GROK_BUILD_TUI = "https://docs.grok.com/build/features/project-rules";
 const DEVIN = "https://docs.devin.ai/onboard-devin/agents-md";
 const DEVIN_KNOWLEDGE = "https://docs.devin.ai/onboard-devin/knowledge-onboarding";
 const DEVIN_CLI = "https://docs.devin.ai/cli/extensibility/rules";
@@ -54,7 +54,7 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     reads: `CLAUDE.md, \`.claude/CLAUDE.md\` and CLAUDE.local.md in the working directory and every directory above it. AGENTS.md and \`.claude/AGENTS.md\` the same way (v2.1.277 and later), but only when none of those CLAUDE.md files exist. \`~/.claude/CLAUDE.md\` doesn't count. A subdirectory's file loads once Claude reads a file there ([docs](${CLAUDE}#agents-md)).`,
     needs: `No setting by default. A CLAUDE.md or CLAUDE.local.md on the path hides AGENTS.md unless it imports \`@AGENTS.md\` or Project instructions in \`/config\` is \`claude-md-and-agents-md\` ([docs](${CLAUDE}#choose-which-instruction-files-load)).`,
     limit: `Skips a file over 4 MiB. Files that load on demand (subdirectory CLAUDE.md, path-scoped rules) are cut at 40,000 characters on a 200K context window. Guidance: under 200 lines per file ([docs](${CLAUDE}#claude-ignores-the-end-of-my-subdirectory-claude-md)).`,
-    confirm: `\`/memory\` lists an AGENTS.md it read (v2.1.280 and later); \`/context all\` lists launch files under Memory files. An interactive session prints \`no CLAUDE.md found; AGENTS.md loaded: …\` ([docs](${CLAUDE}#when-claude-code-reads-agents-md)).`,
+    confirm: `\`/memory\` lists an AGENTS.md it read (v2.1.280 and later); \`/context all\` lists launch files under Memory files ([docs](${CLAUDE}#troubleshoot-memory-issues)).`,
     reload: `Root CLAUDE.md is re-read after \`/compact\`. After upgrading from v2.1.276 or earlier, AGENTS.md may load only from the next session ([docs](${CLAUDE}#when-agents-md-support-is-unavailable)).`,
     setup: [
       "Keep the shared rules in AGENTS.md.",
@@ -82,19 +82,19 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     sources: [CODEX],
   },
   cursor: {
-    reads: `AGENTS.md at the project root and in subdirectories, combined, the more specific winning ([docs](${CURSOR})). CLAUDE.md the same way, always applied ([help](${CURSOR_HELP})). Rules are \`.mdc\` files in \`.cursor/rules/\`. The CLI reads a root AGENTS.md and CLAUDE.md ([CLI docs](${CURSOR_CLI})).`,
-    needs: `Not for AGENTS.md. A plain \`.md\` in \`.cursor/rules/\` is ignored; an Apply Intelligently rule needs a \`description\`, and Apply to Specific Files needs \`globs\` that match ([docs](${CURSOR})).`,
-    limit: `None documented. Guidance: keep each rule under 500 lines ([docs](${CURSOR})).`,
-    confirm: `Customize lists every rule and its status; the docs describe no per-chat view of what applied ([docs](${CURSOR})). Rules apply to Agent (Chat), not Tab or Bugbot ([help](${CURSOR_HELP})).`,
+    reads: `AGENTS.md at the project root and in subdirectories, combined, the more specific winning ([docs](${GROK_BUILD})). CLAUDE.md the same way, always applied ([help](${GROK_BUILD_HELP})). Rules are \`.mdc\` files in \`.cursor/rules/\`. The terminal UI reads AGENTS.md, CLAUDE.md and \`.grok/rules/*.md\` in each directory from the repo root down to the working directory, and plain \`.md\` files in \`.cursor/rules/\`, but no \`.mdc\` ([terminal docs](${GROK_BUILD_TUI})).`,
+    needs: `Not for AGENTS.md. A plain \`.md\` in \`.cursor/rules/\` is ignored; an Apply Intelligently rule needs a \`description\`, and Apply to Specific Files needs \`globs\` that match ([docs](${GROK_BUILD})).`,
+    limit: `None documented; the terminal UI loads rule files in full ([terminal docs](${GROK_BUILD_TUI})). Guidance: keep each rule under 500 lines ([docs](${GROK_BUILD})).`,
+    confirm: `Customize lists every rule and its status; the docs describe no per-chat view of what applied ([docs](${GROK_BUILD})). Rules apply to Agent (Chat), not Tab or Bugbot ([help](${GROK_BUILD_HELP})). In the terminal UI, \`grok inspect\` lists each rules file it found ([terminal docs](${GROK_BUILD_TUI})).`,
     reload: NOT_DOCUMENTED,
     setup: [
-      "Add a root AGENTS.md; Cursor picks it up with no setting.",
+      "Add a root AGENTS.md; Grok Build picks it up with no setting.",
       "Put rules that apply only to some files in `.cursor/rules/*.mdc`, with `globs` or a `description`.",
-      "Move a legacy `.cursorrules` into a rule: Cursor says it will be deprecated.",
+      "Move a legacy `.cursorrules` into a rule: the docs say it will be deprecated.",
       "Open Customize and check each rule's status.",
     ],
     checks: ["cursor_rules", "agents_md", "agent_skills"],
-    sources: [CURSOR, CURSOR_HELP, CURSOR_CLI],
+    sources: [GROK_BUILD, GROK_BUILD_HELP, GROK_BUILD_TUI],
   },
   devin: {
     reads: `Looks for AGENTS.md before it starts coding, in the project root "or anywhere else" ([docs](${DEVIN})); which of several wins isn't documented. Pulls CLAUDE.md, \`.cursorrules\`, \`.mdc\`, \`.rules\` and \`.windsurf\` files into its Knowledge, which is deprecated and moving to Skills in Plugins ([docs](${DEVIN_KNOWLEDGE})). Devin CLI loads root files at session start and subdirectory files when it reaches them ([CLI docs](${DEVIN_CLI})).`,
@@ -111,7 +111,7 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     sources: [DEVIN, DEVIN_KNOWLEDGE, DEVIN_CLI, DEVIN_BLUEPRINT],
   },
   "kimi-cli": {
-    reads: `A project AGENTS.md or \`.kimi-code/AGENTS.md\`, plus the global \`~/.kimi-code/AGENTS.md\` (it moves with \`KIMI_CODE_HOME\`) and \`~/.agents/AGENTS.md\`. Injected into the prompt as reference data ([docs](${KIMI})). Subdirectories, precedence and CLAUDE.md aren't documented.`,
+    reads: `A project AGENTS.md or \`.kimi-code/AGENTS.md\`, plus the global \`~/.kimi-code/AGENTS.md\` (it moves with \`KIMI_CODE_HOME\`) and \`~/.agents/AGENTS.md\`. Injected into the prompt as reference data ([docs](${KIMI})). Subdirectories and CLAUDE.md aren't documented; organization instructions outrank personal and project ones.`,
     needs: `No ([docs](${KIMI})).`,
     limit: NOT_DOCUMENTED,
     confirm: `Not documented. \`/init\` writes an AGENTS.md from the codebase ([commands](${KIMI_COMMANDS})).`,
@@ -148,7 +148,7 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     sources: [AIDER, AIDER_CONF, AIDER_TEST],
   },
   openhands: {
-    reads: `A root AGENTS.md, in full, in the initial system prompt; CLAUDE.md and GEMINI.md count as model-specific repository context ([docs](${OPENHANDS})). Nested files and precedence aren't documented. Runs \`.openhands/setup.sh\` each time it begins work on the repo ([docs](${OPENHANDS_SETUP})).`,
+    reads: `A root AGENTS.md, in full, in the initial system prompt; CLAUDE.md and GEMINI.md count as model-specific repository context ([docs](${OPENHANDS})). Nested files and precedence aren't documented. Enterprise tries to run \`.openhands/setup.sh\` before the agent's first turn; in standalone Agent Canvas you run it from the terminal ([docs](${OPENHANDS_SETUP})).`,
     needs: `No ([docs](${OPENHANDS})).`,
     limit: `None documented; the docs say to keep AGENTS.md short and move long material into skills ([docs](${OPENHANDS})).`,
     confirm: NOT_DOCUMENTED,

@@ -113,7 +113,11 @@ export function topicGroups<T extends Row>(rows: T[]): TopicGroup<T>[] {
   const languages = languageSlugs(rows);
   const bySlug = new Map<string, T[]>();
   for (const row of rows) {
-    for (const t of rowTopics(row, languages)) bySlug.set(t, [...(bySlug.get(t) ?? []), row]);
+    for (const t of rowTopics(row, languages)) {
+      const group = bySlug.get(t);
+      if (group) group.push(row);
+      else bySlug.set(t, [row]);
+    }
   }
   return [...bySlug.entries()]
     .filter(([slug, g]) => g.length >= TOPIC_PAGE_MIN_REPOS && TOPIC_SLUG.test(slug))
@@ -206,7 +210,7 @@ export function topicTitle(label: string, max = MAX_TITLE_LENGTH): string {
 
 export function topicDescription(t: { label: string; count: number; average: number; leader?: string }) {
   return fitDescription(
-    `${t.count} ${t.label} repos ranked by how ready they are for AI coding agents like Claude Code and Cursor.`,
+    `${t.count} ${t.label} repos ranked by how ready they are for AI coding agents like Claude Code and Grok Build.`,
     `Average score ${t.average.toFixed(1)}.`,
     ...(t.leader ? [t.leader] : []),
   );

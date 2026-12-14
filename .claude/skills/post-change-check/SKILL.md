@@ -7,7 +7,7 @@ description: Orchestrates the end-of-turn review after non-trivial edits to app/
 
 ## When to run
 
-- Auto-invoke yourself when a turn edits any of: `app/**`, `components/**`, `lib/**`, `scripts/**`, `.claude/**`, `lefthook.yml`, `biome.json`, `package.json`, `tsconfig.json`, `next.config.ts` (the paths `.claude/hooks/stop-guard.sh` watches).
+- Auto-invoke yourself when a turn edits any of: `app/**`, `components/**`, `lib/**`, `scripts/**`, `proxy.ts`, `.claude/**`, `lefthook.yml`, `biome.json`, `package.json`, `tsconfig.json`, `next.config.ts` (the paths `.claude/hooks/stop-guard.sh` watches).
 - User can also invoke manually: `/post-change-check`.
 - **Skip** for pure typo fixes, comment tweaks, or changes entirely inside `tasks/` and `data/`.
 

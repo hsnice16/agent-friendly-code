@@ -1326,9 +1326,9 @@ const node_fs_1 = __nccwpck_require__(24);
 const node_path_1 = __nccwpck_require__(760);
 const helpers_1 = __nccwpck_require__(742);
 const LABEL = "Cursor rules (.cursor/rules)";
-// Cursor reads `.mdc` (not `.md`) in `.cursor/rules/`, its subfolders, and any
-// subdirectory's `.cursor/rules/` (CLI changelog). The search stops at the tests
-// check's depth so a repo without rules doesn't cost a full walk.
+// Grok Build's desktop app reads `.mdc` (not `.md`) in `.cursor/rules/`, its
+// subfolders, and any subdirectory's `.cursor/rules/` (Cursor CLI changelog). The
+// search stops at the tests check's depth so a repo without rules doesn't cost a full walk.
 const PARENT_DEPTH = 3;
 const SUBFOLDER_DEPTH = 3;
 const SKIP = new Set(["node_modules", ".git", "vendor", "target"]);
@@ -1380,8 +1380,8 @@ function rulesDirs(repo) {
 exports.cursorRules = {
     label: LABEL,
     id: "cursor_rules",
-    description: "Cursor's instructions: `.cursor/rules/*.mdc`, or the older `.cursorrules`.",
-    improveSuggestion: "Add `.cursor/rules/*.mdc` files describing how Cursor should work in this repo (architecture, conventions, naming). Cursor's current docs no longer mention the single `.cursorrules` file.",
+    description: "Grok Build's project rules: `.cursor/rules/*.mdc`, or the legacy `.cursorrules`.",
+    improveSuggestion: "Add `.cursor/rules/*.mdc` files describing how Grok Build should work in this repo (architecture, conventions, naming). Its docs call the single `.cursorrules` file legacy and say it will be deprecated.",
     check: (repo) => {
         const dirs = rulesDirs(repo);
         const mdc = [];
@@ -1404,7 +1404,7 @@ exports.cursorRules = {
                 label: LABEL,
                 id: "cursor_rules",
                 matchedPath: legacy,
-                detail: "Only the older .cursorrules — Cursor's docs now cover .cursor/rules/*.mdc instead",
+                detail: "Only the legacy .cursorrules — Grok Build's docs say it will be deprecated",
             };
         }
         return {
@@ -2650,7 +2650,7 @@ const REL = ".openhands/setup.sh";
 exports.openhandsSetup = {
     label: LABEL,
     id: "openhands_setup",
-    description: "`.openhands/setup.sh`, which OpenHands runs at session start to set up the dev environment.",
+    description: "`.openhands/setup.sh`, which OpenHands Enterprise runs before the first turn, and you run by hand elsewhere, to set up the dev environment.",
     improveSuggestion: "Add a `.openhands/setup.sh` that installs dependencies and prepares the project so OpenHands can run tests and lints out of the box.",
     check: (repo) => {
         const rel = (0, helpers_1.resolveRelative)(repo, REL);
@@ -3355,9 +3355,13 @@ exports.MODELS = [
     },
     {
         id: "cursor",
-        label: "Cursor",
-        rationale: "Per Cursor's Rules docs, reads `.cursor/rules/*.mdc` (subfolders included) and AGENTS.md as its repo instructions, and loads skills from `.agents/skills/`. Type config and a clear README help its codebase search but aren't the docs-cited signal.",
-        sources: ["https://cursor.com/docs/rules", "https://cursor.com/docs/skills"],
+        label: "Grok Build",
+        rationale: "Scored as the Grok Build desktop app, formerly Cursor. Per its Rules docs, reads `.cursor/rules/*.mdc` (subfolders included) and AGENTS.md as its repo instructions, and loads skills from `.agents/skills/`. Its terminal UI skips `.mdc` rules. Type config and a clear README help its codebase search but aren't the docs-cited signal.",
+        sources: [
+            "https://docs.grok.com/build/agents-window/rules",
+            "https://docs.grok.com/build/agents-window/skills",
+            "https://docs.grok.com/build/features/project-rules",
+        ],
         weights: {
             ci: 0.4,
             size: 0.4,
@@ -3439,11 +3443,12 @@ exports.MODELS = [
     {
         id: "kimi-cli",
         label: "Kimi Code CLI",
-        rationale: "Reads AGENTS.md as its native instruction surface (root or `.kimi-code/AGENTS.md`) per Moonshot's Kimi Code docs, and `/init` generates one. Its docs name no CLAUDE.md fallback, but the check passes on CLAUDE.md too. Skills load from `.agents/skills/`. Runs shell commands step-by-step under approval modes rather than in a sandbox VM, and can dispatch `explore` sub-agents with isolated contexts, though since 2.3.2 only when asked (a prompt, AGENTS.md or a skill).",
+        rationale: "Reads AGENTS.md as its native instruction surface (root or `.kimi-code/AGENTS.md`) per Moonshot's Kimi Code docs, and `/init` generates one. Its docs name no CLAUDE.md fallback, but the check passes on CLAUDE.md too. Skills load from `.agents/skills/`. Runs shell commands step-by-step under approval modes rather than in a sandbox VM, and can dispatch sub-agents such as `explore` with isolated contexts, though since 2.3.2 only when asked (a prompt, AGENTS.md, a skill or a multi-agent mode).",
         sources: [
             "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/customization/agents.md",
             "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/reference/slash-commands.md",
             "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/customization/skills.md",
+            "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/release-notes/changelog.md",
         ],
         weights: {
             ci: 0.4,
@@ -3518,7 +3523,7 @@ exports.MODELS = [
     {
         id: "openhands",
         label: "OpenHands",
-        rationale: "Executes `.openhands/setup.sh` whenever it starts work on a repo, per OpenHands' repo-customization docs; its backend runs on the user's machine by default, or in Docker, a VM or OpenHands Cloud. A root AGENTS.md goes into its system prompt in full; skills live in `.agents/skills/`, with the legacy `.openhands/skills/` and `.openhands/microagents/` still loaded.",
+        rationale: "Runs `.openhands/setup.sh` before the first turn on OpenHands Enterprise, and by hand elsewhere, per OpenHands' repo-customization docs; its backend runs on the user's machine by default, or in Docker, a VM or OpenHands Cloud. A root AGENTS.md goes into its system prompt in full; skills live in `.agents/skills/`, with the legacy `.openhands/skills/` and `.openhands/microagents/` still loaded.",
         sources: [
             "https://docs.openhands.dev/openhands/usage/customization/repository",
             "https://docs.openhands.dev/overview/skills",

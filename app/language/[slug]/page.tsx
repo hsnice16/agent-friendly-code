@@ -32,7 +32,7 @@ export function generateStaticParams(): Params[] {
 
 function hubDescription(hub: Hub): string {
   return fitDescription(
-    `${hub.rows.length} ${hub.label} repos ranked by how ready they are for AI coding agents like Claude Code and Cursor.`,
+    `${hub.rows.length} ${hub.label} repos ranked by how ready they are for AI coding agents like Claude Code and Grok Build.`,
     `Average score ${hub.average.toFixed(1)}.`,
     ...(hub.top ? [leaderSentence(hub.top)] : []),
   );

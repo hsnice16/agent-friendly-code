@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { pageSlice } from "@/lib/board";
 import { LEAD_MIN_STARS } from "@/lib/constants/scoring";
 import type { LeaderboardView } from "@/lib/leaderboard-view";
-import { MODEL_BY_ID } from "@/lib/scoring/weights";
+import { FORMER_LABEL, introLabel } from "@/lib/model-labels";
+import { MODEL_BY_ID, type ModelId } from "@/lib/scoring/weights";
 import type { LeaderboardRow } from "@/lib/types/db";
 import { boardPagePath, modelPath } from "@/lib/utils/leaderboard-href";
 import { ogImage } from "@/lib/utils/og-image";
@@ -17,8 +18,11 @@ export const HOSTS_TEXT = "GitHub, GitLab and Bitbucket";
 // Worded for the searches that reach these boards: "best github repos for
 // claude code", "cursor leaderboard". Kept to what fits 60 characters with the
 // longest label, Kimi Code CLI, so no board falls back to a different wording.
-export function modelBoardTitle(label: string): string {
-  return `Best GitHub repos for ${label}: ranked leaderboard`;
+// A renamed agent's board leads with both names, which the usual wording can't fit.
+export function modelBoardTitle(model: ModelId): string {
+  return FORMER_LABEL[model]
+    ? `${introLabel(model)} leaderboard: best GitHub repos`
+    : `Best GitHub repos for ${MODEL_BY_ID[model].label}: ranked leaderboard`;
 }
 
 export function meetsLeadFloor(r: Pick<LeaderboardRow, "stars">): boolean {
@@ -54,31 +58,30 @@ export function leaderboardTitle(view: LeaderboardView): string {
   }
 
   const { label } = MODEL_BY_ID[model];
-  return pageTitle(page > 1 ? `${label} leaderboard page ${page} of ${totalPages}` : modelBoardTitle(label)).absolute;
+  return pageTitle(page > 1 ? `${label} leaderboard page ${page} of ${totalPages}` : modelBoardTitle(model)).absolute;
 }
 
 export function leaderboardDescription(view: LeaderboardView): string {
   const { page, model, allRows } = view;
   const total = allRows.length;
-  const hosts = HOSTS_TEXT;
   const agent = model === "overall" ? undefined : MODEL_BY_ID[model].label;
   const fit = agent ? `how easy they are for ${agent} to work in` : "how ready they are for AI coding agents";
 
   if (page > 1) {
     const { first, last } = pageRanks(view);
-    return fitDescription(`${hosts} repos ranked ${first} to ${last} of ${total} by ${fit}.`);
+    return fitDescription(`${HOSTS_TEXT} repos ranked ${first} to ${last} of ${total} by ${fit}.`);
   }
 
   if (!agent) {
     return fitDescription(
-      `Public ${hosts} repos ranked by how ready they are for AI coding agents, with a score for each agent.`,
+      `Public ${HOSTS_TEXT} repos ranked by how ready they are for AI coding agents, with a score for each agent.`,
       "Or score your own codebase.",
     );
   }
 
   const top = boardLeader(allRows);
   return fitDescription(
-    `The ${agent} leaderboard: ${total} public repos ranked by ${fit}.`,
+    `The ${introLabel(model)} leaderboard: ${total} public repos ranked by ${fit}.`,
     ...(top ? [leaderSentence(top)] : []),
     `Scored on what ${agent} looks for.`,
   );
@@ -91,9 +94,7 @@ export function leaderboardMetadata(view: LeaderboardView): Metadata {
   const title = leaderboardTitle(view);
   const description = leaderboardDescription(view);
   const image =
-    view.model === "overall"
-      ? DEFAULT_OG_IMAGE
-      : ogImage(modelPath(view.model), modelBoardTitle(MODEL_BY_ID[view.model].label));
+    view.model === "overall" ? DEFAULT_OG_IMAGE : ogImage(modelPath(view.model), modelBoardTitle(view.model));
 
   return {
     title: { absolute: title },

@@ -3,12 +3,12 @@ import type { CheckContent } from "./types";
 export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   readme: {
     published: "2026-10-12",
-    updated: "2026-11-20",
+    updated: "2026-12-14",
     title: "README: how much a repo needs for AI coding agents",
     description:
       "Why a detailed README helps AI coding agents, how we score README length, and how popular open source repos compare.",
     what: "The README is the first file anyone opens, agents included. This check looks for one at the repo root, or failing that a `README.md` in `.github/` or `docs/`, and measures its length.",
-    why: "An agent starts every task knowing nothing about the project. A README covering what it does, how to install it and how the code is laid out saves reading file by file. Cursor's profile gives the README its top weight.",
+    why: "An agent starts every task knowing nothing about the project. A README covering what it does, how to install it and how the code is laid out saves reading file by file. Grok Build's profile gives the README its top weight.",
     scoring: [
       "Full pass: a README (`.md`, `.markdown`, `.rst`, `.adoc`, `.asciidoc`, `.txt` or no extension) with 1,000 or more characters.",
       "70%: 200 to 999 characters.",
@@ -83,13 +83,13 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   dev_env: {
     published: "2026-10-12",
-    updated: "2026-11-27",
+    updated: "2026-12-14",
     title: "Reproducible dev environments: one-command setup for AI coding agents",
     metaTitle: "Reproducible dev environments: one-command agent setup",
     description:
       "Why AI coding agents need a reproducible dev environment, which setup files we detect, and how many popular open source repos have them.",
-    what: "This check looks for files that set the project up in one command: a Makefile, devcontainer (including one per folder under `.devcontainer/`), Dockerfile or compose file, Nix, Devbox or Vagrant files, a justfile, Taskfile, Rakefile, Earthfile or cargo-make file, a `Brewfile`, Gitpod config, `tox.ini`, `noxfile.py`, `pixi.toml`, the Maven or Gradle wrapper, `bin/setup` or `script/bootstrap`, or an agent's own environment file: Devin's `.devin/blueprint.yaml`, Cursor's `.cursor/environment.json` or Copilot's `.github/workflows/copilot-setup-steps.yml`.",
-    why: "Agents on their own machine must get the project working there first. Devin starts from a VM with the repo, tools and dependencies already set up, per Cognition's environment docs, as do Cursor's cloud agents, so Devin's profile weighs a runnable environment above CI. A setup written as a file is one an agent can run.",
+    what: "This check looks for files that set the project up in one command: a Makefile, devcontainer (including one per folder under `.devcontainer/`), Dockerfile or compose file, Nix, Devbox or Vagrant files, a justfile, Taskfile, Rakefile, Earthfile or cargo-make file, a `Brewfile`, Gitpod config, `tox.ini`, `noxfile.py`, `pixi.toml`, the Maven or Gradle wrapper, `bin/setup` or `script/bootstrap`, or an agent's own environment file: Devin's `.devin/blueprint.yaml`, Grok Build's `.cursor/environment.json` or Copilot's `.github/workflows/copilot-setup-steps.yml`.",
+    why: "Agents on their own machine must get the project working there first. Devin starts from a VM with the repo, tools and dependencies already set up, per Cognition's environment docs, as do Grok Build's cloud agents, so Devin's profile weighs a runnable environment above CI. A setup written as a file is one an agent can run.",
     scoring: [
       "Full pass: two or more of these, each tool counted once.",
       "70%: exactly one. A language toolchain that fetches dependencies and builds in one command counts as one: `Cargo.toml`, `go.mod`, `Package.swift`, `pubspec.yaml`, `build.zig`, a .NET solution or project, and their equivalents in Haskell, Crystal, Erlang, Elixir (a `setup` alias in `mix.exs`), Elm, Gleam, Deno, Nim, PureScript, D, Fortran, Ada, Scala, Bazel and uv.",
@@ -100,13 +100,13 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   type_config: {
     published: "2026-10-12",
-    updated: "2026-11-20",
+    updated: "2026-12-14",
     title: "Type configuration: static types help AI coding agents read code",
     metaTitle: "Type config: static types help AI coding agents read code",
     description:
       "Why static types help AI coding agents, how we detect type checking in a repo, and how many popular open source repos have it.",
     what: "This check asks whether the code is statically typed: a type-checker config for JavaScript, TypeScript or Python, or a language typed by design.",
-    why: "Types tell an agent what a function takes and returns without running it, so it can follow a call across files and catch a wrong argument before the tests do. Cursor's profile gives type config its top weight.",
+    why: "Types tell an agent what a function takes and returns without running it, so it can follow a call across files and catch a wrong argument before the tests do. Grok Build's profile gives type config its top weight.",
     scoring: [
       "Full pass: a type-checker config, such as `tsconfig.json` or `tsconfig.base.json`, `jsconfig.json`, `deno.json`, `.flowconfig`, `mypy.ini`, `pyrightconfig.json`, `pyrefly.toml`, `ty.toml`, a type-checker section in `pyproject.toml` or `setup.cfg`, PHPStan or Psalm, Sorbet or Steep, or Luau's `.luaurc`.",
       "Full pass: a build file for a typed language: Rust, Go, Java, Kotlin, Scala, Swift and Objective-C (an Xcode project counts), C#, F#, C and C++, OCaml, Haskell, Zig, Dart, Crystal, Nim, Gleam, Elm, PureScript, ReScript, V, D, Fortran or Ada. C and C++ build files don't count in a Python package built with meson-python or scikit-build: they compile its extensions.",
@@ -145,7 +145,7 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   pre_commit: {
     published: "2026-10-12",
-    updated: "2026-11-22",
+    updated: "2026-12-14",
     title: "Do pre-commit hooks run when an AI coding agent commits?",
     metaTitle: "Pre-commit hooks for AI coding agents, and --no-verify",
     description:

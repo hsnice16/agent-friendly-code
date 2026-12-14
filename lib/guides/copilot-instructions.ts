@@ -29,9 +29,9 @@ export const COPILOT_INSTRUCTIONS: Guide = {
   title: "copilot-instructions.md: setup, examples, AGENTS.md",
   description:
     "Where copilot-instructions.md goes, which Copilot features read it, applyTo path files, AGENTS.md and CLAUDE.md support, and why instructions get ignored.",
-  lead: "GitHub Copilot reads repository instructions from `.github/copilot-instructions.md`. Its cloud agent, code review, CLI and VS Code also read AGENTS.md, so keep shared rules there and use copilot-instructions.md for the essentials and Copilot-only notes.",
+  lead: "GitHub Copilot reads repository instructions from `.github/copilot-instructions.md`. Its cloud agent, code review on github.com, CLI and VS Code also read AGENTS.md, so keep shared rules there and use copilot-instructions.md for the essentials and Copilot-only notes.",
   published: "2026-11-16",
-  updated: "2026-11-27",
+  updated: "2026-12-14",
   about: ["GitHub Copilot", "copilot-instructions.md", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -40,7 +40,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "`.github/copilot-instructions.md`, at the repository root. Plain Markdown, no frontmatter, applied to every request in the repo. Path-specific files go beside it in `.github/instructions/` ([docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions#creating-custom-instructions)).",
+          text: "`.github/copilot-instructions.md`, at the repository root. Plain Markdown, applied to every request in the repo. Path-specific files go beside it in `.github/instructions/` ([docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions#creating-custom-instructions)).",
         },
         {
           kind: "p",
@@ -124,7 +124,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Both, split by job. Codex, Cursor, Devin and most other agents read AGENTS.md too, so the project's rules belong there once. copilot-instructions.md is the only file every Copilot surface reads: Chat on github.com, Visual Studio, JetBrains, Xcode and Eclipse don't list AGENTS.md ([docs](https://docs.github.com/en/copilot/reference/custom-instructions-support)). Keep it short: the build and test commands and the few rules that matter most, repeated, plus anything only Copilot needs, such as what code review should flag.",
+          text: "Both, split by job. Codex, Grok Build, Devin and most other agents read AGENTS.md too, so the project's rules belong there once. copilot-instructions.md is the only file every Copilot surface reads: Chat on github.com, Visual Studio, JetBrains, Xcode and Eclipse don't list AGENTS.md ([docs](https://docs.github.com/en/copilot/reference/custom-instructions-support)). Keep it short: the build and test commands and the few rules that matter most, repeated, plus anything only Copilot needs, such as what code review should flag.",
         },
         { kind: "snippet", caption: ".github/copilot-instructions.md (starter)", text: STARTER },
         {
@@ -155,7 +155,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
             [
               "Skills",
               "`.github/skills/`, `.claude/skills/` or `.agents/skills/`",
-              "One folder per skill with a SKILL.md. Personal skills: `~/.copilot/skills` or `~/.agents/skills` ([docs](https://docs.github.com/en/copilot/reference/customization-cheat-sheet#feature-overview)). VS Code's Copilot harness lists only `.github/skills/` ([docs](https://code.visualstudio.com/docs/agent-customization/agent-skills#_skill-locations)).",
+              "One folder per skill with a SKILL.md. Personal skills: `~/.copilot/skills` or `~/.agents/skills` ([docs](https://docs.github.com/en/copilot/reference/customization-cheat-sheet#feature-overview)). VS Code's docs give `.github/skills/` for its Copilot harness ([docs](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations)).",
             ],
           ],
         },
@@ -185,7 +185,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
   faq: [
     {
       q: "copilot-instructions.md vs CLAUDE.md?",
-      a: "Copilot's cloud agent, code review and CLI read a root CLAUDE.md; Chat in the IDEs doesn't, except VS Code's Local harness with `chat.useClaudeMdFile` on. If your rules are in CLAUDE.md for Claude Code, point both files at an AGENTS.md or repeat the essentials in copilot-instructions.md.",
+      a: "Copilot's cloud agent and code review read a root CLAUDE.md, the CLI any on its path; Chat in the IDEs doesn't, except VS Code's Claude harness, and its Local harness with `chat.useClaudeMdFile` on. If your rules are in CLAUDE.md for Claude Code, point both files at an AGENTS.md or repeat the essentials in copilot-instructions.md.",
     },
     {
       q: "Can applyTo take more than one pattern?",
@@ -214,7 +214,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
     "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions",
     "https://docs.github.com/en/copilot/reference/customization-cheat-sheet",
     "https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference",
-    "https://code.visualstudio.com/docs/agent-customization/agent-skills",
+    "https://code.visualstudio.com/docs/agents/reference/agent-skills-reference",
     "https://code.visualstudio.com/docs/agent-customization/prompt-files",
     "https://code.visualstudio.com/docs/agents/agent-troubleshooting/chat-debug-view",
     "https://docs.github.com/en/copilot/reference/custom-agents-configuration",

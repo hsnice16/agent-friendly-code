@@ -9,7 +9,7 @@ export const DEVIN_DESKTOP_RULES: Guide = {
     "Windsurf became Devin Desktop on June 2, 2026. Where rules go now, what still reads .windsurfrules, the trigger frontmatter, and when AGENTS.md is enough.",
   lead: "Windsurf became Devin Desktop on June 2, 2026. Project rules now go in `.devin/rules/*.md`; `.windsurf/rules/` and a root `.windsurfrules` are still read as fallbacks, so nothing you have breaks. For rules your team shares across agents, an AGENTS.md does the same job, and most other agents read it too.",
   published: "2026-11-16",
-  updated: "2026-11-27",
+  updated: "2026-12-14",
   about: ["Windsurf", "Devin Desktop", "Cascade", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -69,7 +69,7 @@ export const DEVIN_DESKTOP_RULES: Guide = {
         },
         {
           kind: "p",
-          text: "System-wide rules that enterprise admins deploy move from the Windsurf system directories (on macOS, `/Library/Application Support/Windsurf/`) to the Devin ones (`/Library/Application Support/Devin/`); both are read ([docs](https://docs.devin.ai/desktop/devin-desktop-faq#system-level-configuration-admin-managed-per-machine)).",
+          text: "System-wide rules that enterprise admins deploy move from the Windsurf system directories (on macOS, `/Library/Application Support/Windsurf/`) to the Devin ones (`/Library/Application Support/Devin/`); the Windsurf one is read only where the Devin one lacks that entry ([docs](https://docs.devin.ai/desktop/devin-desktop-faq#system-level-configuration-admin-managed-per-machine)).",
         },
       ],
     },
@@ -125,7 +125,7 @@ export const DEVIN_DESKTOP_RULES: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Use AGENTS.md for what always applies: build and test commands, layout, conventions. Devin Desktop reads it as an always-on rule, per directory, as do Codex, Cursor, Copilot, Devin cloud and others, so a teammate on another agent gets the same instructions. `.devin/rules/` adds what AGENTS.md can't: rules that load only for matching files, only when relevant, or only on request.",
+          text: "Use AGENTS.md for what always applies: build and test commands, layout, conventions. Devin Desktop reads it as an always-on rule, per directory, as do Codex, Grok Build, Copilot, Devin cloud and others, so a teammate on another agent gets the same instructions. `.devin/rules/` adds what AGENTS.md can't: rules that load only for matching files, only when relevant, or only on request.",
         },
         {
           kind: "p",
@@ -139,7 +139,7 @@ export const DEVIN_DESKTOP_RULES: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Into skills. Workflows were a Cascade feature, and Devin Desktop no longer starts Cascade conversations; Devin Local, which replaced it, doesn't run them ([docs](https://docs.devin.ai/desktop/cascade)). Turn each into a skill, for example in `.agents/skills/`.",
+          text: "Into skills. Workflows were a Cascade feature, and Devin Desktop no longer starts Cascade conversations ([docs](https://docs.devin.ai/desktop/cascade)); Devin Local, which replaced it, uses rules and skills in their place ([docs](https://docs.devin.ai/desktop/devin-desktop-faq#will-i-lose-access-to-anything)). Turn each into a skill, for example in `.agents/skills/`.",
         },
       ],
     },

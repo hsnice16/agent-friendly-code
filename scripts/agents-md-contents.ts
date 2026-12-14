@@ -193,7 +193,8 @@ async function read(r: InstructionFileRow): Promise<Read> {
     stars: r.stars,
   });
   const host = HOSTS[r.host];
-  if (!host || r.scoredAt == null) return out({ ...base, error: `unsupported host ${r.host}` });
+  if (!host) return out({ ...base, error: `unsupported host ${r.host}` });
+  if (r.scoredAt == null) return out({ ...base, error: "never scored" });
 
   try {
     const sha = await host.commit(r, new Date(r.scoredAt * 1000).toISOString());

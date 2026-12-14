@@ -12,6 +12,7 @@ import {
   pageRanks,
 } from "../lib/leaderboard-meta";
 import type { LeaderboardView } from "../lib/leaderboard-view";
+import { FORMER_LABEL } from "../lib/model-labels";
 import { MODELS } from "../lib/scoring/weights";
 import type { LeaderboardRow } from "../lib/types/db";
 import { fitDescription, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, pageTitle } from "../lib/utils/page-title";
@@ -71,8 +72,13 @@ describe("leaderboard metadata", () => {
   it("words every agent board the same, for the searches that reach it", () => {
     for (const m of MODELS) {
       const t = leaderboardTitle(view({ model: m.id }));
-      assert.equal(t, `Best GitHub repos for ${m.label}: ranked leaderboard`);
-      assert.match(leaderboardDescription(view({ model: m.id })), new RegExp(`^The ${m.label} leaderboard: `));
+      const former = FORMER_LABEL[m.id];
+      const intro = former ? `${m.label} (formerly ${former})` : m.label;
+      assert.equal(
+        t,
+        former ? `${intro} leaderboard: best GitHub repos` : `Best GitHub repos for ${m.label}: ranked leaderboard`,
+      );
+      assert.ok(leaderboardDescription(view({ model: m.id })).startsWith(`The ${intro} leaderboard: `));
     }
   });
 

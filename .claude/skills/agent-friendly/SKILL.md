@@ -27,7 +27,7 @@ Skip when the user is asking about a different repo, a remote URL, or a concept 
    node <skill-dir>/dist/index.js .
    ```
 
-   `<skill-dir>` is the directory containing this `SKILL.md` (typically `.claude/skills/agent-friendly/` for Claude Code, `.agents/skills/agent-friendly/` for Codex / Cursor / Cline / others).
+   `<skill-dir>` is the directory containing this `SKILL.md` (typically `.claude/skills/agent-friendly/` for Claude Code, `.agents/skills/agent-friendly/` for Codex / Grok Build / Cline / others).
 
    To score another repo on disk, pass its path instead of `.`.
 
@@ -65,7 +65,7 @@ Skip when the user is asking about a different repo, a remote URL, or a concept 
 
 ## How to render the result
 
-The scorer profiles **9 agents** and always returns scores for all of them in `modelScores`: Claude Code, Cursor, Devin, Codex, Gemini CLI, Kimi Code CLI, Aider, OpenHands, and Pi.
+The scorer profiles **9 agents** and always returns scores for all of them in `modelScores`: Claude Code, Grok Build (formerly Cursor), Devin, Codex, Gemini CLI, Kimi Code CLI, Aider, OpenHands, and Pi.
 
 **The recommendation is score-driven.** Don't try to detect which agent is invoking this skill — the answer is the same either way: find the highest-scoring entry in `modelScores`, that's the agent this repo is most tuned for. Show the user; let them decide whether to switch. Never programmatically switch the agent or model.
 
@@ -75,14 +75,14 @@ Print a tight summary the user can read at a glance:
 - **Best-fit agent** — the highest-scoring entry in `modelScores`, with its score.
 - **Runner-up** if its score is within ~5 points of the best — gives the user a real alternative.
 - **Why** — one short sentence pointing at the strongest signals (e.g. "strong AGENTS.md, tests in place, reproducible dev env"). Use the `signals` array (signals with `pass: 1` and high weight in the best agent's profile).
-- **Recommended model class** — mapped from the overall score (frontier / standard / small — see table). Note that the user can switch using `/model` (Claude Code, Codex, Gemini CLI, Cursor CLI) or their agent's equivalent — but **don't switch for them**, just suggest.
+- **Recommended model class** — mapped from the overall score (frontier / standard / small — see table). Note that the user can switch using `/model` (Claude Code, Codex, Gemini CLI, Grok Build) or their agent's equivalent — but **don't switch for them**, just suggest.
 - **Top improvements** — up to 3 entries from `topImprovements`. Each `scoreGain` is points for the best-fit agent, not the overall score.
 
 Example output:
 
 ```text
 Agent-friendliness: 87.4 (high) — well-prepped for AI coding agents.
-Best for: Claude Code (89.2). Cursor close behind at 86.1.
+Best for: Claude Code (89.2). Grok Build close behind at 86.1.
 Why: strong AGENTS.md, tests in place, reproducible dev env.
 Recommendation: frontier model (Opus, GPT-5, Gemini Pro). Switch via /model (or your agent's equivalent) if you want to — your call.
 Top improvements for Claude Code:

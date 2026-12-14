@@ -8,6 +8,7 @@ import { ConsentBanner } from "@/components/ConsentBanner";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SponsorMarquee, SponsorRail } from "@/components/SponsorSlots";
 import { ANALYTICS_ON } from "@/lib/analytics-consent";
 import { footerDirectoryRows } from "@/lib/footer-directory";
 import { checkSubPath } from "@/lib/utils/check-path";
@@ -83,10 +84,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <SiteHeader />
 
-        <div className="mx-auto max-w-[1080px] px-3 pb-20 pt-8 sm:px-6 sm:pt-10">
+        <div className="relative mx-auto max-w-[1080px] px-3 pb-20 pt-8 sm:px-6 sm:pt-10">
+          <SponsorMarquee className="mb-5 sm:mb-6" />
           <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">
             {children}
           </main>
+          {/* After <main> so keyboard users reach the content first; it is positioned, not flowed. */}
+          <SponsorRail />
           <SiteFooter
             directory={footerDirectoryRows()}
             primary={FOOTER_LINKS_PRIMARY}

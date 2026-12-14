@@ -19,6 +19,7 @@ _Tick whichever applies:_
 
 - [ ] Dashboard (visitor-facing — leaderboard, repo page, methodology, about, etc.)
 - [ ] API route (`/api/repo/:id`, `/api/repos`, `/api/score`, `/api/badge/...`, `/api/package/...`, `/llms.txt`)
+- [ ] Sponsor slot or `/advertise` checkout
 - [ ] Score / signal output (the score itself looks wrong for a specific repo)
 - [ ] Local dev (`bun run dev`, `bun run seed`, `bun run score <url>`, `bun run test`)
 - [ ] Other — please describe.

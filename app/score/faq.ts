@@ -19,7 +19,7 @@ export const SCORE_FAQ: FaqItem[] = [
   },
   {
     q: "Which AI coding agent should I use for my codebase?",
-    a: "This page tells you which agent your repo is best set up for, not which writes the best code. Each agent reads different files (Claude Code loads CLAUDE.md, Cursor its rules files), so you get a score and fixes for each.",
+    a: "This page tells you which agent your repo is best set up for, not which writes the best code. Each agent reads different files (Claude Code loads CLAUDE.md, Grok Build its rules files), so you get a score and fixes for each.",
   },
   {
     q: "Does the repo have to be on the leaderboard?",

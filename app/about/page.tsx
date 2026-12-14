@@ -24,7 +24,7 @@ const ABOUT_JSON_LD = {
     {
       ...AUTHOR_JSON_LD,
       jobTitle: "Software Engineer",
-      sameAs: ["https://github.com/hsnice16", "https://x.com/hsnice16", "https://github.com/sponsors/hsnice16"],
+      sameAs: ["https://github.com/hsnice16", "https://x.com/hsnice16"],
     },
     {
       "@id": `${APP_URL}/about#page`,
@@ -98,8 +98,8 @@ export default function AboutPage() {
           <PanelHeading>Why it exists</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
             A README alone doesn&apos;t help an AI coding agent get work done, and nothing public showed which repos do
-            more. {APP_NAME} shows it per agent, because agents read different files: Claude Code loads CLAUDE.md,
-            Cursor its own rules and AGENTS.md, and Devin needs a dev setup it can run.
+            more. {APP_NAME} shows it per agent, because agents read different files: Claude Code loads CLAUDE.md, Grok
+            Build its own rules and AGENTS.md, and Devin needs a dev setup it can run.
           </p>
         </Panel>
       </div>

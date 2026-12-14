@@ -8,7 +8,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     "What SWE-bench Verified, SWE-Bench Pro, Terminal-Bench, Aider Polyglot and Multi-SWE-bench test, how our agents rank there, and what setup can't change.",
   lead: "Coding agent benchmarks run a model, usually inside an agent harness, on a fixed set of tasks and count how many it solves: SWE-bench and its successors use real GitHub issues, Terminal-Bench uses terminal tasks, Aider Polyglot uses programming exercises. They rank models and agents on the benchmark's own repos, not how well yours is set up for one.",
   published: "2026-11-16",
-  updated: "2026-11-25",
+  updated: "2026-12-14",
   about: [
     "SWE-bench",
     "Terminal-Bench",
@@ -108,7 +108,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
             "Check the version and subset: SWE-bench Verified is not SWE-bench, and Terminal-Bench 2.0 is not 4.1.",
             "Check the languages against yours.",
             "Treat small gaps as noise; a few tasks either way can reorder the top.",
-            "Check the date: Aider's leaderboard was last updated in November 2025, and SWE-bench Verified's newest entry is from February 2026.",
+            "Check the date: Aider's leaderboard was last updated in November 2025, and SWE-bench Verified's newest bash-only entry is from February 2026.",
             "Leaders change often: read the benchmark's own site, not a quoted number.",
           ],
         },
@@ -124,16 +124,18 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
         },
         {
           kind: "agentBoard",
-          checked: "2026-11-25",
+          checked: "2026-12-14",
           benchmarks: {
-            "claude-code": "Terminal-Bench 4.1: 65.8% (Opus 5.5 or Fable 5.2), second to GitHub Copilot's 71.2%",
-            "gpt-5-codex": "Terminal-Bench 4.1: 62.1% (GPT-6.2 Astra)",
+            "claude-code":
+              "Terminal-Bench 4.1: 65.8% (Opus 5.5 or Fable 5.2), third behind GitHub Copilot's 71.2% and Codex's 68.2%",
+            "gpt-5-codex": "Terminal-Bench 4.1: 68.2% (GPT-6.3 Astra)",
             "kimi-cli":
               "Not listed. Moonshot's Kimi K3.1 Pro model scores 59.7% on Terminal-Bench 4.1 inside Claude Code",
             pi: "Not on the SWE-bench, Terminal-Bench or Aider leaderboards",
             devin: "Not on the SWE-bench, Terminal-Bench or Aider leaderboards",
             aider: "Every Aider Polyglot entry runs in Aider: best 88.0% (gpt-5, high)",
-            cursor: "Not on the SWE-bench, Terminal-Bench or Aider leaderboards",
+            cursor:
+              "Not on SWE-bench or Aider. Terminal-Bench 4.1's Grok Build entries (best 38.8%) predate Cursor's rename to Grok Build",
             "gemini-cli": "Not listed. Google's Terminal-Bench 4.1 entries use Antigravity CLI: best 64.5%",
             openhands: "SWE-bench Verified: 71.8% with GPT-5 (August 2025). Not on Terminal-Bench 4.1",
           },
@@ -194,7 +196,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     },
     {
       q: "Who is top of the coding agent leaderboards?",
-      a: "On 2026-11-25 GitHub Copilot led Terminal-Bench 4.1 at 71.2%, with Claude Code second at 65.8%. It changes often: each benchmark's site (swebench.com, Scale's SWE-Bench Pro page, tbench.ai, Aider's leaderboard) has the current table.",
+      a: "On 2026-12-14 GitHub Copilot led Terminal-Bench 4.1 at 71.2%, ahead of Codex at 68.2% and Claude Code at 65.8%. It changes often: each benchmark's site (swebench.com, Scale's SWE-Bench Pro page, tbench.ai, Aider's leaderboard) has the current table.",
     },
     {
       q: "Does an AGENTS.md improve benchmark scores?",

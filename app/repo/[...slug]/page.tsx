@@ -159,7 +159,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           topicLinks={topicHrefs}
           language={hub && hubHref ? { label: hub.label, href: hubHref } : undefined}
         />
-        <LiveScoreNudge />
+        <LiveScoreNudge page="repo" />
 
         {summary && (
           <Section id="overview">

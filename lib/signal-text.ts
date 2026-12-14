@@ -32,7 +32,7 @@ export const SIGNAL_TEXT: Record<string, SignalText> = {
   cursor_rules: {
     label: "Cursor rules (.cursor/rules)",
     suggestion:
-      "Add `.cursor/rules/*.mdc` files describing how Cursor should work in this repo (architecture, conventions, naming). Cursor's current docs no longer mention the single `.cursorrules` file.",
+      "Add `.cursor/rules/*.mdc` files describing how Grok Build should work in this repo (architecture, conventions, naming). Its docs call the single `.cursorrules` file legacy and say it will be deprecated.",
   },
   deps_manifest: {
     label: "Dependency manifest",

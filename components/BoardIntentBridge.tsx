@@ -8,7 +8,7 @@ import { IntentLink } from "./IntentLink";
 
 // The searches that land on these boards mostly want something else: "best
 // repos for claude code" results list Claude Code tooling, and "cursor
-// leaderboard" means Cursor's own team leaderboard or CursorBench. Saying so
+// leaderboard" means the app's own team leaderboard or CursorBench. Saying so
 // up front beats a quick back to the results.
 const BRIDGE: Partial<Record<ModelId, ReactNode>> = {
   "claude-code": (
@@ -26,7 +26,7 @@ const BRIDGE: Partial<Record<ModelId, ReactNode>> = {
   ),
   cursor: (
     <>
-      This ranks open-source projects set up for Cursor, not Cursor&rsquo;s in-app team leaderboard or model scores like{" "}
+      This ranks open-source projects set up for Grok Build, not its in-app team leaderboard or model scores like{" "}
       <ExternalLink href="https://epoch.ai/benchmarks/cursorbench">CursorBench</ExternalLink>.
     </>
   ),

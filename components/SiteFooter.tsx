@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import type { DirectoryRow } from "@/lib/footer-directory";
+import { ADVERTISE_PATH } from "@/lib/sponsors/config";
 import { PACKAGE_PATH } from "@/lib/utils/package-path";
 import { REPO_URL } from "@/lib/version";
 
@@ -25,6 +26,7 @@ const FOOTER_LINKS_TOOLS = [
 const FOOTER_LINKS_LEGAL = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: ADVERTISE_PATH, label: "Advertise & pricing" },
 ];
 
 // On the row, not each link: one class string instead of one per link.
@@ -85,41 +87,49 @@ export function SiteFooter({ directory, primary, year }: { directory: DirectoryR
         className={`mt-12 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8 ${FOOTER_LINKS_CLASS}`}
       >
         {/* Each separator trails its item, so a wrapped line never starts with one. */}
-        <p className="m-0 order-2 flex flex-wrap items-center gap-x-1.5 gap-y-[24px] text-[12px] sm:order-1 sm:gap-y-1">
-          <span>
-            © {year}{" "}
-            <a target="_blank" rel="noopener noreferrer" href="https://github.com/hsnice16" className="tap-target">
-              Himanshu Singh
-              <span className="sr-only"> (new tab)</span>
-            </a>
-            <span aria-hidden="true"> ·</span>
-          </span>
-
-          {/* No noreferrer: tula is the author's own site, and its analytics should see this referral. */}
-          <span>
-            also made{" "}
-            <a target="_blank" rel="noopener" href="https://usetu.la/" className="tap-target">
-              tula — crypto liquidation risk CLI
-              <span className="sr-only"> (new tab)</span>
-            </a>
-            <span aria-hidden="true"> ·</span>
-          </span>
-
-          <span>
-            <a target="_blank" rel="noopener noreferrer" href={`${REPO_URL}/blob/main/LICENSE`} className="tap-target">
-              MIT
-              <span className="sr-only"> (new tab)</span>
-            </a>
-            <span aria-hidden="true"> ·</span>
-          </span>
-
-          {FOOTER_LINKS_LEGAL.map((l, i) => (
-            <span key={l.href}>
-              <FooterLink href={l.href}>{l.label}</FooterLink>
-              {i < FOOTER_LINKS_LEGAL.length - 1 && <span aria-hidden="true"> ·</span>}
+        <div className="order-2 flex flex-col gap-y-[24px] text-[12px] sm:order-1 sm:gap-y-1.5">
+          <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-[24px] sm:gap-y-1">
+            <span>
+              © {year}{" "}
+              <a target="_blank" rel="noopener noreferrer" href="https://github.com/hsnice16" className="tap-target">
+                Himanshu Singh
+                <span className="sr-only"> (new tab)</span>
+              </a>
+              <span aria-hidden="true"> ·</span>
             </span>
-          ))}
-        </p>
+
+            {/* No noreferrer: tula is the author's own site, and its analytics should see this referral. */}
+            <span>
+              also made{" "}
+              <a target="_blank" rel="noopener" href="https://usetu.la/" className="tap-target">
+                tula — crypto liquidation risk CLI
+                <span className="sr-only"> (new tab)</span>
+              </a>
+            </span>
+          </p>
+
+          <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-[24px] sm:gap-y-1">
+            <span>
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={`${REPO_URL}/blob/main/LICENSE`}
+                className="tap-target"
+              >
+                MIT
+                <span className="sr-only"> (new tab)</span>
+              </a>
+              <span aria-hidden="true"> ·</span>
+            </span>
+
+            {FOOTER_LINKS_LEGAL.map((l, i) => (
+              <span key={l.href}>
+                <FooterLink href={l.href}>{l.label}</FooterLink>
+                {i < FOOTER_LINKS_LEGAL.length - 1 && <span aria-hidden="true"> ·</span>}
+              </span>
+            ))}
+          </p>
+        </div>
 
         <nav aria-label="Secondary" className="order-1 grid grid-cols-2 gap-x-12 sm:order-2 sm:gap-x-16">
           <div className="flex flex-col items-start gap-[22px] sm:gap-1">

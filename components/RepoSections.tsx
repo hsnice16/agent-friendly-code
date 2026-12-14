@@ -1,4 +1,5 @@
 import { FloatingSectionMenu, type NavSection, SectionNav } from "./SectionNav";
+import { SponsorRail } from "./SponsorSlots";
 
 // scroll-mt clears the sticky header when a nav link jumps here.
 export function Section({
@@ -33,6 +34,7 @@ export function SectionRail({
       <div className="absolute inset-y-0 left-full ml-10 hidden w-44 min-[1600px]:block">
         <SectionNav sections={sections} action={action?.("start")} />
       </div>
+      <SponsorRail side="left" />
       <div className="min-[1600px]:hidden">
         <FloatingSectionMenu sections={sections} action={action?.("end")} />
       </div>

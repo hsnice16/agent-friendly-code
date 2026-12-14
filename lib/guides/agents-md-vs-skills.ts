@@ -32,7 +32,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     "AGENTS.md and CLAUDE.md load every session; a SKILL.md loads when a task needs it. What goes in each, the SKILL.md format, and where agents find skills.",
   lead: "AGENTS.md (or CLAUDE.md) is always-on context: every session reads it before work starts. A skill is an on-demand procedure: the agent sees only its name and description until a task matches, then loads the full SKILL.md. Put what every task needs in AGENTS.md, and multi-step procedures only some tasks need in skills.",
   published: "2026-11-16",
-  updated: "2026-11-25",
+  updated: "2026-12-14",
   about: ["AGENTS.md", "Agent Skills", "SKILL.md", "CLAUDE.md", "AI coding agents"],
   sections: [
     {
@@ -128,8 +128,8 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
               "`~/.agents/skills/`; also `/etc/codex/skills`",
             ],
             [
-              "Cursor",
-              "`.agents/skills/`, `.cursor/skills/`; also `.claude/skills/` and `.codex/skills/` ([docs](https://cursor.com/docs/skills#skill-directories))",
+              "Grok Build",
+              "`.agents/skills/`, `.cursor/skills/`; also `.claude/skills/` and `.codex/skills/` ([docs](https://docs.grok.com/build/agents-window/skills#skill-directories))",
               "The same names under `~`",
             ],
             [
@@ -149,7 +149,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
             ],
             [
               "OpenCode",
-              "`.opencode/skills/`, `.claude/skills/`, `.agents/skills/`, from the working directory up to the project root ([docs](https://opencode.ai/docs/skills/#discovery))",
+              "`.opencode/skills/`, `.claude/skills/`, `.agents/skills/`, from the working directory up to the filesystem root ([docs](https://opencode.ai/docs/skills/#discovery))",
               "`~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`",
             ],
             [
@@ -160,7 +160,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
             [
               "OpenHands",
               "`.agents/skills/`; legacy `.openhands/skills/` and `.openhands/microagents/` ([docs](https://docs.openhands.dev/overview/skills#skill-locations-and-precedence))",
-              "—",
+              "`~/.agents/skills/`",
             ],
             [
               "Pi",
@@ -171,7 +171,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
         },
         {
           kind: "p",
-          text: "VS Code's Copilot harness lists only `.github/skills/` and `~/.copilot/skills/`; its Local harness also reads `.claude/skills` and `.agents/skills` ([docs](https://code.visualstudio.com/docs/agent-customization/agent-skills#_skill-locations)).",
+          text: "VS Code's docs give `.github/skills/` and `~/.copilot/skills/` for its Copilot harness; its deprecated Local harness also reads `.claude/skills` and `.agents/skills` ([docs](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference#_skill-locations)).",
         },
       ],
     },
@@ -182,7 +182,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Pick by who works on the repo. `.agents/skills/` is the cross-tool convention: every agent in the table but Claude Code reads it. The Agent Skills spec leaves location to each tool ([spec](https://agentskills.io/client-implementation/adding-skills-support#where-to-scan)), and Claude Code's docs name only `.claude/skills/`, never `.agents/`. `.claude/skills/` reaches Claude Code, Cursor, Devin, Copilot and OpenCode, but not Codex, Gemini CLI, Kimi Code CLI, OpenHands or Pi.",
+          text: "Pick by who works on the repo. `.agents/skills/` is the cross-tool convention: every agent in the table but Claude Code reads it. The Agent Skills spec leaves location to each tool ([spec](https://agentskills.io/client-implementation/adding-skills-support#where-to-scan)), and Claude Code's docs name only `.claude/skills/`, never `.agents/`. `.claude/skills/` reaches Claude Code, Grok Build, Devin, Copilot and OpenCode, but not Codex, Gemini CLI, Kimi Code CLI, OpenHands or Pi.",
         },
         {
           kind: "p",
@@ -229,7 +229,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     },
     {
       q: "What are the rules for a skill name?",
-      a: "Per the spec: 1 to 64 lowercase letters, digits and hyphens, no leading, trailing or doubled hyphen, matching the folder name. Cursor's and VS Code's docs require the folder match too.",
+      a: "Per the spec: 1 to 64 lowercase letters, digits and hyphens, no leading, trailing or doubled hyphen, matching the folder name. Grok Build's and VS Code's docs require the folder match too.",
     },
     {
       q: "How long can a SKILL.md be?",
@@ -242,7 +242,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     "https://code.claude.com/docs/en/skills",
     "https://code.claude.com/docs/en/memory",
     "https://learn.chatgpt.com/docs/build-skills",
-    "https://cursor.com/docs/skills",
+    "https://docs.grok.com/build/agents-window/skills",
     "https://docs.devin.ai/product-guides/skills",
     "https://docs.github.com/en/copilot/reference/customization-cheat-sheet",
     "https://geminicli.com/docs/cli/skills/",
@@ -251,7 +251,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     "https://docs.openhands.dev/overview/skills",
     "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md",
     "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md",
-    "https://code.visualstudio.com/docs/agent-customization/agent-skills",
+    "https://code.visualstudio.com/docs/agents/reference/agent-skills-reference",
   ],
   related: [
     { href: "/check/agent-skills", label: "Check your agent skills" },

@@ -13,7 +13,7 @@ export function guideExplainers(checks: number): Explainer[] {
     {
       question: "What is context engineering for a codebase?",
       answer:
-        "Choosing what an agent reads, and when. AGENTS.md, CLAUDE.md and GEMINI.md load on every task, so keep them to what applies everywhere. A nested AGENTS.md, a Cursor rule scoped by `globs` and a skill in `.agents/skills/` load only for the code or task they cover. Tests, CI and lint config then tell the agent whether it got it right, which no prose can.",
+        "Choosing what an agent reads, and when. AGENTS.md, CLAUDE.md and GEMINI.md load on every task, so keep them to what applies everywhere. A nested AGENTS.md, a Grok Build rule scoped by `globs` and a skill in `.agents/skills/` load only for the code or task they cover. Tests, CI and lint config then tell the agent whether it got it right, which no prose can.",
       link: { href: "/agents", label: "What each agent loads" },
     },
   ];

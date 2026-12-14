@@ -15,7 +15,7 @@ if printf '%s' "$input" | grep -qE '"stop_hook_active"[[:space:]]*:[[:space:]]*t
   exit 0
 fi
 
-paths="app components lib scripts .claude biome.json lefthook.yml package.json tsconfig.json next.config.ts"
+paths="app components lib scripts proxy.ts .claude biome.json lefthook.yml package.json tsconfig.json next.config.ts"
 modified="$(git diff --name-only HEAD -- $paths 2>/dev/null || true)"
 untracked="$(git ls-files --others --exclude-standard -- $paths 2>/dev/null || true)"
 changed="$(printf '%s\n%s' "$modified" "$untracked" | sed '/^$/d')"

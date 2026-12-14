@@ -40,11 +40,11 @@ export const AGENT_READS: Record<ModelId, AgentReads> = {
     note: "Reads AGENTS.md before any work, one per directory from the repo root down to the working directory, up to 32 KiB combined; AGENTS.override.md replaces the AGENTS.md beside it.",
   },
   cursor: {
-    files: [".cursor/rules/*.mdc", "AGENTS.md", "CLAUDE.md", ".agents/skills/", ".claude/skills/"],
+    files: [".cursor/rules/*.mdc", "AGENTS.md", "CLAUDE.md", ".agents/skills/", ".cursor/skills/", ".claude/skills/"],
     agentsMd: "always",
     claudeMd: true,
-    note: "Project rules are `.mdc` files in `.cursor/rules/`, subfolders included; a plain `.md` there is ignored. AGENTS.md is read at the root and in subdirectories, combined, the more specific winning. CLAUDE.md is read the same way; the docs describe one at the root. A root `.cursorrules` is legacy and will be deprecated.",
-    sources: ["https://cursor.com/help/customization/rules", "https://cursor.com/docs/cli/using"],
+    note: "Project rules are `.mdc` files in `.cursor/rules/`, subfolders included; a plain `.md` there is ignored. AGENTS.md is read at the root and in subdirectories, combined, the more specific winning. CLAUDE.md is read the same way; the docs describe one at the root. A root `.cursorrules` is legacy and will be deprecated. The terminal UI reads no `.mdc`: only `.md` rules in `.grok/rules/`, `.cursor/rules/` or `.claude/rules/`.",
+    sources: ["https://docs.grok.com/build/agents-window/help/customization/rules"],
   },
   devin: {
     files: [
@@ -67,10 +67,10 @@ export const AGENT_READS: Record<ModelId, AgentReads> = {
     note: "`/init` writes an AGENTS.md. Its docs name no CLAUDE.md fallback.",
   },
   openhands: {
-    files: ["AGENTS.md", "CLAUDE.md", ".openhands/setup.sh", ".agents/skills/"],
+    files: ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".openhands/setup.sh", ".agents/skills/"],
     agentsMd: "always",
     claudeMd: true,
-    note: "Runs `.openhands/setup.sh` when it starts work on a repo. Treats CLAUDE.md and GEMINI.md as context for Claude and Gemini models.",
+    note: "OpenHands Enterprise tries to run `.openhands/setup.sh` before the agent's first turn; elsewhere you run it. Treats CLAUDE.md and GEMINI.md as context for Claude and Gemini models.",
   },
   pi: {
     files: ["AGENTS.md", "CLAUDE.md", "AGENTS.override.md", ".agents/skills/"],
@@ -128,7 +128,7 @@ export const OTHER_TOOLS: OtherTool[] = [
       ".agents/skills/",
       ".claude/skills/",
     ],
-    agentsMd: "Cloud agent, code review, CLI and VS Code",
+    agentsMd: "Cloud agent, code review on github.com, CLI and VS Code",
     answer:
       "On some surfaces. Copilot cloud agent and code review read AGENTS.md files anywhere in the repo, the nearest one taking precedence, or a single root CLAUDE.md or GEMINI.md instead. Copilot CLI combines every AGENTS.md, CLAUDE.md and GEMINI.md from the repo root to the working directory and on the path to each file it works on. In VS Code, the Copilot harness combines every AGENTS.md on its path; the Local harness reads a root one only with `chat.useAgentsMdFile` on, and nested ones only with the experimental `chat.useNestedAgentsMdFiles` on as well. Copilot's own file, its CLAUDE.md equivalent, is `.github/copilot-instructions.md`, which every surface but Eclipse code review reads; the support matrix lists no AGENTS.md for chat on github.com or in Visual Studio, JetBrains, Eclipse or Xcode.",
     sources: [
@@ -153,7 +153,7 @@ export const OTHER_TOOLS: OtherTool[] = [
     agentsMd: "Yes, CLAUDE.md as fallback",
     answer:
       "Yes. OpenCode loads every AGENTS.md from the current directory up to the home directory (the project root, for a project outside it), after the global `~/.config/opencode/AGENTS.md`, and reads CLAUDE.md in any directory without one. Reading a file below it, such as one in a monorepo package, also loads the AGENTS.md files on the way. Other instruction files go in the `instructions` list in `opencode.json`.",
-    sources: ["https://opencode.ai/docs/rules/", "https://opencode.ai/docs/skills/"],
+    sources: ["https://opencode.ai/docs/instructions/", "https://opencode.ai/docs/skills/"],
   },
   {
     name: "Devin Desktop (formerly Windsurf)",
@@ -168,10 +168,10 @@ export const OTHER_TOOLS: OtherTool[] = [
   },
   {
     name: "Kiro",
-    files: [".kiro/steering/*.md", "AGENTS.md"],
+    files: [".kiro/steering/*.md", "AGENTS.md", ".agents/skills/"],
     agentsMd: "Yes, always included",
     answer:
-      "Yes. Kiro reads AGENTS.md in the workspace root and subdirectories and always includes it. Its own steering files go in `.kiro/steering/`, with an inclusion mode in their frontmatter: `always`, `fileMatch`, `manual` or `auto`.",
-    sources: ["https://kiro.dev/docs/steering/"],
+      "Yes. Kiro reads AGENTS.md in the workspace root and subdirectories and always includes it. Its own steering files go in `.kiro/steering/`, with an inclusion mode in their frontmatter: `always`, `fileMatch`, `manual` or `auto`. Kiro CLI 3.7.1 and later also loads skills from `.agents/skills/`.",
+    sources: ["https://kiro.dev/docs/steering/", "https://kiro.dev/docs/skills/"],
   },
 ];

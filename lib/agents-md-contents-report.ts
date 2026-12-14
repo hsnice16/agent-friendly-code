@@ -78,6 +78,9 @@ export type ContentsReport = {
   quotes: ContentsQuote[];
 };
 
+// Fixed: `date` moves with each regeneration of the data.
+const CONTENTS_PUBLISHED = "2026-11-25";
+
 export const isRead = (r: ContentsRepo): r is ContentsRead => !r.error && r.chars != null;
 const count = (rows: ContentsRead[], f: (r: ContentsRead) => boolean) => rows.filter(f).length;
 const isAgentsMd = (r: Pick<ContentsRepo, "path">) => r.path.toLowerCase() === "agents.md";
@@ -175,7 +178,7 @@ export function contentsJsonLd(r: ContentsReport): Record<string, unknown> {
         description: contentsDescription(r),
         url,
         image: `${APP_URL}${ogImage(CONTENTS_REPORT_PATH, title).url}`,
-        datePublished: r.date,
+        datePublished: CONTENTS_PUBLISHED,
         dateModified: r.date,
         author: AUTHOR_JSON_LD,
         publisher: PUBLISHER_JSON_LD,

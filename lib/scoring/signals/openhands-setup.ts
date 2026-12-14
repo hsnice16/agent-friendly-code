@@ -9,7 +9,8 @@ const REL = ".openhands/setup.sh";
 export const openhandsSetup: Signal = {
   label: LABEL,
   id: "openhands_setup",
-  description: "`.openhands/setup.sh`, which OpenHands runs at session start to set up the dev environment.",
+  description:
+    "`.openhands/setup.sh`, which OpenHands Enterprise runs before the first turn, and you run by hand elsewhere, to set up the dev environment.",
   improveSuggestion:
     "Add a `.openhands/setup.sh` that installs dependencies and prepares the project so OpenHands can run tests and lints out of the box.",
   check: (repo) => {

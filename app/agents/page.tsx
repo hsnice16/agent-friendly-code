@@ -143,7 +143,7 @@ export default function AgentsPage() {
               <code className={CODE}>context.fileName</code>, or keep a GEMINI.md.
             </li>
             <li>
-              Cursor rules go in <code className={CODE}>.cursor/rules/</code>, OpenHands setup in{" "}
+              Grok Build rules go in <code className={CODE}>.cursor/rules/</code>, OpenHands setup in{" "}
               <code className={CODE}>.openhands/setup.sh</code>.
             </li>
             <li>

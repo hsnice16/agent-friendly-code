@@ -1,12 +1,11 @@
 import type { ExampleRow } from "./agents-md-examples";
+import { DEVIN_CAP } from "./agents-md-size";
 import type { CensusRepo } from "./file-census-summary";
 import { median } from "./utils/median";
 import { repoOwnership } from "./utils/own-repo";
 import { repoRawFileUrl } from "./utils/repo-file-url";
 import { repoKey } from "./utils/repo-path";
 
-// Devin includes only the first 16 KiB, so a longer file is not one to copy whole.
-const DEVIN_LIMIT = 16 * 1024;
 // Under this the file passes the check but says little worth copying.
 const MIN_COPYABLE = 1500;
 
@@ -24,8 +23,9 @@ export function censusLookup(repos: CensusRepo[]): CensusLookup {
   return (row) => byKey.get(repoKey(row));
 }
 
+// Devin includes only the first 16 KiB, so a longer file is not one to copy whole.
 const copyable = (r: ExampleRow) =>
-  r.pass >= 1 && r.length != null && r.length >= MIN_COPYABLE && r.length <= DEVIN_LIMIT && !repoOwnership(r);
+  r.pass >= 1 && r.length != null && r.length >= MIN_COPYABLE && r.length <= DEVIN_CAP && !repoOwnership(r);
 
 /**
  * The highest-scoring copyable file among the better-starred half, AGENTS.md before CLAUDE.md;
@@ -51,7 +51,7 @@ function exampleNotes(row: ExampleRow, c: CensusRepo | undefined): string[] {
   const notes: string[] = [];
   const k = (row.length ?? 0) / 1024;
   const kib = k < 10 ? k.toFixed(1) : Math.round(k);
-  // Only rows under DEVIN_LIMIT are picked, which is also inside Codex's 32 KiB cap.
+  // Only rows under DEVIN_CAP are picked, which is also inside Codex's 32 KiB cap.
   notes.push(`About ${kib} KiB: inside the 16 KiB Devin reads and the 32 KiB Codex reads`);
   if (!c) return notes;
 

@@ -36,12 +36,12 @@ describe("supportMatrix", () => {
     assert.equal(cell("Aider", "AGENTS.md"), "setting");
     assert.equal(cell("Codex", "AGENTS.md in subfolders"), "yes");
     assert.equal(cell("Claude Code", ".claude/skills"), "yes");
-    assert.equal(cell("Cursor", ".cursor/rules"), "yes");
+    assert.equal(cell("Grok Build", ".cursor/rules"), "yes");
     assert.equal(cell("GitHub Copilot", ".github/copilot-instructions.md"), "yes");
   });
 
   it("points a skills cell at the skills doc when the agent has one", () => {
-    const cursor = rows.find((r) => r.label === "Cursor");
-    assert.equal(cursor?.cells[col(".agents/skills")].doc, "https://cursor.com/docs/skills");
+    const grokBuild = rows.find((r) => r.label === "Grok Build");
+    assert.equal(grokBuild?.cells[col(".agents/skills")].doc, "https://docs.grok.com/build/agents-window/skills");
   });
 });

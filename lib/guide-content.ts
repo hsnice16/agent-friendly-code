@@ -70,7 +70,7 @@ export const GUIDE_THEMES: GuideTheme[] = [
     title: "Add the files your agents read",
     intro: "AGENTS.md reaches most agents. A few read their own file, or need one to find AGENTS.md.",
     checks: [
-      { id: "cursor_rules", action: "For Cursor: scoped rules in `.cursor/rules/*.mdc`." },
+      { id: "cursor_rules", action: "For Grok Build: scoped rules in `.cursor/rules/*.mdc`." },
       { id: "gemini_md", action: "For Gemini CLI: a GEMINI.md, which can be a single `@AGENTS.md` line." },
       { id: "aider_conf", action: "For Aider: `.aider.conf.yml` with your test and lint commands, reading AGENTS.md." },
       { id: "agent_skills", action: "Move long, task-specific steps out of AGENTS.md into `.agents/skills/`." },

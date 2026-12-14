@@ -46,10 +46,14 @@ export const MODELS: ModelProfile[] = [
   },
   {
     id: "cursor",
-    label: "Cursor",
+    label: "Grok Build",
     rationale:
-      "Per Cursor's Rules docs, reads `.cursor/rules/*.mdc` (subfolders included) and AGENTS.md as its repo instructions, and loads skills from `.agents/skills/`. Type config and a clear README help its codebase search but aren't the docs-cited signal.",
-    sources: ["https://cursor.com/docs/rules", "https://cursor.com/docs/skills"],
+      "Scored as the Grok Build desktop app, formerly Cursor. Per its Rules docs, reads `.cursor/rules/*.mdc` (subfolders included) and AGENTS.md as its repo instructions, and loads skills from `.agents/skills/`. Its terminal UI skips `.mdc` rules. Type config and a clear README help its codebase search but aren't the docs-cited signal.",
+    sources: [
+      "https://docs.grok.com/build/agents-window/rules",
+      "https://docs.grok.com/build/agents-window/skills",
+      "https://docs.grok.com/build/features/project-rules",
+    ],
     weights: {
       ci: 0.4,
       size: 0.4,
@@ -134,11 +138,12 @@ export const MODELS: ModelProfile[] = [
     id: "kimi-cli",
     label: "Kimi Code CLI",
     rationale:
-      "Reads AGENTS.md as its native instruction surface (root or `.kimi-code/AGENTS.md`) per Moonshot's Kimi Code docs, and `/init` generates one. Its docs name no CLAUDE.md fallback, but the check passes on CLAUDE.md too. Skills load from `.agents/skills/`. Runs shell commands step-by-step under approval modes rather than in a sandbox VM, and can dispatch `explore` sub-agents with isolated contexts, though since 2.3.2 only when asked (a prompt, AGENTS.md or a skill).",
+      "Reads AGENTS.md as its native instruction surface (root or `.kimi-code/AGENTS.md`) per Moonshot's Kimi Code docs, and `/init` generates one. Its docs name no CLAUDE.md fallback, but the check passes on CLAUDE.md too. Skills load from `.agents/skills/`. Runs shell commands step-by-step under approval modes rather than in a sandbox VM, and can dispatch sub-agents such as `explore` with isolated contexts, though since 2.3.2 only when asked (a prompt, AGENTS.md, a skill or a multi-agent mode).",
     sources: [
       "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/customization/agents.md",
       "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/reference/slash-commands.md",
       "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/customization/skills.md",
+      "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/release-notes/changelog.md",
     ],
     weights: {
       ci: 0.4,
@@ -216,7 +221,7 @@ export const MODELS: ModelProfile[] = [
     id: "openhands",
     label: "OpenHands",
     rationale:
-      "Executes `.openhands/setup.sh` whenever it starts work on a repo, per OpenHands' repo-customization docs; its backend runs on the user's machine by default, or in Docker, a VM or OpenHands Cloud. A root AGENTS.md goes into its system prompt in full; skills live in `.agents/skills/`, with the legacy `.openhands/skills/` and `.openhands/microagents/` still loaded.",
+      "Runs `.openhands/setup.sh` before the first turn on OpenHands Enterprise, and by hand elsewhere, per OpenHands' repo-customization docs; its backend runs on the user's machine by default, or in Docker, a VM or OpenHands Cloud. A root AGENTS.md goes into its system prompt in full; skills live in `.agents/skills/`, with the legacy `.openhands/skills/` and `.openhands/microagents/` still loaded.",
     sources: [
       "https://docs.openhands.dev/openhands/usage/customization/repository",
       "https://docs.openhands.dev/overview/skills",

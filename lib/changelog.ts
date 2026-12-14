@@ -10,6 +10,17 @@ type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    label: "0.9.7",
+    date: "2026-12-15",
+    title: "Sponsor slots and Grok Build",
+    highlights: [
+      "Sponsor slots at `/advertise`: $20 shows a logo, name and link on every page for 30 days, live once the payment clears. Sponsorship never affects scores, rankings or which repos are listed.",
+      "Cursor is listed as Grok Build, its new name (`/model/cursor` and the check URLs are unchanged); its setup panel, check pages and guides follow the new docs, including what its terminal UI reads. The OpenHands setup script and legacy `.cursorrules` fix text now match their docs.",
+      "AGENTS.md guides for C++, C#, Dart, JavaScript, Kotlin, PHP, Ruby and Swift on their examples pages.",
+      'On repo pages, each fix in "What to fix first" and each row in "All checks" opens its check page; the whole "Score your repo" card is one link.',
+    ],
+  },
+  {
     label: "0.9.6",
     date: "2026-11-27",
     title: "What your AGENTS.md covers",

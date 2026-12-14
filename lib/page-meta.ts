@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { SIGNALS } from "./scoring/signals";
 import { MODELS } from "./scoring/weights";
+import { SLOT_DAYS, SPONSOR_PRICE_USD } from "./sponsors/config";
 import { UNKNOWN_LANGUAGE } from "./utils/language";
 import { fitDescription, pageTitle } from "./utils/page-title";
 import { REPORT_PATH, REPORT_TITLE } from "./utils/report-path";
@@ -27,13 +28,13 @@ export const PAGE_COPY = {
   "/agents": {
     title: "Does Claude Code read AGENTS.md? Files each AI agent reads",
     description:
-      "Claude Code reads AGENTS.md only without a CLAUDE.md. The files Codex, Cursor, Copilot, Gemini CLI, Antigravity and other agents read, per their docs.",
+      "Claude Code reads AGENTS.md only without a CLAUDE.md. What Codex, Grok Build (formerly Cursor), Copilot, Gemini CLI and other agents read, per their docs.",
     type: "article",
   },
   "/guide": {
     title: "Agent-friendly codebase best practices: make a repo AI-ready",
     description:
-      "Best practices for an AI-ready, agent-friendly codebase that Claude Code, Codex and Cursor work well in: AGENTS.md, tests, CI and setup, with pass rates.",
+      "Best practices for an AI-ready, agent-friendly codebase that Claude Code, Codex and Grok Build work well in: AGENTS.md, tests, CI, setup, with pass rates.",
     type: "article",
   },
   "/check": {
@@ -59,13 +60,13 @@ export const PAGE_COPY = {
   "/language": {
     title: "Agent-friendly repos by language",
     description:
-      "The leaderboard by programming language: TypeScript, Python, Rust, Go, Java and more, each ranked for AI coding agents like Claude Code and Cursor.",
+      "The leaderboard by programming language: TypeScript, Python, Rust, Go, Java and more, each ranked for AI coding agents like Claude Code and Grok Build.",
     type: "website",
   },
   "/topics": {
     title: "Agent-friendly repos by topic",
     description:
-      "The leaderboard by topic: AI, CLI tools, databases, React and more, each ranked for AI coding agents like Claude Code and Cursor.",
+      "The leaderboard by topic: AI, CLI tools, databases, React and more, each ranked for AI coding agents like Claude Code and Grok Build.",
     type: "website",
   },
   "/changelog": {
@@ -83,6 +84,11 @@ export const PAGE_COPY = {
     title: "Privacy policy",
     description: `How ${APP_NAME} handles visitor data: what we collect and don't, the third-party services we embed, and how to contact us about your data.`,
     type: "article",
+  },
+  "/advertise": {
+    title: `Advertise: sponsor slots, $${SPONSOR_PRICE_USD} for ${SLOT_DAYS} days`,
+    description: `Your logo and link on every page of ${APP_NAME}: $${SPONSOR_PRICE_USD} for ${SLOT_DAYS} days, live in minutes. Sponsorship never affects scores.`,
+    type: "website",
   },
   "/terms": {
     title: "Terms of use",

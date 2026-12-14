@@ -7,7 +7,7 @@ import { ADOPTION } from "@/lib/agents-md-report";
 import { AI_POLICY } from "@/lib/ai-policy";
 import { LATEST_RELEASE_DATE } from "@/lib/changelog";
 import { VS_AGENTS_MD } from "@/lib/check-content/vs-agents-md";
-import { PRIVACY_UPDATED, TERMS_UPDATED } from "@/lib/constants/legal";
+import { ADVERTISE_UPDATED, PRIVACY_UPDATED, TERMS_UPDATED } from "@/lib/constants/legal";
 import { getLeaderboardStats, listLeaderboardOverall } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
 import { guideModified } from "@/lib/guides/modified";
@@ -30,6 +30,7 @@ import {
 } from "@/lib/page-dates";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
+import { ADVERTISE_PATH } from "@/lib/sponsors/config";
 import { getTopicGroups } from "@/lib/topic-pages";
 import { TOPICS_PATH, topicPath } from "@/lib/topics";
 import { checkPath, checkSubPath, frameworkExamplesPath, languageExamplesPath } from "@/lib/utils/check-path";
@@ -53,11 +54,11 @@ import { APP_URL } from "@/lib/version";
 // counts on /check, /language and /score don't move them (lib/page-dates.ts says why).
 const ACTION_UPDATED = "2026-11-16";
 const SKILL_UPDATED = "2026-11-18";
-const ABOUT_UPDATED = "2026-11-25";
+const ABOUT_UPDATED = "2026-12-14";
 const ROADMAP_UPDATED = "2026-11-16";
-const SCORE_UPDATED = "2026-11-22";
+const SCORE_UPDATED = "2026-12-14";
 const PACKAGE_UPDATED = "2026-11-13";
-const GENERATOR_UPDATED = "2026-11-22";
+const GENERATOR_UPDATED = "2026-12-14";
 const LANGUAGES_UPDATED = "2026-11-25";
 const CHECKS_UPDATED = "2026-11-16";
 
@@ -86,6 +87,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/about", 0.5, "monthly", ABOUT_UPDATED),
     entry("/privacy", 0.3, "yearly", PRIVACY_UPDATED),
     entry("/terms", 0.3, "yearly", TERMS_UPDATED),
+    entry(ADVERTISE_PATH, 0.4, "monthly", ADVERTISE_UPDATED),
     entry("/roadmap", 0.6, "weekly", ROADMAP_UPDATED),
     entry("/changelog", 0.6, "weekly", LATEST_RELEASE_DATE),
     entry(checkSubPath("agents_md", "examples"), 0.8, "weekly", examplesModified()),

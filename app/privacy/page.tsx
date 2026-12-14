@@ -8,7 +8,7 @@ import { Panel, PanelHeading } from "@/components/Panel";
 import { ANALYTICS_ON } from "@/lib/analytics-consent";
 import { legalDate, PRIVACY_UPDATED } from "@/lib/constants/legal";
 import { staticPageMetadata } from "@/lib/page-meta";
-import { APP_NAME, CONTACT_EMAIL } from "@/lib/version";
+import { APP_HOST, APP_NAME, CONTACT_EMAIL } from "@/lib/version";
 
 const LAST_UPDATED = legalDate(PRIVACY_UPDATED);
 
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       >
         <p className="mt-2 text-[13px] text-muted">Last updated: {LAST_UPDATED}.</p>
         <p className="mt-1 text-[13px] text-muted">
-          Changed on {LAST_UPDATED}: how we tell which visitors to ask before Microsoft Clarity loads.
+          Changed on {LAST_UPDATED}: what we keep when you buy a sponsor slot, and the services that handle it.
         </p>
       </PageHeader>
 
@@ -65,7 +65,8 @@ export default function PrivacyPage() {
             <li className="mt-2">
               <strong className="text-ink">Server logs.</strong> Our hosting provider (Vercel) may record standard
               request metadata — IP address, user-agent, timestamps — and keep it briefly, for operational and security
-              purposes.
+              purposes. Opening a sponsor checkout also stores a keyed hash of your network address (never the address
+              itself) for up to an hour, to limit how many slots one visitor can hold.
             </li>
             <li className="mt-2">
               <strong className="text-ink">Public repository data.</strong> Scores and signals shown on the Service are
@@ -88,8 +89,9 @@ export default function PrivacyPage() {
           <p className="mt-3 text-[14.5px] leading-relaxed text-ink-dim">
             We do <strong className="text-ink mr-0.5">not</strong> ask for, or store, your name, email address, payment
             details, account credentials, or any content you submit — beyond a repository URL sent to Live Score and
-            leaderboard search terms, as described above, and information you optionally include in GitHub issues filed
-            via links from this Service (which are governed by GitHub&apos;s own privacy policy).
+            leaderboard search terms, as described above, what a sponsor gives us (see &ldquo;Sponsors&rdquo; below),
+            and information you optionally include in GitHub issues filed via links from this Service (which are
+            governed by GitHub&apos;s own privacy policy).
           </p>
         </Panel>
       </div>
@@ -99,8 +101,8 @@ export default function PrivacyPage() {
           <PanelHeading>Cookies</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
             The Service&apos;s own code sets no cookies. Cookies may be set by Google Analytics and Microsoft Clarity,
-            which we embed for usage measurement. The Service shows no advertising. You can disable or delete cookies in
-            your browser at any time; only analytics is affected, not the Service.
+            which we embed for usage measurement. You can disable or delete cookies in your browser at any time; only
+            analytics is affected, not the Service.
           </p>
           <p className="mt-3 text-[14.5px] leading-relaxed text-ink-dim">
             For visitors from the European Economic Area, the United Kingdom, and Switzerland, Google Analytics sets no
@@ -139,7 +141,29 @@ export default function PrivacyPage() {
               Peerlist and Product Hunt — pages load badge images from peerlist.io and api.producthunt.com, which
               receive your IP address and user-agent when the image loads.
             </li>
+            <li className="mt-1">
+              Dodo Payments (sponsor checkout, merchant of record) —{" "}
+              <ExternalLink href="https://dodopayments.com/privacy-policy">
+                dodopayments.com/privacy-policy
+              </ExternalLink>
+              .
+            </li>
+            <li className="mt-1">Upstash (stores sponsor slots) — upstash.com.</li>
           </ul>
+        </Panel>
+      </div>
+
+      <div className="mt-3.5">
+        <Panel>
+          <PanelHeading>Sponsors</PanelHeading>
+          <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
+            If you buy a sponsor slot, we store what you submit to show it (name, tagline, link and logo) and, from Dodo
+            Payments, your payment id and email, so a refund can take the slot down. Card details go only to Dodo
+            Payments; we never see them. Slot details are deleted within a day of the slot ending, and those from a
+            checkout never paid within two days. Views and clicks of sponsor slots are counted in Google Analytics, like
+            other clicks on the site, under the consent you chose. Sponsor links add <code>?ref={APP_HOST}</code> so the
+            sponsor can count visits from here; nothing that identifies you is sent to them.
+          </p>
         </Panel>
       </div>
 
@@ -165,8 +189,9 @@ export default function PrivacyPage() {
           <PanelHeading>Data retention</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
             Google Analytics keeps event data for 14 months. Microsoft Clarity keeps session recordings for 30 days, and
-            heatmaps and a sample of recordings for up to 9 months. We do not maintain a separate database of visitor
-            information.
+            heatmaps and a sample of recordings for up to 9 months. Sponsor details are kept as &ldquo;Sponsors&rdquo;
+            above describes; a payment refunded because no slot was free leaves only its payment id, for 30 days. We do
+            not maintain a separate database of visitor information.
           </p>
         </Panel>
       </div>

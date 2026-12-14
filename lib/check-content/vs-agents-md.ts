@@ -20,12 +20,12 @@ export type VsAgentsMd = {
 export const VS_AGENTS_MD: Record<string, VsAgentsMd> = {
   cursor_rules: {
     name: "Cursor rules",
-    agent: "Cursor",
+    agent: "Grok Build",
     title: "Cursor rules vs AGENTS.md: which should you use?",
     description:
-      "Cursor reads both. AGENTS.md is plain markdown most agents read; .cursor/rules/*.mdc adds globs and descriptions so a rule loads only when it applies.",
+      "Grok Build (formerly Cursor) reads both. AGENTS.md is plain markdown most agents read; .cursor/rules/*.mdc adds globs so a rule loads only when it applies.",
     answer:
-      "Use AGENTS.md for what every agent should know, and add `.cursor/rules/*.mdc` only for rules that apply to some files or tasks. Cursor reads both, and a root CLAUDE.md too. A `.cursorrules` file is legacy and will be deprecated.",
+      "Use AGENTS.md for what every agent should know, and add `.cursor/rules/*.mdc` only for rules that apply to some files or tasks. Grok Build reads both, and a root CLAUDE.md too; its terminal UI skips `.mdc`. A `.cursorrules` file is legacy and will be deprecated.",
     rows: [
       {
         aspect: "Where",
@@ -38,7 +38,7 @@ export const VS_AGENTS_MD: Record<string, VsAgentsMd> = {
         agentsMd: "Plain markdown, no metadata.",
       },
       {
-        aspect: "When Cursor applies it",
+        aspect: "When Grok Build applies it",
         theirs:
           "`alwaysApply: true`: every chat. `globs`: when a matching file is in context. Only a `description`: when the agent judges it relevant. Neither: on @-mention.",
         agentsMd: "Always. A nested one applies to work in its directory, more specific winning.",
@@ -67,9 +67,9 @@ export const VS_AGENTS_MD: Record<string, VsAgentsMd> = {
       text: "---\ndescription: Conventions for API route handlers\nglobs: app/api/**/*.ts\nalwaysApply: false\n---\n\n- Return errors as JSON with a status code; never throw to the framework.\n",
     },
     sources: [
-      "https://cursor.com/docs/rules",
-      "https://cursor.com/help/customization/rules",
-      "https://cursor.com/docs/cli/using",
+      "https://docs.grok.com/build/agents-window/rules",
+      "https://docs.grok.com/build/agents-window/help/customization/rules",
+      "https://docs.grok.com/build/features/project-rules",
       "https://agents.md/",
       "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
       "https://docs.devin.ai/onboard-devin/agents-md",

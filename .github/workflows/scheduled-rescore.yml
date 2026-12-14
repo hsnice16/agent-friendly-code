@@ -117,8 +117,11 @@ jobs:
     steps:
       # No dependency code runs before the push: it could plant git config (a
       # URL-scoped proxy or sslVerify) that the push's -c flags don't override.
+      # The branch head, not the triggering commit: a push to main during the
+      # rescore would otherwise make this push non-fast-forward and drop the day.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.ref }}
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

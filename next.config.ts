@@ -28,7 +28,7 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com",
-  "img-src 'self' data: https://api.producthunt.com https://peerlist.io https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com",
+  "img-src 'self' data: blob: https://api.producthunt.com https://peerlist.io https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com",
   "style-src 'self' 'unsafe-inline'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -46,13 +46,15 @@ const CSP = [
 // function bundle. The scorer can't be annotated away — it is vendored verbatim
 // into the sibling action and skill repos — so the weight is trimmed here.
 const config: NextConfig = {
-  poweredByHeader: false,
   outputFileTracingIncludes: {
     "/*": ["./data/rank.db"],
   },
   outputFileTracingExcludes: {
     "/*": ["./tasks/**", "./tests/**", "./scripts/**", "./*.md", "./public/**", "./.claude/**", "./.next/cache/**"],
   },
+  poweredByHeader: false,
+  // `next dev` only: Dodo's test checkout returns to the page through a tunnel address.
+  allowedDevOrigins: ["*.trycloudflare.com"],
 
   // Previews, and the alias's API and OG routes, still answer on *.vercel.app;
   // noindex drops them without a crawler fetching the canonical. Anchored regex

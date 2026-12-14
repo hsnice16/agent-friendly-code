@@ -1,4 +1,5 @@
 import type { Host } from "../constants/hosts";
+import type { SortDir, SortKey } from "../constants/sort";
 import type { ModelId } from "../scoring/weights";
 
 export type RepoRow = {
@@ -24,8 +25,8 @@ export type RepoRow = {
 export type LeaderboardRow = RepoRow & { score: number | null };
 
 export type LeaderboardOptions = {
-  dir?: "asc" | "desc";
-  sort?: "score" | "stars";
+  dir?: SortDir;
+  sort?: SortKey;
   host?: Host;
   model: ModelId | "overall";
 };

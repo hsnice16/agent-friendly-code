@@ -14,10 +14,10 @@ export const AGENTS_MD_IGNORED: Guide = {
   name: "AGENTS.md not loading",
   title: "Why is my coding agent ignoring AGENTS.md?",
   description:
-    "Which files Claude Code, Codex, Cursor, Gemini CLI, Aider and others read, what outranks AGENTS.md, size caps, and how to check what each agent loaded.",
+    "Which files Claude Code, Codex, Grok Build, Gemini CLI, Aider and others read, what outranks AGENTS.md, size caps, and how to check what each agent loaded.",
   lead: "Usually one of four things: the agent doesn't read AGENTS.md without a setting (Gemini CLI, Aider); another file outranks it (a CLAUDE.md in Claude Code, an AGENTS.override.md in Codex or Pi); it sits outside the directories the agent searches; or it's past the agent's size cap (Codex 32 KiB combined, Devin 16 KiB per file). Ask the agent what it loaded before you rewrite the file.",
   published: "2026-11-25",
-  updated: "2026-11-27",
+  updated: "2026-12-14",
   about: ["AGENTS.md", "CLAUDE.md", "AI coding agents", "Troubleshooting"],
   sections: [
     {
@@ -46,9 +46,9 @@ export const AGENTS_MD_IGNORED: Guide = {
           ordered: true,
           items: [
             "Check the agent reads AGENTS.md at all. Gemini CLI needs it in `context.fileName`; Aider needs it under `read:` in `.aider.conf.yml`.",
-            "Check the name and place: `AGENTS.md`, upper case, at the repo root. A Cursor rule must be an `.mdc` file in `.cursor/rules/`.",
+            "Check the name and place: `AGENTS.md`, upper case, at the repo root. A Grok Build rule must be an `.mdc` file in `.cursor/rules/`.",
             "Look for a file that outranks it: a CLAUDE.md or CLAUDE.local.md on the path (Claude Code), an AGENTS.override.md (Codex, Pi), an empty AGENTS.md beside the CLAUDE.md you meant (Pi).",
-            "Start the agent where it searches. Codex and Pi read only from the root down to the working directory, so a package's file loads only when you start inside that package.",
+            "Start the agent where it searches. Codex and Pi read only the directories on the path to where you started, so a package's file loads only when you start inside that package.",
             "Check the size: Codex stops at 32 KiB across the path, Devin reads the first 16 KiB of each file.",
             "Start a new session after editing, or reload: Codex rebuilds its instructions only at launch.",
             "Ask the agent what loaded, using the commands below.",
@@ -142,7 +142,7 @@ export const AGENTS_MD_IGNORED: Guide = {
       blocks: [
         {
           kind: "p",
-          text: `Agents find nested files differently: Codex and Pi read only the directories on the path to where you started, Claude Code loads a subdirectory's file once it reads a file there, Cursor combines them all, Devin CLI loads one once it reaches that directory, and Kimi Code CLI and OpenHands don't document it. The [monorepo guide](${guidePath("agents-md-monorepo")}) covers each agent and what to put at the root.`,
+          text: `Agents find nested files differently: Codex and Pi read only the directories on the path to where you started, Claude Code loads a subdirectory's file once it reads a file there, Grok Build combines them all, Devin CLI loads one once it reaches that directory, and Kimi Code CLI and OpenHands don't document it. The [monorepo guide](${guidePath("agents-md-monorepo")}) covers each agent and what to put at the root.`,
         },
       ],
     },
@@ -165,7 +165,7 @@ export const AGENTS_MD_IGNORED: Guide = {
     },
     {
       q: "Does Gemini CLI read AGENTS.md?",
-      a: "Only when it's listed in the `context.fileName` setting; by default it reads GEMINI.md. Antigravity CLI, which replaced it for unpaid and Google One users on June 18, 2026, reads both.",
+      a: "Only when it's listed in the `context.fileName` setting; by default it reads GEMINI.md. Antigravity CLI, which replaced it on June 18, 2026 for unpaid and Google One users, reads both.",
     },
     {
       q: "Does Aider read AGENTS.md?",

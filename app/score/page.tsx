@@ -55,7 +55,7 @@ export default function ScoreIndexPage() {
       <PageHeader
         crumbs={{ current: { name: "Live Score", path: "/score" } }}
         title="Agent readiness checker for GitHub repos"
-        lead="Paste a public GitHub repo link to see how ready it is for AI coding agents: a score per agent, the one it is best set up for, and what to fix first. Free, no signup, nothing saved; same checks and weights as the leaderboard."
+        lead="Paste a public GitHub repo link to see how ready it is for AI coding agents: a score per agent, the one it is best set up for, and what to fix first. Free, no signup, nothing saved on our servers; same checks and weights as the leaderboard."
       >
         <LiveScoreForm />
 
@@ -73,12 +73,12 @@ export default function ScoreIndexPage() {
         </p>
       </PageHeader>
 
-      <CheckChecklist rows={SIGNALS.map((s) => ({ id: s.id, label: s.label, ...getCheckStats(s.id) }))} />
+      <RecentScores
+        past={examples.map((r) => ({ id: r.id, host: r.host, owner: r.owner, name: r.name, score: r.score ?? 0 }))}
+      />
 
       <div className="mt-3.5">
-        <RecentScores
-          past={examples.map((r) => ({ id: r.id, host: r.host, owner: r.owner, name: r.name, score: r.score ?? 0 }))}
-        />
+        <CheckChecklist rows={SIGNALS.map((s) => ({ id: s.id, label: s.label, ...getCheckStats(s.id) }))} />
       </div>
 
       <div className="mt-3.5">

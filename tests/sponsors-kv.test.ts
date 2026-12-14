@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { after, describe, it } from "node:test";
+
+import { sponsorKv } from "../lib/sponsors/kv";
+
+// The production store, against a stubbed Upstash REST endpoint. Its own file:
+// sponsorKv() caches the first store it builds for the life of the process.
+
+const realFetch = globalThis.fetch;
+after(() => {
+  globalThis.fetch = realFetch;
+});
+
+let sent: { url: string; auth: string | null; command: unknown }[] = [];
+
+function upstash(reply: (command: (string | number)[]) => unknown, status = 200) {
+  sent = [];
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const command = JSON.parse(String(init?.body));
+    sent.push({ url: String(input), auth: new Headers(init?.headers).get("authorization"), command });
+    return Response.json(reply(command), { status });
+  }) as typeof fetch;
+}
+
+describe("sponsor store over Upstash REST", () => {
+  it("refuses to fall back to memory on Vercel, where it would sell a slot and lose it", () => {
+    process.env.VERCEL = "1";
+    try {
+      assert.throws(() => sponsorKv(), /not configured/);
+    } finally {
+      delete process.env.VERCEL;
+    }
+  });
+
+  it("sends Redis commands with the token, and reads SET NX's null as taken", async () => {
+    process.env.KV_REST_API_URL = "https://kv.example";
+    process.env.KV_REST_API_TOKEN = "tok";
+    const kv = sponsorKv();
+
+    upstash(() => ({ result: "OK" }));
+    assert.equal(await kv.set("k", "v", { nx: true, ex: 60 }), true);
+    assert.deepEqual(sent, [
+      { url: "https://kv.example", auth: "Bearer tok", command: ["SET", "k", "v", "NX", "EX", 60] },
+    ]);
+
+    upstash(() => ({ result: null }));
+    assert.equal(await kv.set("k", "v", { nx: true }), false);
+
+    upstash(() => ({ result: ["a", null] }));
+    assert.deepEqual(await kv.mget(["x", "y"]), ["a", null]);
+    assert.deepEqual(sent[0]?.command, ["MGET", "x", "y"]);
+  });
+
+  it("creates a counter with its expiry before counting", async () => {
+    upstash((c) => ({ result: c[0] === "INCR" ? 2 : null }));
+    assert.equal(await sponsorKv().incr("rate", 3600), 2);
+    assert.deepEqual(
+      sent.map((s) => s.command),
+      [
+        ["SET", "rate", "0", "EX", 3600, "NX"],
+        ["INCR", "rate"],
+      ],
+    );
+  });
+
+  it("skips DEL with no keys, which Redis rejects", async () => {
+    upstash(() => ({ result: 0 }));
+    await sponsorKv().del();
+    assert.equal(sent.length, 0);
+  });
+
+  it("throws on an error reply or a failed request, so a webhook gets a 5xx and is retried", async () => {
+    upstash(() => ({ error: "WRONGTYPE" }));
+    await assert.rejects(sponsorKv().get("k"), /WRONGTYPE/);
+    upstash(() => ({}), 500);
+    await assert.rejects(sponsorKv().get("k"), /500/);
+  });
+});

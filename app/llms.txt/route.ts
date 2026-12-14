@@ -15,6 +15,7 @@ import { compareLines, keyFacts, languageLines } from "@/lib/llms-sections";
 import { PAGE_COPY } from "@/lib/page-meta";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
+import { ADVERTISE_PATH } from "@/lib/sponsors/config";
 import { getTopicGroups } from "@/lib/topic-pages";
 import { TOPICS_PATH } from "@/lib/topics";
 import { checkPath, checkSubPath, frameworkExamplesPath, languageExamplesPath } from "@/lib/utils/check-path";
@@ -132,6 +133,7 @@ ${hasTopics ? `- [Topics](${APP_URL}${TOPICS_PATH}): The leaderboard split by re
 - [Skill](${APP_URL}/skill): Agent skill that scores the repo you are in — install snippet, the agent it is best set up for, score → model class, optional SessionStart hooks for Claude Code / Codex
 - [Privacy policy](${APP_URL}/privacy): ${PAGE_COPY["/privacy"].description}
 - [Terms of use](${APP_URL}/terms): ${PAGE_COPY["/terms"].description}
+- [Advertise](${APP_URL}${ADVERTISE_PATH}): ${PAGE_COPY[ADVERTISE_PATH].description}
 - [Sitemap](${APP_URL}/sitemap.xml): Every indexed URL
 
 ## Agent comparisons
@@ -153,7 +155,7 @@ ${languageLines()}
 ## Tools
 
 - [Agent Friendly Action](${ACTION_REPO_URL}): GitHub Action that posts a per-PR score-delta comment — runs only in the maintainer's CI, opt-in via \`AGENTS_BADGE_TOKEN\`, listed on the GitHub Marketplace
-- [Agent Friendly Skill](${SKILL_REPO_URL}): Portable agent skill (Claude Code, Codex, Cursor, Cline, Copilot, …) installable via \`${SKILL_INSTALL_CMD}\` — scores the current repo locally, no service dependency. Listed on [skills.sh](${SKILL_LISTING_URL})
+- [Agent Friendly Skill](${SKILL_REPO_URL}): Portable agent skill (Claude Code, Codex, Grok Build, Cline, Copilot, …) installable via \`${SKILL_INSTALL_CMD}\` — scores the current repo locally, no service dependency. Listed on [skills.sh](${SKILL_LISTING_URL})
 
 ## Top scored packages
 

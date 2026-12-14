@@ -15,6 +15,7 @@ import { LeaderboardBoard } from "./LeaderboardBoard";
 import { LiveScoreForm } from "./LiveScoreForm";
 import { PAGE_LEAD, PageHeader } from "./PageHeader";
 import { ReleaseAnnouncement } from "./ReleaseAnnouncement";
+import { SponsorMarquee } from "./SponsorSlots";
 import { TrackedLink } from "./TrackedLink";
 
 const CTA = "font-medium text-tip hover:text-ink";
@@ -77,6 +78,7 @@ export function HomeLeaderboard({ view, stats }: Props) {
             </TrackedLink>
           </p>
         </div>
+        <SponsorMarquee inline className="mt-4" />
 
         <p className={`mt-4 ${PAGE_LEAD}`}>
           {/* Visitors click this line expecting a link. */}
@@ -118,7 +120,7 @@ export function HomeLeaderboard({ view, stats }: Props) {
           the section that release is about, so move it when the next is cut. */}
       {CHANGELOG[0]?.label === APP_VERSION && <ReleaseAnnouncement version={APP_VERSION} title={CHANGELOG[0].title} />}
 
-      <LeaderboardBoard view={view} stats={stats} />
+      <LeaderboardBoard view={view} stats={stats} sponsors={false} />
     </>
   );
 }

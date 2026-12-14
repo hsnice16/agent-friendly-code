@@ -7,6 +7,7 @@ import { FaqSection } from "@/components/FaqSection";
 import { GuideBlocks } from "@/components/GuideBlocks";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
+import { LiveScoreNudge } from "@/components/LiveScoreNudge";
 import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
@@ -125,6 +126,7 @@ export default async function GuidePage({ params }: { params: Params }) {
           <FaqSection heading="Questions people ask" items={g.faq.map((f) => ({ q: fill(f.q), a: fill(f.a) }))} />
         )}
       </div>
+      <LiveScoreNudge page="guide" className="mt-5" />
 
       {g.sources.length > 0 && (
         <p className="mt-5 mb-0 text-[13px] text-muted">
@@ -153,6 +155,7 @@ export default async function GuidePage({ params }: { params: Params }) {
         </p>
       )}
       <p className="mt-2 mb-0 text-[13px] text-muted">
+        Related:{" "}
         {g.related.map((r, i) => (
           <span key={r.href}>
             {i > 0 && " · "}

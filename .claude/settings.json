@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf '\\n📦 Agent Friendly Code — current release: 0.9.6\\n  • Changelog rule: user-facing capabilities only (AGENTS.md → Versions, changelog, roadmap).\\n'"
+            "command": "printf '\\n📦 Agent Friendly Code — current release: 0.9.7\\n  • Changelog rule: user-facing capabilities only (AGENTS.md → Versions, changelog, roadmap).\\n'"
           }
         ]
       }

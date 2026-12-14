@@ -6,9 +6,9 @@ import type { Signal } from "./types";
 
 const LABEL = "Cursor rules (.cursor/rules)";
 
-// Cursor reads `.mdc` (not `.md`) in `.cursor/rules/`, its subfolders, and any
-// subdirectory's `.cursor/rules/` (CLI changelog). The search stops at the tests
-// check's depth so a repo without rules doesn't cost a full walk.
+// Grok Build's desktop app reads `.mdc` (not `.md`) in `.cursor/rules/`, its
+// subfolders, and any subdirectory's `.cursor/rules/` (Cursor CLI changelog). The
+// search stops at the tests check's depth so a repo without rules doesn't cost a full walk.
 const PARENT_DEPTH = 3;
 const SUBFOLDER_DEPTH = 3;
 const SKIP = new Set(["node_modules", ".git", "vendor", "target"]);
@@ -59,9 +59,9 @@ function rulesDirs(repo: string): string[] {
 export const cursorRules: Signal = {
   label: LABEL,
   id: "cursor_rules",
-  description: "Cursor's instructions: `.cursor/rules/*.mdc`, or the older `.cursorrules`.",
+  description: "Grok Build's project rules: `.cursor/rules/*.mdc`, or the legacy `.cursorrules`.",
   improveSuggestion:
-    "Add `.cursor/rules/*.mdc` files describing how Cursor should work in this repo (architecture, conventions, naming). Cursor's current docs no longer mention the single `.cursorrules` file.",
+    "Add `.cursor/rules/*.mdc` files describing how Grok Build should work in this repo (architecture, conventions, naming). Its docs call the single `.cursorrules` file legacy and say it will be deprecated.",
   check: (repo) => {
     const dirs = rulesDirs(repo);
     const mdc: string[] = [];
@@ -86,7 +86,7 @@ export const cursorRules: Signal = {
         label: LABEL,
         id: "cursor_rules",
         matchedPath: legacy,
-        detail: "Only the older .cursorrules — Cursor's docs now cover .cursor/rules/*.mdc instead",
+        detail: "Only the legacy .cursorrules — Grok Build's docs say it will be deprecated",
       };
     }
 
