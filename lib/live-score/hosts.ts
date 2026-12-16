@@ -4,6 +4,7 @@
 // impact and the rejected alternatives: tasks/0.7.0/01-tree-materializer.md.
 
 import type { RepoHost } from "../clients/github";
+import { USER_AGENT } from "../constants/hosts";
 import { pooled, timedFetch } from "./http";
 
 export type EntryKind = "dir" | "file" | "symlink";
@@ -15,9 +16,14 @@ export type TreeEntry = {
   sha?: string;
 };
 
-const USER_AGENT = "agent-friendly-code";
-
 const SYMLINK_MODE = "120000";
+
+// Submodules arrive as type "commit"; a --depth 1 clone leaves them as empty
+// directories, so counting them as files inflates `size`.
+function nodeKind(type: string, mode: string): EntryKind {
+  if (type === "tree" || type === "commit") return "dir";
+  return mode === SYMLINK_MODE ? "symlink" : "file";
+}
 
 /** Deepest level any signal inspects is `size`'s MAX_DEPTH; 10 leaves headroom. */
 const BITBUCKET_MAX_DEPTH = 10;
@@ -152,13 +158,7 @@ async function listGitHub(
 
   if (tree.length > MAX_ENTRIES) throw new TooLargeError("github");
 
-  return tree.map((e) => ({
-    path: e.path,
-    sha: e.sha,
-    // Submodules arrive as type "commit"; a --depth 1 clone leaves them as empty
-    // directories, so counting them as files inflates `size`.
-    kind: e.type === "tree" || e.type === "commit" ? "dir" : e.mode === SYMLINK_MODE ? "symlink" : "file",
-  }));
+  return tree.map((e) => ({ path: e.path, sha: e.sha, kind: nodeKind(e.type, e.mode) }));
 }
 
 type GitLabNode = { path: string; type: string; mode: string; id: string };
@@ -183,11 +183,7 @@ async function listGitLab(
     deadline,
   );
 
-  return (bodies as GitLabNode[][]).flat().map((e) => ({
-    path: e.path,
-    sha: e.id,
-    kind: e.type === "tree" || e.type === "commit" ? "dir" : e.mode === SYMLINK_MODE ? "symlink" : "file",
-  }));
+  return (bodies as GitLabNode[][]).flat().map((e) => ({ path: e.path, sha: e.id, kind: nodeKind(e.type, e.mode) }));
 }
 
 type BitbucketNode = { path: string; type: string; attributes?: string[] };

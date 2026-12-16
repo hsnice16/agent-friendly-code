@@ -39,7 +39,7 @@ These two tasks ship together as "production at scale": Postgres unblocks the cr
 
 ## Indexing guardrail
 
-Crawler-discovered repo pages are `noindex, follow` and stay out of the sitemap by default. A repo page becomes indexable only when it carries something beyond the shared template: repo-specific facts (agent-file history, census paths, an AI policy) or a maintainer claim. Thousands of near-identical pages are what Google's scaled content abuse policy describes, and templated repo pages are the likeliest source of the site's existing "Crawled – currently not indexed" backlog.
+Crawler-discovered repo pages are `noindex, follow` and stay out of the sitemap by default. A repo page becomes indexable only when it carries something beyond the shared template: repo-specific facts (agent-file history, census paths, an AI policy) or a maintainer claim. Thousands of near-identical pages are what Google's scaled content abuse policy describes.
 
 ## Acceptance
 

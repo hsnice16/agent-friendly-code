@@ -20,7 +20,6 @@ export function ModelReadsPanel({
   return (
     <ModelReadsPanelView
       modelId={model.id}
-      modelLabel={model.label}
       checks={checks.map((c) => ({
         id: c.id,
         weight: c.weight.toFixed(1),

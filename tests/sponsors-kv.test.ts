@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 
+import { SPONSOR_SLOTS } from "../lib/sponsors/config";
 import { sponsorKv } from "../lib/sponsors/kv";
+import { publicSlots } from "../lib/sponsors/slots";
 
 // The production store, against a stubbed Upstash REST endpoint. Its own file:
 // sponsorKv() caches the first store it builds for the life of the process.
@@ -23,10 +25,15 @@ function upstash(reply: (command: (string | number)[]) => unknown, status = 200)
 }
 
 describe("sponsor store over Upstash REST", () => {
-  it("refuses to fall back to memory on Vercel, where it would sell a slot and lose it", () => {
+  it("refuses to fall back to memory on Vercel, where it would sell a slot and lose it", async () => {
     process.env.VERCEL = "1";
     try {
       assert.throws(() => sponsorKv(), /not configured/);
+      // The public list still answers: with no store, nothing has been sold.
+      assert.deepEqual(
+        (await publicSlots()).map((s) => s.open),
+        Array(SPONSOR_SLOTS).fill(true),
+      );
     } finally {
       delete process.env.VERCEL;
     }

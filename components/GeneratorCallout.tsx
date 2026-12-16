@@ -1,5 +1,6 @@
 "use client";
 
+// Client: see AGENTS.md → Conventions.
 import { ArrowRight, ArrowUp } from "@phosphor-icons/react";
 
 import type { GeneratorCtaPage } from "@/lib/analytics-events";

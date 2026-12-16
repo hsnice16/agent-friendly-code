@@ -1,3 +1,4 @@
+import { USER_AGENT } from "../constants/hosts";
 import { type ParsedRepo, parseRepoUrl } from "../repo-url";
 import { obj, str } from "../utils/json";
 
@@ -44,7 +45,7 @@ class PackageMissing extends Error {}
 
 async function getJson(url: string): Promise<Record<string, unknown> | null> {
   const res = await fetch(url, {
-    headers: { "User-Agent": "agent-friendly-code" },
+    headers: { "User-Agent": USER_AGENT },
     signal: AbortSignal.timeout(REGISTRY_TIMEOUT_MS),
   });
   // Only a 404 says the package doesn't exist; a 5xx or rate limit says nothing about it.

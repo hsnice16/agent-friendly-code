@@ -4,7 +4,7 @@ import { X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { hasSeenRelease, markReleaseSeen } from "@/lib/release-notice";
+import { shouldAnnounceRelease } from "@/lib/release-notice";
 
 type Props = {
   version: string;
@@ -26,6 +26,7 @@ const ARROW = {
   above: "-bottom-[5px] border-b border-r",
   below: "-top-[5px] border-t border-l",
 };
+
 export function ReleaseAnnouncement({ version, title, placement = "above" }: Props) {
   // Never set during the server render — localStorage is unreadable there, and
   // deciding at render time would hydrate a mismatch.
@@ -34,12 +35,8 @@ export function ReleaseAnnouncement({ version, title, placement = "above" }: Pro
   const dismiss = useCallback(() => setIsOpen(false), []);
 
   useEffect(() => {
-    if (hasSeenRelease(version)) return;
-
-    // Marked on show, not on hide: a visitor who leaves after two seconds has
-    // still had their one announcement, and a reload should not repeat it.
-    markReleaseSeen(version);
-    setIsOpen(true);
+    // Marked seen on show, not on dismiss: a reload should not repeat it.
+    if (shouldAnnounceRelease(version)) setIsOpen(true);
   }, [version]);
 
   useEffect(() => {

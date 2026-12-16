@@ -13,11 +13,11 @@ import {
   namedProjects,
   parseAiPolicy,
   policyAsks,
-  repoKey,
   STANCES,
   stanceCounts,
 } from "../lib/ai-policy";
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, pageTitle } from "../lib/utils/page-title";
+import { repoKey } from "../lib/utils/repo-path";
 
 type CensusRepo = { host: string; owner: string; name: string; branch: string };
 const census = JSON.parse(readFileSync(new URL("../data/file-census.json", import.meta.url), "utf8")) as {

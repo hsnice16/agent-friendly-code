@@ -99,7 +99,7 @@ export default function AboutPage() {
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
             A README alone doesn&apos;t help an AI coding agent get work done, and nothing public showed which repos do
             more. {APP_NAME} shows it per agent, because agents read different files: Claude Code loads CLAUDE.md, Grok
-            Build its own rules and AGENTS.md, and Devin needs a dev setup it can run.
+            Build (formerly Cursor) its own rules and AGENTS.md, and Devin needs a dev setup it can run.
           </p>
         </Panel>
       </div>

@@ -31,10 +31,8 @@ const COVERED_ELSEWHERE = new Set(["agents_md"]);
 function standing(repo: RepoRow, summary: RepoSummary, board: LeaderboardRow[]) {
   const overall = repo.overall_score ?? 0;
   const lr = summary.languageRank;
-  const peers =
-    lr && repo.language
-      ? board.filter((r) => r.language && languageSlug(r.language) === languageSlug(repo.language as string))
-      : [];
+  const slug = repo.language ? languageSlug(repo.language) : null;
+  const peers = lr && slug ? board.filter((r) => r.language && languageSlug(r.language) === slug) : [];
 
   // Hundredths: the view prints tenths, and full floats only weigh down the payload.
   const vs = (against: string, average: number) => ({

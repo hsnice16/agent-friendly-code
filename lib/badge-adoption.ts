@@ -20,9 +20,10 @@ function badgePattern(slug: string): RegExp {
 export type CodeSearchHit = { repo: string; fork: boolean; path: string; fragments: string[] };
 
 /**
- * Repos whose README (root or .github/, where GitHub also looks) shows their own badge. Code search also returns
- * copies of an adopter's README (vendored node_modules, datasets, forks under
- * another name), which would count axios dozens of times.
+ * Repos whose README (root or .github/, where GitHub also looks) shows their
+ * own badge. Code search also returns copies of an adopter's README (vendored
+ * node_modules, datasets, forks under another name), which would count axios
+ * dozens of times.
  */
 export function selfBadgeRepos(hits: CodeSearchHit[]): string[] {
   const adopters = new Map<string, string>();

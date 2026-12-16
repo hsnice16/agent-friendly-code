@@ -1,3 +1,4 @@
+import { USER_AGENT } from "../constants/hosts";
 import type { ParsedRepo } from "../repo-url";
 import { num, obj, str } from "../utils/json";
 import { sanitizeDescription, sanitizeTopics } from "../utils/repo-about";
@@ -40,10 +41,7 @@ export async function fetchRepoMetaOrPrivate(parsed: ParsedRepo): Promise<RepoMe
   const signal = AbortSignal.timeout(META_TIMEOUT_MS);
   try {
     if (parsed.host === "github") {
-      const headers: Record<string, string> = {
-        "User-Agent": "agent-friendly-code",
-        Accept: "application/vnd.github+json",
-      };
+      const headers: Record<string, string> = { "User-Agent": USER_AGENT, Accept: "application/vnd.github+json" };
 
       if (process.env.GITHUB_TOKEN) {
         headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -68,9 +66,7 @@ export async function fetchRepoMetaOrPrivate(parsed: ParsedRepo): Promise<RepoMe
 
     if (parsed.host === "gitlab") {
       const slug = encodeURIComponent(`${parsed.owner}/${parsed.name}`);
-      const headers: Record<string, string> = {
-        "User-Agent": "agent-friendly-code",
-      };
+      const headers: Record<string, string> = { "User-Agent": USER_AGENT };
 
       if (process.env.GITLAB_TOKEN) {
         headers.Authorization = `Bearer ${process.env.GITLAB_TOKEN}`;
@@ -97,7 +93,7 @@ export async function fetchRepoMetaOrPrivate(parsed: ParsedRepo): Promise<RepoMe
 
     if (parsed.host === "bitbucket") {
       const res = await fetch(`https://api.bitbucket.org/2.0/repositories/${repoSegment(parsed)}`, {
-        headers: { "User-Agent": "agent-friendly-code" },
+        headers: { "User-Agent": USER_AGENT },
         signal,
       });
 

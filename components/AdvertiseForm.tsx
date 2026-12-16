@@ -60,8 +60,8 @@ export function AdvertiseForm({ open }: { open: boolean }) {
       .then((data: PublicSlot[]) => {
         if (data.length !== SPONSOR_SLOTS) return setError("Couldn't load the slots. Refresh to try again.");
         setSlots(data);
-        const open = data.filter((s) => s.open).map((s) => s.slot);
-        setSlot(open.includes(wanted) ? wanted : (open[0] ?? null));
+        const free = data.filter((s) => s.open).map((s) => s.slot);
+        setSlot(free.includes(wanted) ? wanted : (free[0] ?? null));
       })
       .catch(() => setError("Couldn't load the slots. Refresh to try again."));
     return () => window.removeEventListener("pageshow", reset);

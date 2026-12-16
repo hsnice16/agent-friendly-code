@@ -8,11 +8,11 @@ export function activeSectionId(
   line: number,
   atBottom: boolean,
 ): string | null {
-  const present = sections.filter((s) => s.top != null);
+  const present = sections.filter((s): s is { id: string; top: number } => s.top != null);
   if (atBottom && present.length > 0) return present[present.length - 1].id;
   let current: string | null = null;
   for (const s of present) {
-    if ((s.top as number) <= line) current = s.id;
+    if (s.top <= line) current = s.id;
   }
   return current ?? sections[0]?.id ?? null;
 }

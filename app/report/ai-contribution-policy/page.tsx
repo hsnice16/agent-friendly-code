@@ -15,7 +15,6 @@ import {
   aiPolicyTitle,
   namedProjects,
   policyAsks,
-  repoKey,
   STANCE_LABEL,
   STANCES,
   stanceAnchor,
@@ -28,7 +27,7 @@ import { formatDay, percent } from "@/lib/utils/format";
 import { GUIDE_PATH } from "@/lib/utils/guide-path";
 import { ogImage } from "@/lib/utils/og-image";
 import { pageTitle } from "@/lib/utils/page-title";
-import { repoPath } from "@/lib/utils/repo-path";
+import { repoKey, repoPath } from "@/lib/utils/repo-path";
 import { AI_POLICY_REPORT_PATH } from "@/lib/utils/report-path";
 import { OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/version";
 

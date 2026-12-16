@@ -1,5 +1,5 @@
 import { HOLD_SECONDS, type LogoType, SLOT_DAYS, SPONSOR_SLOTS } from "./config";
-import { sponsorKv } from "./kv";
+import { sponsorKv, sponsorStoreReady } from "./kv";
 
 /** What the buyer submitted, kept until Dodo confirms the payment. */
 export type PendingSponsor = {
@@ -23,8 +23,10 @@ export type PublicSlot =
   | { slot: number; open: true }
   | { slot: number; open: false; id: string; name: string; tagline: string; url: string };
 
+const DAY_SECONDS = 24 * 60 * 60;
+
 // Two days covers a checkout left open overnight; an unpaid one then cleans itself up.
-const PENDING_SECONDS = 2 * 24 * 60 * 60;
+const PENDING_SECONDS = 2 * DAY_SECONDS;
 
 const slotKey = (n: number) => `sponsor:slot:${n}`;
 const holdKey = (n: number) => `sponsor:hold:${n}`;
@@ -36,8 +38,8 @@ const paymentKey = (paymentId: string) => `sponsor:payment:${paymentId}`;
 const holderKey = (visitor: string) => `sponsor:holder:${visitor}`;
 const refundedKey = (paymentId: string) => `sponsor:refunded:${paymentId}`;
 // Dodo stops retrying a webhook well within this.
-const REFUNDED_SECONDS = 30 * 24 * 60 * 60;
-export const logoKey = (id: string) => `sponsor:logo:${id}`;
+const REFUNDED_SECONDS = 30 * DAY_SECONDS;
+const logoKey = (id: string) => `sponsor:logo:${id}`;
 
 const SLOTS = Array.from({ length: SPONSOR_SLOTS }, (_, i) => i + 1);
 
@@ -55,7 +57,7 @@ export function isShowing(record: SponsorRecord, now = Date.now()): boolean {
 }
 
 // Privacy policy: slot details are gone within a day of the slot ending.
-const KEEP_AFTER_END_SECONDS = 24 * 60 * 60;
+const KEEP_AFTER_END_SECONDS = DAY_SECONDS;
 
 /** Writes the record and dates its keys to the slot's end, so a lapsed slot deletes itself. */
 async function save(record: SponsorRecord): Promise<void> {
@@ -77,6 +79,8 @@ async function liveSlots(): Promise<(SponsorRecord | null)[]> {
 }
 
 export async function publicSlots(): Promise<PublicSlot[]> {
+  // Before the store exists every page view would otherwise log a 503.
+  if (!sponsorStoreReady()) return SLOTS.map((slot) => ({ slot, open: true }));
   const records = await liveSlots();
   return SLOTS.map((slot, i) => {
     const r = records[i];
@@ -180,7 +184,7 @@ async function activateLocked(pendingId: string, a: Activation): Promise<"live" 
       (await kv.get(claimKey(slot))) === pending.id;
     if (!claimed || (await liveSlots())[slot - 1]) continue;
     const now = Date.now();
-    const paidThrough = new Date(now + SLOT_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    const paidThrough = new Date(now + SLOT_DAYS * DAY_SECONDS * 1000).toISOString();
     await save({ ...pending, ...a, slot, paidThrough, since: new Date(now).toISOString() });
     await kv.del(pendingKey(pending.id), claimKey(slot));
     if ((await kv.get(holdKey(pending.slot))) === pending.id) await kv.del(holdKey(pending.slot));

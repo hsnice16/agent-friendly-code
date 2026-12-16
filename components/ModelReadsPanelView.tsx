@@ -1,5 +1,6 @@
 "use client";
 
+import { MODEL_LABEL } from "@/lib/model-labels";
 import { SIGNAL_TEXT } from "@/lib/signal-text";
 import { checkPath, checkSubPath } from "@/lib/utils/check-slug";
 
@@ -12,7 +13,6 @@ type Href = { href: string; label: string };
 
 export type Props = {
   modelId: string;
-  modelLabel: string;
   /** `weight` and `pass` arrive formatted. */
   checks: { id: string; weight: string; pass: string }[];
   /** `id` is a signal id, or "claude_md" for CLAUDE.md, which shares the AGENTS.md check. */
@@ -23,7 +23,7 @@ export type Props = {
   examples: Href[];
 };
 
-export function ModelReadsPanelView({ modelId, modelLabel, checks, file: f, compareHref, sources, examples }: Props) {
+export function ModelReadsPanelView({ modelId, checks, file: f, compareHref, sources, examples }: Props) {
   const claudeMd = f?.id === "claude_md";
   const file = f && {
     ...f,
@@ -34,7 +34,7 @@ export function ModelReadsPanelView({ modelId, modelLabel, checks, file: f, comp
   return (
     <div className="mb-5">
       <Panel>
-        <PanelHeading>What {modelLabel} reads in a repo</PanelHeading>
+        <PanelHeading>What {MODEL_LABEL[modelId]} reads in a repo</PanelHeading>
 
         <p className="m-0 mb-2 text-[13px] text-muted">
           Its highest-weighted checks, and the share of leaderboard repos that pass each:

@@ -2,6 +2,7 @@
 // embed one too, and GitHub code search is the only place that shows it.
 
 import { type CodeSearchHit, selfBadgeRepos } from "../lib/badge-adoption";
+import { USER_AGENT } from "../lib/constants/hosts";
 
 try {
   process.loadEnvFile();
@@ -30,7 +31,7 @@ async function page(n: number): Promise<Page> {
   const url = `https://api.github.com/search/code?q=${encodeURIComponent(QUERY)}&per_page=${PER_PAGE}&page=${n}`;
   const res = await fetch(url, {
     headers: {
-      "User-Agent": "agent-friendly-code",
+      "User-Agent": USER_AGENT,
       Accept: "application/vnd.github.text-match+json",
       Authorization: `Bearer ${token}`,
     },

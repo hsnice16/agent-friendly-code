@@ -5,6 +5,7 @@
 
 import { writeFileSync } from "node:fs";
 
+import { USER_AGENT } from "../lib/constants/hosts";
 import { type BoardRepo, readBoardRepos } from "../lib/db-snapshot";
 import { type CensusRepo, summarizeCensus } from "../lib/file-census-summary";
 
@@ -53,7 +54,7 @@ async function gh(path: string, accept = "application/vnd.github+json"): Promise
     try {
       res = await fetch(`https://api.github.com${path}`, {
         headers: {
-          "User-Agent": "agent-friendly-code",
+          "User-Agent": USER_AGENT,
           Accept: accept,
           Authorization: `Bearer ${token}`,
           "X-GitHub-Api-Version": "2022-11-28",

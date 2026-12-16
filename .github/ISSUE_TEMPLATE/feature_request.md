@@ -22,7 +22,7 @@ _What you've tried, or why a workaround on top of the existing surface isn't eno
 _Tick whichever applies:_
 
 - [ ] On the roadmap already — version `0.X.0`, task file `tasks/0.X.0/NN-*.md`. (Linking the task file is enough; no further design needed here.)
-- [ ] Not on the roadmap. Proposing it for inclusion. (Maintainer call: add it to `lib/roadmap.ts` first, then a PR can land.)
+- [ ] Not on the roadmap. Proposing it for inclusion. (Maintainer call: a `tasks/` file and `lib/roadmap.ts` entry come first.)
 
 ## Scope check
 

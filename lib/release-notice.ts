@@ -1,23 +1,22 @@
 const KEY = "afc:release-seen";
 
-// Per-visitor and client-only: there are no accounts to hang a "seen" flag on,
-// and a server-side one would make the home page uncacheable for everyone to
-// personalise a single line of chrome.
-//
-// The stored value is the version that was announced, not a boolean — that is
-// what makes the next release show again without any reset step.
-export function hasSeenRelease(version: string): boolean {
+// Client-only: there are no accounts, and a server-side flag would make the
+// home page uncacheable to personalise one line of chrome.
+
+/**
+ * True once per release, and only for a visitor who was here before it: to a
+ * first-time visitor "what's new" is noise over the score box. Storing the
+ * version, not a flag, lets the next release show without a reset.
+ */
+export function shouldAnnounceRelease(version: string): boolean {
   try {
-    return window.localStorage.getItem(KEY) === version;
+    const seen = window.localStorage.getItem(KEY);
+    if (seen === version) return false;
+    window.localStorage.setItem(KEY, version);
+    return seen !== null;
   } catch {
     // Private mode / storage disabled. Announcing every visit is a worse
-    // failure than announcing none, so treat it as already seen.
-    return true;
+    // failure than announcing none.
+    return false;
   }
-}
-
-export function markReleaseSeen(version: string): void {
-  try {
-    window.localStorage.setItem(KEY, version);
-  } catch {}
 }

@@ -48,6 +48,9 @@ export type AiPolicyData = { checked: string; source: string; scanned: number; p
 
 export const MAX_SUMMARY_WORDS = 18;
 
+// Fixed: `checked` moves with each re-read of the policies.
+const AI_POLICY_PUBLISHED = "2026-11-16";
+
 const isStance = (v: unknown): v is Stance => typeof v === "string" && (STANCES as readonly string[]).includes(v);
 
 /** Throws on a malformed row so a bad hand edit fails the build, not a page render. */
@@ -70,8 +73,6 @@ export function parseAiPolicy(input: unknown): AiPolicyData {
 }
 
 export const AI_POLICY = parseAiPolicy(raw);
-
-export { repoKey };
 
 export function aiPolicyByRepo(data: AiPolicyData = AI_POLICY): Map<string, { stance: Stance; url: string }> {
   return new Map(data.policies.map((p) => [repoKey(p), { stance: p.stance, url: p.url }]));
@@ -137,7 +138,7 @@ export function aiPolicyJsonLd(data: AiPolicyData = AI_POLICY): Record<string, u
       description: aiPolicyDescription(data),
       url,
       image: `${APP_URL}${ogImage(AI_POLICY_REPORT_PATH, aiPolicyTitle(data)).url}`,
-      datePublished: "2026-11-16",
+      datePublished: AI_POLICY_PUBLISHED,
       dateModified: data.checked,
       author: AUTHOR_JSON_LD,
       publisher: PUBLISHER_JSON_LD,

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { weightsChangedText } from "@/lib/changelog";
 import { sourceLabel } from "@/lib/leaderboard-model-panel";
+import { introLabel } from "@/lib/model-labels";
 import { staticPageMetadata } from "@/lib/page-meta";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
@@ -128,7 +129,7 @@ improvement     = closing a gap unlocks  (1 - pass) × weight / Σweight × 100 
           <ul className="m-0 list-none p-0">
             {MODELS.map((m) => (
               <li key={m.id} id={`model-${m.id}`} className="scroll-mt-20 border-b border-line py-3 last:border-b-0">
-                <div className="text-[15px] font-medium">{m.label}</div>
+                <div className="text-[15px] font-medium">{introLabel(m.id)}</div>
                 <div className="mt-1 text-[13.5px] text-ink-dim">
                   <CodeText text={m.rationale} />
                 </div>

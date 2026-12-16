@@ -13,6 +13,7 @@ import {
   pickQuotes,
   type QuoteCandidate,
 } from "../lib/agents-md-contents-report";
+import { USER_AGENT } from "../lib/constants/hosts";
 import { type InstructionFileRow, readInstructionFiles } from "../lib/db-snapshot";
 import { MAX_READ_BYTES } from "../lib/scoring/signals/helpers";
 import { fileLength, hasAgentFile } from "../lib/utils/agent-instructions";
@@ -48,24 +49,26 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function get(url: string, headers: Record<string, string> = {}): Promise<Response | null> {
   for (let attempt = 1; ; attempt++) {
     await sleep(DELAY_MS);
+    let res: Response;
     try {
-      const res = await fetch(url, {
-        headers: { "User-Agent": "agent-friendly-code", ...headers },
+      res = await fetch(url, {
+        headers: { "User-Agent": USER_AGENT, ...headers },
         signal: AbortSignal.timeout(60_000),
       });
-      if (res.status === 404) return null;
-      const retry = res.status === 429 || res.status === 403 || res.status >= 500;
-      if (!retry || attempt >= MAX_ATTEMPTS) {
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
-        return res;
-      }
-      const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
-      const wait = res.headers.get("x-ratelimit-remaining") === "0" && reset ? reset - Date.now() + 1000 : 0;
-      await sleep(Math.max(wait, Number(res.headers.get("retry-after")) * 1000 || 0, 2 ** attempt * 1000));
     } catch (err) {
       if (attempt >= MAX_ATTEMPTS) throw err;
       await sleep(2 ** attempt * 1000);
+      continue;
     }
+    if (res.status === 404) return null;
+    const retry = res.status === 429 || res.status === 403 || res.status >= 500;
+    if (!retry || attempt >= MAX_ATTEMPTS) {
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
+      return res;
+    }
+    const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+    const wait = res.headers.get("x-ratelimit-remaining") === "0" && reset ? reset - Date.now() + 1000 : 0;
+    await sleep(Math.max(wait, Number(res.headers.get("retry-after")) * 1000 || 0, 2 ** attempt * 1000));
   }
 }
 

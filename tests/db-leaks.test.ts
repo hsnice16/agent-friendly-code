@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import { findLeaks } from "../lib/db-leaks";
@@ -47,5 +48,36 @@ describe("findLeaks", () => {
 
   test("replaces unprintable bytes in the reported match", () => {
     assert.match(findLeaks(bytes("/Users/x\x00\x01y"))[0].match, /^\/Users\/x\?\?y$/);
+  });
+});
+
+// The publish job re-checks the artifact with grep, since it runs no dependency
+// code; a pattern added to one list only would pass there unseen.
+describe("scheduled-rescore grep", () => {
+  const yaml = readFileSync(".github/workflows/scheduled-rescore.yml", "utf8");
+  const grep = new RegExp(yaml.match(/grep -aqE '([^']+)'/)![1]);
+
+  test("flags every leak findLeaks flags, and nothing it passes", () => {
+    const samples = [
+      "/Users/x",
+      "/home/x",
+      "/var/folders/x",
+      "/private/var/x",
+      "/tmp/afc-x",
+      "C:\\Users\\x",
+      `ghp_${"a".repeat(36)}`,
+      `github_pat_${"a".repeat(22)}`,
+      `glpat-${"b".repeat(20)}`,
+      `AKIA${"C".repeat(16)}`,
+      `AIza${"d".repeat(35)}`,
+      `npm_${"e".repeat(36)}`,
+      `sk_live_${"f".repeat(24)}`,
+      `sk-ant-${"g".repeat(20)}`,
+      `xoxb-${"h".repeat(10)}`,
+      `-----BEGIN RSA PRIVATE ${"KEY"}-----`,
+      "AGENTS.md https://github.com/task-runner/task-runner",
+      "npm_config_cache sk_live_short AIzaShort",
+    ];
+    for (const s of samples) assert.equal(grep.test(s), findLeaks(bytes(s)).length > 0, s);
   });
 });

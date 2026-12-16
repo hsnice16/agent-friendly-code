@@ -5,6 +5,7 @@
 import { writeFileSync } from "node:fs";
 
 import { type ParsedRepo, parseRepoUrl } from "../lib/clients/github";
+import { USER_AGENT } from "../lib/constants/hosts";
 import { listScoreTimes } from "../lib/db";
 import {
   bitbucketFlags,
@@ -23,7 +24,7 @@ try {
   process.loadEnvFile();
 } catch {}
 
-const UA = { "User-Agent": "agent-friendly-code" };
+const UA = { "User-Agent": USER_AGENT };
 const FETCH_TIMEOUT_MS = 15_000;
 
 // A rejected token would otherwise be reported once per repo. Drop it on the

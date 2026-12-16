@@ -29,7 +29,7 @@ import { APP_URL, DEFAULT_OG_IMAGE, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/
 
 type Params = Promise<{ slug: string }>;
 
-// The census records root symlinks and GEMINI.md paths, but no Cursor rule paths.
+// The census records root symlinks and GEMINI.md paths, but not `.cursor/rules/` paths.
 function rootLinksToAgentsMd(file: string): { count: number; of: number; date: string } | null {
   if (file !== "GEMINI.md") return null;
   const withRoot = CENSUS.repos.filter((r) => !r.error && r.geminiMd.some((p) => p.toLowerCase() === "gemini.md"));

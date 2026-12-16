@@ -54,7 +54,7 @@ import { APP_URL } from "@/lib/version";
 // counts on /check, /language and /score don't move them (lib/page-dates.ts says why).
 const ACTION_UPDATED = "2026-11-16";
 const SKILL_UPDATED = "2026-11-18";
-const ABOUT_UPDATED = "2026-12-14";
+const ABOUT_UPDATED = "2026-12-16";
 const ROADMAP_UPDATED = "2026-11-16";
 const SCORE_UPDATED = "2026-12-14";
 const PACKAGE_UPDATED = "2026-11-13";

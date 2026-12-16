@@ -1,12 +1,5 @@
-import {
-  type AiPolicy,
-  groupByStance,
-  repoKey,
-  STANCE_LABEL,
-  STANCE_MEANING,
-  type Stance,
-  stanceAnchor,
-} from "@/lib/ai-policy";
+import { type AiPolicy, groupByStance, STANCE_LABEL, STANCE_MEANING, type Stance, stanceAnchor } from "@/lib/ai-policy";
+import { repoKey } from "@/lib/utils/repo-path";
 
 import { AiPolicyTableView } from "./AiPolicyTableView";
 import { stanceChipClass } from "./stance-chip";

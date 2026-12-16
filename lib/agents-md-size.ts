@@ -57,8 +57,8 @@ export function percentile(sorted: number[], p: number): number {
 
 /** Whole percent of the measured files shorter than `length`. */
 export function longerThan(length: number, rows: { length: number | null }[]): number {
-  const measured = rows.filter((r) => r.length != null);
-  const shorter = measured.filter((r) => (r.length as number) < length).length;
+  const measured = rows.flatMap((r) => (r.length == null ? [] : [r.length]));
+  const shorter = measured.filter((l) => l < length).length;
   return measured.length === 0 ? 0 : Math.floor((shorter * 100) / measured.length);
 }
 

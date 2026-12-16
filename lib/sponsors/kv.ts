@@ -29,7 +29,8 @@ class RestKv implements Kv {
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    const body = (await res.json()) as { result?: T; error?: string };
+    // A gateway error page isn't JSON; the status is the useful part then.
+    const body = (await res.json().catch(() => ({}))) as { result?: T; error?: string };
     if (!res.ok || body.error) throw new Error(`kv ${command[0]} failed: ${body.error ?? res.status}`);
     return body.result as T;
   }
@@ -116,12 +117,22 @@ class MemoryKv implements Kv {
 
 let kv: Kv | null = null;
 
+function storeEnv() {
+  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? { url, token } : null;
+}
+
+/** False only on Vercel without a store, where nothing can have been sold. */
+export function sponsorStoreReady(): boolean {
+  return kv !== null || storeEnv() !== null || !process.env.VERCEL;
+}
+
 /** Production without a store throws: a memory store there would sell a slot and then lose it. */
 export function sponsorKv(): Kv {
   if (kv) return kv;
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token) kv = new RestKv(url, token);
+  const env = storeEnv();
+  if (env) kv = new RestKv(env.url, env.token);
   else if (process.env.VERCEL)
     throw new Error("Sponsor store not configured: set KV_REST_API_URL and KV_REST_API_TOKEN");
   else kv = new MemoryKv();
