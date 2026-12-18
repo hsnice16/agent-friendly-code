@@ -167,6 +167,7 @@
     "https://github.com/nushell/nushell": {"agentsMd":["2026-04-24","2026-04-24"]},
     "https://github.com/nuxt/nuxt": {"agentsMd":["2026-04-24","2026-08-19","2026-08-15"]},
     "https://github.com/ocaml/dune": {"agentsMd":["2026-08-23","2026-08-23"],"agentSkills":["2026-10-24","2026-10-24"]},
+    "https://github.com/ocaml/ocaml": {"agentsMd":["2026-08-23","2026-12-18","2026-12-16"]},
     "https://github.com/ollama/ollama": {"agentsMd":["2026-07-15","2026-07-15"]},
     "https://github.com/onevcat/kingfisher": {"agentsMd":["2026-11-17","2026-11-17"]},
     "https://github.com/openai/codex": {"agentsMd":["2026-04-23","2026-04-23"]},
