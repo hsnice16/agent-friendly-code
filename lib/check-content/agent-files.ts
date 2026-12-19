@@ -3,7 +3,7 @@ import type { CheckContent } from "./types";
 export const AGENT_FILE_CHECKS: Record<string, CheckContent> = {
   agents_md: {
     published: "2026-10-12",
-    updated: "2026-12-14",
+    updated: "2026-12-19",
     title: "What is AGENTS.md? Format, best practices and a template",
     description:
       "AGENTS.md is plain markdown that tells AI coding agents how to work in your repo. What to put in it, a template, which agents read it, and who has one.",
@@ -15,17 +15,18 @@ export const AGENT_FILE_CHECKS: Record<string, CheckContent> = {
       "50%: the file has under 200 characters.",
       "20%: the file exists but is empty, as is any other of the five.",
       "Fail: none of the five files exists.",
+      "Each agent is graded on the files its docs name. Codex counts AGENTS.override.md or AGENTS.md; Kimi Code CLI, AGENTS.md or `.kimi-code/AGENTS.md`; Gemini CLI, AGENTS.md; none of them CLAUDE.md. Claude Code counts CLAUDE.md with what it imports, or AGENTS.md when there is no CLAUDE.md.",
     ],
-    fix: "Add an AGENTS.md at the repo root with the contents above. An existing CLAUDE.md passes as is, but when a repo has both, Claude Code reads only CLAUDE.md unless it imports `@AGENTS.md`. Cursor rule files have their own check.",
+    fix: "Add an AGENTS.md at the repo root with the contents above. A CLAUDE.md alone counts only for the agents that read it; when a repo has both, Claude Code reads only CLAUDE.md, so add an `@AGENTS.md` line to it. Cursor rule files have their own check.",
   },
   cursor_rules: {
     published: "2026-10-12",
-    updated: "2026-12-14",
+    updated: "2026-12-19",
     title: "Grok Build (formerly Cursor) rules: .mdc and .cursor/rules",
     description:
       "Cursor rules are .mdc files in .cursor/rules: the description, globs and alwaysApply fields, rule types, legacy .cursorrules, and why a rule isn't applied.",
     what: "Cursor rules are the project rules Grok Build reads from the repo: `.mdc` files in `.cursor/rules/`, subfolders allowed, each markdown with `description`, `globs` and `alwaysApply` frontmatter. Those fields pick the rule type: Always Apply, Apply Intelligently (from the description), Apply to Specific Files (from the globs) or Apply Manually (on @-mention). The root `.cursorrules` file is legacy and will be deprecated.",
-    why: "Grok Build's Rules docs name `.cursor/rules/*.mdc` and AGENTS.md as its repo instructions, with Team Rules, then Project Rules, then User Rules winning a conflict. A rule scoped by globs or a description loads only when it applies, costing no context on other tasks. Its terminal UI loads no `.mdc`, only `.md` rules in `.grok/rules/`, `.cursor/rules/` or `.claude/rules/`. Devin also pulls Cursor rule files into its Knowledge (deprecated, moving to Skills), so the check counts a little for Devin and most for Grok Build.",
+    why: "Grok Build's Rules docs name `.cursor/rules/*.mdc` and AGENTS.md as its repo instructions, with Team Rules, then Project Rules, then User Rules winning a conflict. A rule scoped by globs or a description loads only when it applies, costing no context on other tasks. Its terminal UI loads only the `.mdc` files directly in `.cursor/rules/`, not those in subfolders. Devin also pulls Cursor rule files into its Knowledge (deprecated, moving to Skills), so the check counts a little for Devin and most for Grok Build.",
     scoring: [
       "Full pass: at least one `.mdc` file in `.cursor/rules/`, in a subfolder of it, or in a `.cursor/rules/` folder up to three directories down. A plain `.md` file there does not count: the desktop app ignores it.",
       "50%: only the legacy `.cursorrules` file, which Grok Build's help says will be deprecated.",
@@ -83,14 +84,15 @@ export const AGENT_FILE_CHECKS: Record<string, CheckContent> = {
   },
   agent_skills: {
     published: "2026-10-24",
-    updated: "2026-12-14",
+    updated: "2026-12-19",
     title: "What are agent skills? SKILL.md format, fields and examples",
     description:
       "Agent skills are SKILL.md folders agents load when a task matches: the frontmatter fields, how to install one, and which agents read .agents/skills.",
     what: "An agent skill is a folder holding a `SKILL.md`: a `name` and `description` in its frontmatter, then the steps for one task, such as running a single test or cutting a release. Agents read only the descriptions up front and load a skill when a task matches. Install one with `npx skills add <owner>/<repo>`, or `gh skill install <owner>/<repo> <skill>` in GitHub CLI 2.90 or later; a repo's own skills go in `.agents/skills/`.",
-    why: "AGENTS.md loads in full every time, so it must stay short. Skills hold longer task-specific steps without costing context on every task. Codex, Grok Build, Devin, Gemini CLI, Kimi Code CLI, OpenHands and Pi all load `.agents/skills/`. Claude Code keeps its skills in `.claude/skills/` instead, and Aider has none, so the check does not count for them. Grok Build and Devin also load `.claude/skills/`, but only `.agents/skills/` reaches all seven.",
+    why: "AGENTS.md loads in full every time, so it must stay short. Skills hold longer task-specific steps without costing context on every task. Codex, Grok Build, Devin, Gemini CLI, Kimi Code CLI, OpenHands and Pi all load `.agents/skills/`. Claude Code keeps its skills in `.claude/skills/` instead, and Aider has none. Grok Build and Devin also load `.claude/skills/`, but only `.agents/skills/` reaches all seven.",
     scoring: [
       "Full pass: at least one `.agents/skills/<name>/SKILL.md` at the repo root.",
+      "Each agent is graded on the folders its docs name: Claude Code on `.claude/skills/` alone; Grok Build also on `.cursor/skills/`, `.claude/skills/` and `.codex/skills/`; Devin on nine more, such as `.devin/skills/`; Gemini CLI on `.gemini/skills/`; Kimi Code CLI on `.kimi-code/skills/`; OpenHands on `.openhands/skills/` and `.openhands/microagents/`; Pi on `.pi/skills/`. Aider reads no skills.",
       "Fail: none. We check that the files exist, not what they say.",
     ],
     fix: "Create `.agents/skills/<name>/SKILL.md` for each workflow an agent repeats in this repo, with `name` and `description` frontmatter and the steps below. Point to them from AGENTS.md so agents know they exist.",

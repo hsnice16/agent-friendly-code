@@ -62,8 +62,7 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
       "A CLAUDE.local.md hides AGENTS.md too: skip it, or set Project instructions to `claude-md-and-agents-md`.",
       "Run `/memory` and check AGENTS.md is listed.",
     ],
-    // Claude Code's skills live in `.claude/skills/`, not the `.agents/skills/` the skills check looks for.
-    checks: ["agents_md"],
+    checks: ["agents_md", "agent_skills"],
     sources: [CLAUDE],
   },
   "gpt-5-codex": {
@@ -82,7 +81,7 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     sources: [CODEX],
   },
   cursor: {
-    reads: `AGENTS.md at the project root and in subdirectories, combined, the more specific winning ([docs](${GROK_BUILD})). CLAUDE.md the same way, always applied ([help](${GROK_BUILD_HELP})). Rules are \`.mdc\` files in \`.cursor/rules/\`. The terminal UI reads AGENTS.md, CLAUDE.md and \`.grok/rules/*.md\` in each directory from the repo root down to the working directory, and plain \`.md\` files in \`.cursor/rules/\`, but no \`.mdc\` ([terminal docs](${GROK_BUILD_TUI})).`,
+    reads: `AGENTS.md at the project root and in subdirectories, combined, the more specific winning ([docs](${GROK_BUILD})). CLAUDE.md the same way, always applied ([help](${GROK_BUILD_HELP})). Rules are \`.mdc\` files in \`.cursor/rules/\`. The terminal UI reads AGENTS.md, CLAUDE.md and \`.grok/rules/*.md\` in each directory from the repo root down to the working directory, the deeper file winning, plus \`.md\` files directly in \`.cursor/rules/\` and \`.claude/rules/\` and \`.mdc\` files directly in \`.cursor/rules/\`, not their subfolders ([terminal docs](${GROK_BUILD_TUI})).`,
     needs: `Not for AGENTS.md. A plain \`.md\` in \`.cursor/rules/\` is ignored; an Apply Intelligently rule needs a \`description\`, and Apply to Specific Files needs \`globs\` that match ([docs](${GROK_BUILD})).`,
     limit: `None documented; the terminal UI loads rule files in full ([terminal docs](${GROK_BUILD_TUI})). Guidance: keep each rule under 500 lines ([docs](${GROK_BUILD})).`,
     confirm: `Customize lists every rule and its status; the docs describe no per-chat view of what applied ([docs](${GROK_BUILD})). Rules apply to Agent (Chat), not Tab or Bugbot ([help](${GROK_BUILD_HELP})). In the terminal UI, \`grok inspect\` lists each rules file it found ([terminal docs](${GROK_BUILD_TUI})).`,

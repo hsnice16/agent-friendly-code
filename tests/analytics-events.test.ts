@@ -18,6 +18,18 @@ describe("track", () => {
     assert.deepEqual(calls, [["event", "share_score", { network: "bluesky" }]]);
   });
 
+  it("passes every param through, including optional ones", () => {
+    const calls: unknown[][] = [];
+    g.window = { gtag: (...args) => calls.push(args) };
+
+    track({ name: "live_score_result", outcome: "scored", tier: "good", repo: "github/acme/app" });
+    track({ name: "badge_copy", page: "live_score_callout" });
+    assert.deepEqual(calls, [
+      ["event", "live_score_result", { outcome: "scored", tier: "good", repo: "github/acme/app" }],
+      ["event", "badge_copy", { page: "live_score_callout" }],
+    ]);
+  });
+
   it("is a no-op before gtag loads", () => {
     g.window = {};
     assert.doesNotThrow(() => track({ name: "badge_copy", page: "repo" }));
@@ -29,6 +41,6 @@ describe("track", () => {
         throw new Error("blocked");
       },
     };
-    assert.doesNotThrow(() => track({ name: "live_score_submit", host: "github" }));
+    assert.doesNotThrow(() => track({ name: "live_score_submit", host: "github", page: "home" }));
   });
 });

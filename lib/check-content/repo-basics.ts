@@ -1,14 +1,19 @@
+import { checkPath } from "../utils/check-slug";
+import { guidePath } from "../utils/guide-path";
+import { modelPath } from "../utils/leaderboard-href";
 import type { CheckContent } from "./types";
+
+const AGENTS_MD = `[AGENTS.md](${checkPath("agents_md")})`;
 
 export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   readme: {
     published: "2026-10-12",
-    updated: "2026-12-14",
+    updated: "2026-12-19",
     title: "README: how much a repo needs for AI coding agents",
     description:
       "Why a detailed README helps AI coding agents, how we score README length, and how popular open source repos compare.",
     what: "The README is the first file anyone opens, agents included. This check looks for one at the repo root, or failing that a `README.md` in `.github/` or `docs/`, and measures its length.",
-    why: "An agent starts every task knowing nothing about the project. A README covering what it does, how to install it and how the code is laid out saves reading file by file. Grok Build's profile gives the README its top weight.",
+    why: `An agent starts every task knowing nothing about the project. A README covering what it does, how to install it and how the code is laid out saves reading file by file. [Grok Build's profile](${modelPath("cursor")}) gives the README its top weight.`,
     scoring: [
       "Full pass: a README (`.md`, `.markdown`, `.rst`, `.adoc`, `.asciidoc`, `.txt` or no extension) with 1,000 or more characters.",
       "70%: 200 to 999 characters.",
@@ -19,19 +24,19 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   tests: {
     published: "2026-10-12",
-    updated: "2026-11-25",
+    updated: "2026-12-19",
     title: "Test suites: why AI coding agents need tests they can find",
     description:
       "Why AI coding agents depend on a test suite, how we detect tests in a repo, and how many popular open source repos pass.",
     what: "This check looks for tests an agent could run: a test directory, or test-named files in each language.",
-    why: "Tests tell an agent whether its change worked. With them it edits, runs and corrects itself; without them it hands back code nobody has run. Claude Code's profile weighs tests as heavily as AGENTS.md.",
+    why: `Tests tell an agent whether its change worked. With them it edits, runs and corrects itself; without them it hands back code nobody has run. [Claude Code's profile](${modelPath("claude-code")}) weighs tests as heavily as AGENTS.md.`,
     scoring: [
       "Full pass: a `tests/`, `test/`, `__tests__/`, `spec/`, `specs/`, `testsuite/` or `src/test/` directory; a `tests/`, `test/`, `__tests__/`, `spec/` or `src/test/` in a top-level folder, or a source set such as `app/src/test/` or `src/commonTest/`; or a test project such as .NET's `App.Tests/` or Xcode's `AppTests/`.",
       "Full pass: test-named files within four folder levels, such as `*.test.ts`, `*_test.go`, `test_*.py`, `*Test.java`, `*_spec.rb`, `*_unittest.cc`, Perl's `t/*.t` or a root `test.js`. Tests kept beside the code are a suite too.",
       "70%: no test files, but `package.json` has a `test` script other than npm's placeholder or a bare `exit`, `true` or `echo`.",
       "Fail: none of these. We check that tests exist, not that they pass.",
     ],
-    fix: "Keep tests where your language expects them and put the command that runs them in AGENTS.md.",
+    fix: `Keep tests where your language expects them and put the command that runs them, and how to run one test file, in ${AGENTS_MD}.`,
   },
   ci: {
     published: "2026-10-12",
@@ -51,7 +56,7 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   linter: {
     published: "2026-10-12",
-    updated: "2026-11-27",
+    updated: "2026-12-19",
     title: "Linter and formatter config: instant feedback for AI coding agents",
     metaTitle: "Linters and formatters: instant feedback for AI agents",
     description:
@@ -64,7 +69,7 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
       "Also a full pass: an `.editorconfig` with `dotnet_`, `csharp_`, `visual_basic_`, `fsharp_` or `ktlint_` keys, or a `Directory.Build.props` that sets `EnforceCodeStyleInBuild`, `AnalysisLevel` or `AnalysisMode`. An `.editorconfig` with only indentation and charset settings does not count.",
       "Fail: no config found. We do not run the linter.",
     ],
-    fix: "Commit your language's standard linter config and put the lint command in AGENTS.md. A linter on default settings leaves no file to find.",
+    fix: `Commit your language's standard linter config and put the lint command in ${AGENTS_MD}. A linter on default settings leaves no file to find.`,
   },
   deps_manifest: {
     published: "2026-10-12",
@@ -83,13 +88,13 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   dev_env: {
     published: "2026-10-12",
-    updated: "2026-12-14",
+    updated: "2026-12-19",
     title: "Reproducible dev environments: one-command setup for AI coding agents",
     metaTitle: "Reproducible dev environments: one-command agent setup",
     description:
       "Why AI coding agents need a reproducible dev environment, which setup files we detect, and how many popular open source repos have them.",
     what: "This check looks for files that set the project up in one command: a Makefile, devcontainer (including one per folder under `.devcontainer/`), Dockerfile or compose file, Nix, Devbox or Vagrant files, a justfile, Taskfile, Rakefile, Earthfile or cargo-make file, a `Brewfile`, Gitpod config, `tox.ini`, `noxfile.py`, `pixi.toml`, the Maven or Gradle wrapper, `bin/setup` or `script/bootstrap`, or an agent's own environment file: Devin's `.devin/blueprint.yaml`, Grok Build's `.cursor/environment.json` or Copilot's `.github/workflows/copilot-setup-steps.yml`.",
-    why: "Agents on their own machine must get the project working there first. Devin starts from a VM with the repo, tools and dependencies already set up, per Cognition's environment docs, as do Grok Build's cloud agents, so Devin's profile weighs a runnable environment above CI. A setup written as a file is one an agent can run.",
+    why: `Agents on their own machine must get the project working there first. Devin starts from a VM with the repo, tools and dependencies already set up, per Cognition's environment docs, as do Grok Build's cloud agents, so [Devin's profile](${modelPath("devin")}) weighs a runnable environment above CI. A setup written as a file is one an agent can run.`,
     scoring: [
       "Full pass: two or more of these, each tool counted once.",
       "70%: exactly one. A language toolchain that fetches dependencies and builds in one command counts as one: `Cargo.toml`, `go.mod`, `Package.swift`, `pubspec.yaml`, `build.zig`, a .NET solution or project, and their equivalents in Haskell, Crystal, Erlang, Elixir (a `setup` alias in `mix.exs`), Elm, Gleam, Deno, Nim, PureScript, D, Fortran, Ada, Scala, Bazel and uv.",
@@ -100,13 +105,13 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   type_config: {
     published: "2026-10-12",
-    updated: "2026-12-14",
+    updated: "2026-12-19",
     title: "Type configuration: static types help AI coding agents read code",
     metaTitle: "Type config: static types help AI coding agents read code",
     description:
       "Why static types help AI coding agents, how we detect type checking in a repo, and how many popular open source repos have it.",
-    what: "This check asks whether the code is statically typed: a type-checker config for JavaScript, TypeScript or Python, or a language typed by design.",
-    why: "Types tell an agent what a function takes and returns without running it, so it can follow a call across files and catch a wrong argument before the tests do. Grok Build's profile gives type config its top weight.",
+    what: "This check asks whether the code is statically typed: a type-checker config for JavaScript, TypeScript, Python, PHP, Ruby or Luau, or a language typed by design.",
+    why: `Types tell an agent what a function takes and returns without running it, so it can follow a call across files and catch a wrong argument before the tests do. [Grok Build's profile](${modelPath("cursor")}) gives type config its top weight.`,
     scoring: [
       "Full pass: a type-checker config, such as `tsconfig.json` or `tsconfig.base.json`, `jsconfig.json`, `deno.json`, `.flowconfig`, `mypy.ini`, `pyrightconfig.json`, `pyrefly.toml`, `ty.toml`, a type-checker section in `pyproject.toml` or `setup.cfg`, PHPStan or Psalm, Sorbet or Steep, or Luau's `.luaurc`.",
       "Full pass: a build file for a typed language: Rust, Go, Java, Kotlin, Scala, Swift and Objective-C (an Xcode project counts), C#, F#, C and C++, OCaml, Haskell, Zig, Dart, Crystal, Nim, Gleam, Elm, PureScript, ReScript, V, D, Fortran or Ada. C and C++ build files don't count in a Python package built with meson-python or scikit-build: they compile its extensions.",
@@ -131,26 +136,23 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   contributing: {
     published: "2026-10-12",
-    updated: "2026-11-25",
+    updated: "2026-12-19",
     title: "CONTRIBUTING guides: a workflow AI coding agents can follow",
     description:
       "Why a CONTRIBUTING guide helps AI coding agents, where we look for one, and how many popular open source repos have it.",
     what: "This check looks for `CONTRIBUTING.md`, `.rst` or `.adoc` at the repo root, in `.github/` or in `docs/`, an extensionless `CONTRIBUTING` at the root, or a root `CONTRIBUTING/` folder's `README.md`.",
     why: "A contributing guide holds the rules a pull request is judged by: branch names, commit style, required checks. An agent opening pull requests needs them as much as a new contributor.",
-    scoring: [
-      "Full pass: a contributing guide in one of those three places.",
-      "Fail: none. We do not read its content.",
-    ],
-    fix: "Cover branch naming, commit message style, the commands to run before pushing, and how review works. Keep agent-specific rules in AGENTS.md and link the two.",
+    scoring: ["Full pass: a contributing guide in one of those places.", "Fail: none. We do not read its content."],
+    fix: `Cover branch naming, commit message style, the commands to run before pushing, and how review works. Keep agent-specific rules in ${AGENTS_MD} and link the two.`,
   },
   pre_commit: {
     published: "2026-10-12",
-    updated: "2026-12-14",
+    updated: "2026-12-19",
     title: "Do pre-commit hooks run when an AI coding agent commits?",
     metaTitle: "Pre-commit hooks for AI coding agents, and --no-verify",
     description:
       "Do pre-commit hooks run when an AI agent commits? Yes, unless it passes --no-verify. Minimal pre-commit, Husky and Lefthook configs, and how to block it.",
-    what: "Yes: when an AI coding agent runs `git commit`, git runs your pre-commit hook and aborts the commit if it fails. But `git commit --no-verify` (or `-n`) skips it, so forbid that in AGENTS.md, or block it with an agent hook.",
+    what: "Yes, once the hook is installed (`pre-commit install`, or Husky's `prepare` script on `npm install`): when an AI coding agent runs `git commit`, git runs it and aborts the commit if it fails. But `git commit --no-verify` (or `-n`) skips it, so forbid that in AGENTS.md, or block it with an agent hook.",
     why: "A hook runs the formatter and linter at commit time, so an agent learns of a problem in seconds, not minutes later from a failed CI run.",
     scoring: [
       "Full pass: a config at the repo root for pre-commit or prek, Husky (`.husky/`, or the `husky` key older versions read from `package.json`), Lefthook, simple-git-hooks, yorkie, overcommit, CaptainHook, GrumPHP, rusty-hook, cargo-husky or hk.",
@@ -160,7 +162,7 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   size: {
     published: "2026-10-12",
-    updated: "2026-11-25",
+    updated: "2026-12-19",
     title: "Codebase size: how large repos strain AI coding agents",
     description:
       "Why very large repos are harder for AI coding agents, how we count files, and how popular open source repos are spread across the size bands.",
@@ -173,6 +175,6 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
       "50%: 2,000 to 4,999 files.",
       "20%: 5,000 files or more, or over 20,000 folders.",
     ],
-    fix: "Don't shrink a project for a score. Tell the agent where to start: name the main entry points in AGENTS.md, and give each monorepo package its own instructions file.",
+    fix: `Don't shrink a project for a score. Tell the agent where to start: name the main entry points in ${AGENTS_MD}, and give [each monorepo package its own](${guidePath("agents-md-monorepo")}) instructions file.`,
   },
 };

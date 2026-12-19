@@ -35,7 +35,7 @@ export type Guide = {
   lead: string;
   /** YYYY-MM-DD. */
   published: string;
-  /** YYYY-MM-DD of the last prose change; the sitemap takes the later of this and the board's. */
+  /** YYYY-MM-DD of the last prose change; `guideModified` dates the page from it. */
   updated: string;
   about: string[];
   sections: GuideSection[];

@@ -7,9 +7,9 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
   title: "llms.txt vs AGENTS.md: what each file is for",
   description:
     "llms.txt is a website file that points LLMs to your docs. AGENTS.md is a repo file coding agents read before they work. When each is worth writing.",
-  lead: "llms.txt is a Markdown file at a website's root that tells a language model where the useful pages are. AGENTS.md is a Markdown file in a code repository that coding agents load before they change anything. Different readers: someone's model reading your docs, and an agent working in your code.",
+  lead: "llms.txt is a Markdown file at a website's root (or a docs path such as `/docs/llms.txt`) that tells a language model where the useful pages are. AGENTS.md is a Markdown file in a code repository that coding agents load before they change anything. Different readers: someone's model reading your docs, and an agent working in your code.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["llms.txt", "AGENTS.md", "AI coding agents", "Documentation"],
   sections: [
     {
@@ -46,7 +46,11 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
           caption: "llms.txt and AGENTS.md compared",
           head: ["", "llms.txt", "AGENTS.md"],
           rows: [
-            ["Lives at", "`https://your-site/llms.txt`", "The repo root, and optionally each package"],
+            [
+              "Lives at",
+              "`https://your-site/llms.txt`, or under a docs path",
+              "The repo root, and optionally each package",
+            ],
             ["Reader", "A model or tool fetching your website", "A coding agent working in a checkout of the repo"],
             [
               "Content",
@@ -71,7 +75,7 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Not as an instruction file. None of the agents we checked (Claude Code, Codex, Grok Build, Copilot, Gemini CLI, OpenCode, Devin, Aider, Kiro, Antigravity) document reading an `llms.txt` from your repository. Their docs name the files they load (AGENTS.md, CLAUDE.md, GEMINI.md, rule directories), and llms.txt isn't one.",
+          text: "Not as an instruction file. None of the agents we checked (Claude Code, Codex, Grok Build, Copilot, Gemini CLI, OpenCode, Devin, Aider, Kiro, Antigravity) document reading an `llms.txt` from your repository. Their docs [name the files they load](/agents) (AGENTS.md, CLAUDE.md, GEMINI.md, rule directories), and llms.txt isn't one.",
         },
         {
           kind: "p",
@@ -117,7 +121,7 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
         {
           kind: "list",
           items: [
-            "Write AGENTS.md if anyone works on the repo with a coding agent. The agent reads it first, and it pays back on every task.",
+            "Write AGENTS.md if anyone works on the repo with a coding agent. The agent reads it first, and it pays back on every task. The [generator](/agents-md-generator) drafts one from your repo.",
             "Write llms.txt if you publish docs other people's agents read (a library, an API, a CLI). It helps a model find the right page without crawling the site.",
             "A library with a docs site wants both. An app with no public docs needs only AGENTS.md.",
             "Don't copy one into the other. llms.txt lists links for users of your software; AGENTS.md tells contributors' agents how to build and test it.",
@@ -168,6 +172,7 @@ export const LLMS_TXT_VS_AGENTS_MD: Guide = {
   related: [
     { href: "/check/agents-md", label: "Check your AGENTS.md" },
     { href: "/check/agents-md/examples", label: "AGENTS.md examples" },
+    { href: "/agents-md-generator", label: "AGENTS.md generator" },
     { href: "/agents", label: "What each agent reads" },
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },
     { href: GUIDE_PATH, label: "All guides" },

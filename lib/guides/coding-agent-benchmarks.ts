@@ -8,7 +8,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     "What SWE-bench Verified, SWE-Bench Pro, Terminal-Bench, Aider Polyglot and Multi-SWE-bench test, how our agents rank there, and what setup can't change.",
   lead: "Coding agent benchmarks run a model, usually inside an agent harness, on a fixed set of tasks and count how many it solves: SWE-bench and its successors use real GitHub issues, Terminal-Bench uses terminal tasks, Aider Polyglot uses programming exercises. They rank models and agents on the benchmark's own repos, not how well yours is set up for one.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: [
     "SWE-bench",
     "Terminal-Bench",
@@ -72,7 +72,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
         },
         {
           kind: "p",
-          text: "tbench.ai's leaderboard now shows Terminal-Bench 4.1: [4.0](https://www.tbench.ai/news/terminal-bench-4-0) removed saturated tasks and [4.1](https://www.tbench.ai/news/terminal-bench-4-1) fixed the verifiers. Check which version a quoted score used.",
+          text: "tbench.ai's leaderboard now shows Terminal-Bench 4.1: [4.0](https://www.tbench.ai/news/terminal-bench-4-0) removed 8 saturated, leaked or broken tasks and [4.1](https://www.tbench.ai/news/terminal-bench-4-1) fixed the verifiers. Check which version a quoted score used.",
         },
       ],
     },
@@ -120,11 +120,11 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Terminal-Bench 4.1 lists each entry by agent and model; of the {{agents}} agents on our leaderboard, only Claude Code and Codex appear there. SWE-Bench Pro runs models in its own research scaffolds (SWE-agent, some mini-SWE-agent), so it ranks no agents. The board columns score setup files in public repos; no task is run, so they are not a benchmark result.",
+          text: "Terminal-Bench 4.1 lists each entry by agent and model; of the {{agents}} agents on our leaderboard, Claude Code, Codex and Grok Build appear there, Grok Build only with entries from before Cursor took that name. SWE-Bench Pro runs models in its own research scaffolds (SWE-agent, some mini-SWE-agent), so it ranks no agents. The board columns score setup files in public repos; no task is run, so they are not a benchmark result.",
         },
         {
           kind: "agentBoard",
-          checked: "2026-12-14",
+          checked: "2026-12-19",
           benchmarks: {
             "claude-code":
               "Terminal-Bench 4.1: 65.8% (Opus 5.5 or Fable 5.2), third behind GitHub Copilot's 71.2% and Codex's 68.2%",
@@ -174,7 +174,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
           ordered: true,
           items: [
             "Use benchmarks to shortlist models and agents by the closest task type and language to your work.",
-            "Use a repo score to see what your codebase is missing for the agent you picked: an instructions file it actually reads, runnable tests, setup.",
+            "Use a repo score to see what your codebase is missing for the agent you picked: an instructions file it actually reads, runnable tests, setup. [Score yours](/score).",
             "Fix the repo side if it's weak: it applies to every agent, and doesn't change when the leaderboard does.",
           ],
         },
@@ -196,7 +196,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     },
     {
       q: "Who is top of the coding agent leaderboards?",
-      a: "On 2026-12-14 GitHub Copilot led Terminal-Bench 4.1 at 71.2%, ahead of Codex at 68.2% and Claude Code at 65.8%. It changes often: each benchmark's site (swebench.com, Scale's SWE-Bench Pro page, tbench.ai, Aider's leaderboard) has the current table.",
+      a: "On 2026-12-19 GitHub Copilot led Terminal-Bench 4.1 at 71.2%, ahead of Codex at 68.2% and Claude Code at 65.8%. It changes often: each benchmark's site (swebench.com, Scale's SWE-Bench Pro page, tbench.ai, Aider's leaderboard) has the current table.",
     },
     {
       q: "Does an AGENTS.md improve benchmark scores?",
@@ -217,6 +217,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     "https://www.swebench.com/",
     "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
     "https://labs.scale.com/leaderboard/swe_bench_pro",
+    "https://arxiv.org/abs/2509.16941",
     "https://arxiv.org/abs/2601.11868",
     "https://www.tbench.ai/news/announcement-2-0",
     "https://www.tbench.ai/news/terminal-bench-4-0",

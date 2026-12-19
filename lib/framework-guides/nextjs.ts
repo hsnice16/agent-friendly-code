@@ -33,10 +33,11 @@ export const NEXTJS: FrameworkGuide = {
   ],
   rules: [
     "`params`, `searchParams`, `cookies()` and `headers()` are async in 16; synchronous access is gone.",
-    "`middleware.ts` is now `proxy.ts`, and `proxy` doesn't support the edge runtime.",
+    "`middleware.ts` is deprecated for `proxy.ts`, which doesn't support the edge runtime; keep middleware only for edge.",
     "Only `NEXT_PUBLIC_` variables reach the browser, inlined at build time; `.env*.local` stays out of git.",
     "`revalidateTag` needs a second argument, a `cacheLife` profile.",
   ],
+  related: ["react"],
   sources: [
     "https://nextjs.org/docs/app/guides/ai-agents",
     "https://nextjs.org/docs/app/api-reference/cli/next",

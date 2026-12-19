@@ -20,8 +20,8 @@ export const IOS: FrameworkGuide = {
     { cmd: "xcodebuild -list", note: "schemes, targets and configurations" },
     { cmd: "xcodebuild -scheme App build", note: "build one scheme" },
     {
-      cmd: "xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'",
-      note: "tests on a simulator; name one installed on the machine",
+      cmd: "xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=<device>'",
+      note: "tests on a simulator; `xcrun simctl list devices available` lists the names",
     },
     { cmd: "xcodebuild test … -only-testing:AppTests/FooTests", note: "one test target, class or method" },
     { cmd: "swift test", note: "tests of a local Swift package" },

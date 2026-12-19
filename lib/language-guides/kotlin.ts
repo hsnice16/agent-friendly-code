@@ -2,7 +2,7 @@ import type { LanguageGuide } from "../framework-guides/types";
 
 export const KOTLIN: LanguageGuide = {
   slug: "kotlin",
-  updated: "2026-12-07",
+  updated: "2026-12-19",
   label: "Kotlin",
   intro:
     "Kotlin builds run through the Gradle wrapper as Java's do, so say what differs: the Kotlin DSL scripts, the version catalog, and in a multiplatform project which targets exist and where each one's code lives.",
@@ -14,7 +14,7 @@ export const KOTLIN: LanguageGuide = {
     },
     {
       cmd: "./gradlew allTests",
-      note: "multiplatform: every target's tests in one report; Android's aren't merged in",
+      note: "multiplatform: every target's tests in one report; Android test reports aren't merged in",
     },
     {
       cmd: "./gradlew :app:dependencies --configuration runtimeClasspath",
@@ -31,6 +31,7 @@ export const KOTLIN: LanguageGuide = {
     "`kotlin.code.style=official` in `gradle.properties` sets only the IDE's style; ktlint and detekt are third-party, so name the one CI runs.",
     "Set the JDK with `jvmToolchain(<version>)`; on Gradle 8+, Kotlin's `jvmTarget` differing from Java's `targetCompatibility` fails the build.",
   ],
+  related: ["java"],
   sources: [
     "https://docs.gradle.org/current/userguide/gradle_wrapper.html",
     "https://docs.gradle.org/current/userguide/java_testing.html",

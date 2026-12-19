@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AgentInstructions } from "@/components/AgentInstructions";
 import { AlternativesStrip } from "@/components/AlternativesStrip";
+import { BadgeCallout } from "@/components/BadgeCallout";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { HashDetails } from "@/components/HashDetails";
@@ -90,9 +91,9 @@ function Unsupported({ host }: { host: string }) {
   return (
     <Panel>
       <TrackEvent event={{ name: "live_score_result", outcome: "unsupported" }} />
-      <h1 className="m-0 text-[19px] font-semibold tracking-tight">{label} support is coming</h1>
+      <h1 className="m-0 text-[19px] font-semibold tracking-tight">{label} repos can&apos;t be scored live yet</h1>
       <p className="mt-2 max-w-[64ch] text-[14.5px] text-ink-dim">
-        {`This page can't yet stay within ${label}'s API limits, and a wrong score is worse than none. GitHub repos work today.`}
+        {`This page can't stay within ${label}'s API limits, and a wrong score is worse than none. GitHub repos work today.`}
       </p>
       <Link href="/score" className="mt-3.5 inline-block text-[14px] dim-link">
         ← Try a GitHub repo
@@ -168,6 +169,8 @@ export default async function LiveScorePage({
   const starter = starterIfMissing(instructions, repo, signals);
   const slug = `${owner}/${name}`;
   const path = liveScorePath({ host, owner, name });
+  // A low score is not one an owner wants on show yet.
+  const showBadgeCallout = !score.badgeEmbedded && scoreTier(score.overall) !== "low";
   // The repo page's order, less "How it compares", which ranks against the board.
   const sections: NavSection[] = [
     { id: "overview", label: "At a glance" },
@@ -185,13 +188,32 @@ export default async function LiveScorePage({
       <Breadcrumbs parents={[{ name: "Live Score", path: "/score" }]} current={{ name: slug, path }} />
 
       <RecordScore host={host} owner={owner} name={name} score={score.overall} />
-      <TrackEvent event={{ name: "live_score_result", outcome: "scored", tier: scoreTier(score.overall) }} />
+      <TrackEvent
+        event={{
+          name: "live_score_result",
+          outcome: "scored",
+          tier: scoreTier(score.overall),
+          repo: `${host}/${slug}`,
+        }}
+      />
 
       <div className="relative">
         <RepoHero repo={repo} commitSha={score.sha} />
 
         <Section id="overview">
           <RepoSummary summary={summarizeScore(score.modelScores, signals)} />
+          {showBadgeCallout && (
+            <div className="mt-4">
+              <BadgeCallout
+                appUrl={APP_URL}
+                host={host}
+                owner={owner}
+                name={name}
+                repoPagePath={path}
+                score={score.overall}
+              />
+            </div>
+          )}
         </Section>
 
         <Section id="has-missing" className="grid grid-cols-1 items-stretch gap-3.5 md:grid-cols-2">

@@ -53,7 +53,7 @@ export const CLAUDE_MD: Guide = {
     "Where CLAUDE.md goes, how Claude Code loads it, @imports, .claude/rules, the 200-line guidance, a starter template and real CLAUDE.md files.",
   lead: "CLAUDE.md is the Markdown file Claude Code loads into every session as project instructions. Put it at the repo root (or in `.claude/`), keep it under about 200 lines of concrete commands and conventions, and move what matters only for part of the codebase into `.claude/rules/` or a nested CLAUDE.md.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["CLAUDE.md", "Claude Code", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -96,7 +96,7 @@ export const CLAUDE_MD: Guide = {
         },
         {
           kind: "p",
-          text: "At launch Claude Code loads CLAUDE.md and CLAUDE.local.md from the working directory and every directory above it, joined root first, so a project instruction lands after a user one. A subdirectory's CLAUDE.md loads once Claude reads, writes or edits a file there ([docs](https://code.claude.com/docs/en/memory#how-claude-md-files-load)). Files that load on demand are capped at 40,000 characters each on a 200K context window; past that Claude gets only the start ([docs](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md)).",
+          text: "At launch Claude Code loads CLAUDE.md and CLAUDE.local.md from the working directory and every directory above it but the filesystem root, joined root first, so a project instruction lands after a user one. A subdirectory's CLAUDE.md loads once Claude reads, writes or edits a file there ([docs](https://code.claude.com/docs/en/memory#how-claude-md-files-load)). Files that load on demand are capped at 40,000 characters each on a 200K context window; past that Claude gets only the start ([docs](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md)).",
         },
         {
           kind: "p",
@@ -178,7 +178,7 @@ export const CLAUDE_MD: Guide = {
           kind: "list",
           items: [
             "`/memory` lists CLAUDE.md, CLAUDE.local.md and other memory file locations, and opens one to edit ([docs](https://code.claude.com/docs/en/memory#view-and-edit-with-%2Fmemory)).",
-            "`/context all` shows the loaded files under Memory files ([docs](https://code.claude.com/docs/en/memory#set-up-a-project-claude-md)).",
+            "`/context all` shows the files loaded at launch under Memory files; a subdirectory CLAUDE.md loaded later shows as a `Loaded` line in the terminal instead ([docs](https://code.claude.com/docs/en/memory#troubleshoot-memory-issues)).",
             "The `InstructionsLoaded` hook logs which CLAUDE.md and rules files load, when and why: useful for path-scoped rules and subdirectory files ([docs](https://code.claude.com/docs/en/memory#troubleshoot-memory-issues)).",
             "In a monorepo, the `claudeMdExcludes` setting skips other teams' CLAUDE.md files by path or glob. It can't exclude the managed file ([docs](https://code.claude.com/docs/en/memory#exclude-specific-claude-md-files)).",
           ],
@@ -204,7 +204,7 @@ export const CLAUDE_MD: Guide = {
     },
     {
       q: "CLAUDE.local.md vs CLAUDE.md: which one?",
-      a: "CLAUDE.md is committed and shared with the team. CLAUDE.local.md sits at the project root, is gitignored, and holds what only you need. Both load together, and a CLAUDE.local.md stops Claude Code falling back to the repo's AGENTS.md.",
+      a: "CLAUDE.md is committed and shared with the team. CLAUDE.local.md sits at the project root, belongs in `.gitignore`, and holds what only you need. Both load together, and a CLAUDE.local.md stops Claude Code falling back to the repo's AGENTS.md.",
     },
     {
       q: "Is there a CLAUDE.md size limit?",

@@ -9,10 +9,10 @@ const LABEL = ".aider.conf.yml";
 const REL = ".aider.conf.yml";
 
 // Settings that change what Aider runs or reads; a model choice, `auto-test: false` or `read: []` changes neither.
+// A value on the line, a non-empty flow list, or a block list (Aider's own sample config uses one for lint-cmd).
 const USEFUL = [
-  /^(?:test|lint)-cmd[ \t]*:[ \t]*[^\s#]/m,
+  /^(?:test-cmd|lint-cmd|read)[ \t]*:[ \t]*(?:[^\s#[]|\[[ \t]*[^\s\]]|\r?\n[ \t]+-[ \t]*\S)/m,
   /^auto-test[ \t]*:[ \t]*true\b/im,
-  /^read[ \t]*:[ \t]*(?:[^\s#[]|\[[ \t]*[^\s\]]|\r?\n[ \t]+-[ \t]*\S)/m,
 ];
 
 export const aiderConf: Signal = {

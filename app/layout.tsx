@@ -76,6 +76,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BoardPendingScript />
         {/* Not metadata.alternates: a page's own `alternates.canonical` replaces the whole object. */}
         <link rel="alternate" type="application/atom+xml" title={`${APP_NAME} changelog`} href="/changelog.xml" />
+        {/* llmstxt.org's pointer from a page to the site's llms.txt. */}
+        <link rel="describedby" type="text/markdown" href="/llms.txt" />
       </head>
       <body>
         <GoogleAnalytics />

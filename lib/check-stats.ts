@@ -57,16 +57,31 @@ function computeCheckStats(signalId: string, board: LeaderboardRow[]): CheckStat
   };
 }
 
+/** One agent's view of a check: the files its docs name, not the shared ones. */
+export function getModelPassCounts(signalId: string, modelId: string): PassCounts {
+  const passOf = new Map(listSignalPasses(signalId, modelId).map((r) => [r.repoId, r.pass]));
+  return count(getBoard().flatMap((r) => (passOf.has(r.id) ? [passOf.get(r.id) ?? 0] : [])));
+}
+
 // Per process, not React `cache`: that resets per page, and every repo page of
 // a static build asks for every check. Keyed on dbVersion, not the board's
 // stats: a same-second save or a signal-only change leaves those unchanged.
 let memo: { key: string; board: LeaderboardRow[]; byId: Map<string, CheckStats> } | null = null;
 
-export function getCheckStats(signalId: string): CheckStats {
+function memoFor(): NonNullable<typeof memo> {
   const key = dbVersion();
   if (memo?.key !== key) {
     memo = { key, board: listLeaderboardOverall(), byId: new Map() };
   }
+  return memo;
+}
+
+function getBoard(): LeaderboardRow[] {
+  return memoFor().board;
+}
+
+export function getCheckStats(signalId: string): CheckStats {
+  const memo = memoFor();
   let stats = memo.byId.get(signalId);
   if (!stats) {
     stats = computeCheckStats(signalId, memo.board);

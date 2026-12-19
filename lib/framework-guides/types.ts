@@ -8,6 +8,8 @@ export type AgentsMdGuide = {
   rules: string[];
   /** Official docs behind every command and rule above. */
   sources: string[];
+  /** Slugs of language or framework guides a reader of this one also needs; unbuilt ones are skipped. */
+  related?: string[];
 };
 
 export type LanguageGuide = AgentsMdGuide & {

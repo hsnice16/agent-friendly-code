@@ -19,8 +19,11 @@ export function AgentsMdFrameworkGuide({
   framework,
   others,
   languages = [],
+  related,
 }: {
   framework: FrameworkExamples;
+  /** Guides for closely related stacks, from `relatedGuideLinks`. */
+  related?: ExampleLink[];
   others: { slug: string; label: string }[];
   /** Example pages for the languages its apps are written in. */
   languages?: ExampleLink[];
@@ -29,7 +32,7 @@ export function AgentsMdFrameworkGuide({
 
   return (
     <>
-      <AgentsMdGuidePanels guide={guide} />
+      <AgentsMdGuidePanels guide={guide} related={related} />
 
       <div className="mt-3.5">
         <Panel>
@@ -93,7 +96,7 @@ export function AgentsMdFrameworkGuide({
 }
 
 /** The guidance itself, shared by the framework and language pages. */
-export function AgentsMdGuidePanels({ guide }: { guide: AgentsMdGuide }) {
+export function AgentsMdGuidePanels({ guide, related = [] }: { guide: AgentsMdGuide; related?: ExampleLink[] }) {
   return (
     <>
       <Panel>
@@ -151,6 +154,21 @@ export function AgentsMdGuidePanels({ guide }: { guide: AgentsMdGuide }) {
           what goes in an AGENTS.md
         </IntentLink>
         .
+        {related.length > 0 && (
+          <>
+            {" "}
+            See also the guide for{" "}
+            {related.map((l, i) => (
+              <span key={l.href}>
+                {i > 0 && (i === related.length - 1 ? " and " : ", ")}
+                <IntentLink href={l.href} className="prose-link">
+                  {l.label}
+                </IntentLink>
+              </span>
+            ))}
+            .
+          </>
+        )}
       </p>
     </>
   );

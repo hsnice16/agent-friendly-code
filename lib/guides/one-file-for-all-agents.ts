@@ -19,7 +19,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
     "Keep one AGENTS.md for Claude Code, Codex, Grok Build, Copilot, Gemini CLI and Aider: symlink or @import CLAUDE.md, and the settings the rest need.",
   lead: "Write the rules once in AGENTS.md. Most agents read it as is; for Claude Code, add a CLAUDE.md that contains `@AGENTS.md` (or is a symlink to it); for Gemini CLI and Aider, name AGENTS.md in their settings. Of {{censusRepos}} popular GitHub repos, {{claudeImportsAgents}} import AGENTS.md from CLAUDE.md and {{claudeLinksToAgents}} symlink it.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["AGENTS.md", "CLAUDE.md", "Symlink", "AI coding agents"],
   sections: [
     {
@@ -38,7 +38,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
             ["Codex, Grok Build, Devin, Kimi Code CLI, OpenHands, Pi, OpenCode", "Always", "Nothing"],
             [
               "GitHub Copilot",
-              "Cloud agent, code review, CLI and VS Code ([docs](https://docs.github.com/en/copilot/reference/custom-instructions-support))",
+              "Cloud agent, code review on github.com, CLI and VS Code ([docs](https://docs.github.com/en/copilot/reference/custom-instructions-support))",
               "A short `.github/copilot-instructions.md` for Chat on github.com and the other IDEs",
             ],
             [
@@ -100,7 +100,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Put `@AGENTS.md` in a CLAUDE.md beside it, with Claude-only instructions below the import ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)). Anthropic's docs say the import never makes Claude read AGENTS.md twice, whatever the Project instructions setting ([docs](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)).",
+          text: "Put `@AGENTS.md` in a CLAUDE.md beside it, with Claude-only instructions below the import ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)). Claude Code never reads AGENTS.md twice: with a CLAUDE.md present it reads AGENTS.md only through the import, and the `claude-md-and-agents-md` setting skips an AGENTS.md already imported ([docs](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)).",
         },
         { kind: "snippet", caption: "CLAUDE.md", text: IMPORT },
       ],
@@ -114,7 +114,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
           kind: "list",
           items: [
             "Windows: creating a symlink needs Administrator rights or Developer Mode, and unless `core.symlinks` is enabled Git checks a committed symlink out as a plain file holding the link text, so that clone's CLAUDE.md is the one line `AGENTS.md` ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)). Git probes and may set `core.symlinks` to false on clone ([docs](https://git-scm.com/docs/git-config#Documentation/git-config.txt-coresymlinks)). If anyone works on Windows, use the import.",
-            "Editing: Claude reads through the link, but its Edit and Write tools won't write through a symlink; they edit the target, AGENTS.md, instead ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)).",
+            "Editing: Claude reads through the link, but its Edit and Write tools refuse to write through a symlink and point Claude to the target, AGENTS.md, instead ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)).",
             "Symlinks to network or UNC paths aren't followed ([docs](https://code.claude.com/docs/en/memory#share-rules-across-projects-with-symlinks)).",
           ],
         },
@@ -150,21 +150,21 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
         },
         {
           kind: "table",
-          caption: "Repos on the board by how they share one instructions file",
+          caption: "Repos on the board by how they share one instructions file, checked on GitHub on 2026-12-19",
           head: ["Approach", "Examples"],
           rows: [
             [
               "CLAUDE.md imports @AGENTS.md",
-              "astral-sh/ruff, grafana/grafana, supabase/supabase, n8n-io/n8n, prometheus/prometheus",
+              "astral-sh/ruff, grafana/grafana, supabase/supabase, n8n-io/n8n, prometheus/prometheus, huggingface/transformers (GEMINI.md too)",
             ],
-            ["CLAUDE.md → AGENTS.md symlink", "apache/airflow, sveltejs/kit, colinhacks/zod, pnpm/pnpm, moby/moby"],
+            ["CLAUDE.md → AGENTS.md symlink", "sveltejs/kit, colinhacks/zod, moby/moby"],
             ["AGENTS.md → CLAUDE.md symlink", "oven-sh/bun, pytorch/pytorch, vitessio/vitess, milvus-io/milvus"],
             [
               "Both linked to a third file",
-              "huggingface/transformers (`.ai/AGENTS.md`), discourse/discourse (`AI-AGENTS.md`), lit/lit (`.github/copilot-instructions.md`)",
+              "discourse/discourse (`AI-AGENTS.md`), lit/lit (`.github/copilot-instructions.md`)",
             ],
             ["GEMINI.md linked too", "apache/superset (CLAUDE.md and GEMINI.md → AGENTS.md)"],
-            ["Two separate files", "ollama/ollama, mui/material-ui, nrwl/nx, ggml-org/llama.cpp"],
+            ["Two separate files", "ollama/ollama, mui/material-ui, nrwl/nx"],
           ],
         },
       ],
@@ -194,7 +194,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
     },
     {
       q: "Will Claude Code read AGENTS.md twice if CLAUDE.md imports it?",
-      a: "No. Anthropic's docs say the import never causes a second read, whatever the Project instructions setting. A symlinked CLAUDE.md is also read once.",
+      a: "No. With a CLAUDE.md present Claude Code reads AGENTS.md only through the import, and the setting that also reads AGENTS.md skips one already imported. A symlinked CLAUDE.md is also read once.",
     },
     {
       q: "Does a CLAUDE.md symlink work on Windows?",

@@ -2,18 +2,26 @@
 // ship to the browser, and passing this text as props repeated it in every repo
 // page's HTML and RSC payload. tests/signal-text.test.ts keeps it equal to the registry.
 
-type SignalText = { label: string; suggestion: string };
+type SignalText = { label: string; suggestion: string; modelSuggestion?: Record<string, string> };
 
 export const SIGNAL_TEXT: Record<string, SignalText> = {
   agent_skills: {
     label: "Skills (.agents/skills)",
     suggestion:
       "Add `.agents/skills/<name>/SKILL.md` for the workflows an agent repeats here (running one test, cutting a release, adding a migration), each with a `name` and `description` in its frontmatter.",
+    modelSuggestion: {
+      "claude-code":
+        "Add `.claude/skills/<name>/SKILL.md` for the workflows an agent repeats here (running one test, cutting a release, adding a migration): Claude Code doesn't read `.agents/skills/`.",
+    },
   },
   agents_md: {
     label: "AGENTS.md / CLAUDE.md",
     suggestion:
       "Add an AGENTS.md covering project goals, layout, setup commands, and conventions. Aim for 800+ chars of real guidance (not boilerplate).",
+    modelSuggestion: {
+      "claude-code":
+        "Put the instructions in CLAUDE.md, or add an `@AGENTS.md` line to it: Claude Code reads only CLAUDE.md when both exist. Aim for 800+ chars of real guidance.",
+    },
   },
   aider_conf: {
     label: ".aider.conf.yml",

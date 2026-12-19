@@ -17,7 +17,7 @@ export const AGENTS_MD_IGNORED: Guide = {
     "Which files Claude Code, Codex, Grok Build, Gemini CLI, Aider and others read, what outranks AGENTS.md, size caps, and how to check what each agent loaded.",
   lead: "Usually one of four things: the agent doesn't read AGENTS.md without a setting (Gemini CLI, Aider); another file outranks it (a CLAUDE.md in Claude Code, an AGENTS.override.md in Codex or Pi); it sits outside the directories the agent searches; or it's past the agent's size cap (Codex 32 KiB combined, Devin 16 KiB per file). Ask the agent what it loaded before you rewrite the file.",
   published: "2026-11-25",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["AGENTS.md", "CLAUDE.md", "AI coding agents", "Troubleshooting"],
   sections: [
     {
@@ -26,7 +26,7 @@ export const AGENTS_MD_IGNORED: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Each line below comes from the agent's own docs, linked beside it, read in November 2026. Where the docs don't say, neither do we.",
+          text: "Each line below comes from the agent's own docs, linked beside it, read in December 2026. Where the docs don't say, neither do we.",
         },
         {
           kind: "table",
@@ -46,7 +46,7 @@ export const AGENTS_MD_IGNORED: Guide = {
           ordered: true,
           items: [
             "Check the agent reads AGENTS.md at all. Gemini CLI needs it in `context.fileName`; Aider needs it under `read:` in `.aider.conf.yml`.",
-            "Check the name and place: `AGENTS.md`, upper case, at the repo root. A Grok Build rule must be an `.mdc` file in `.cursor/rules/`.",
+            "Check the name and place: `AGENTS.md`, upper case, at the repo root. In Grok Build's Agents Window a rule must be an `.mdc` file in `.cursor/rules/`; its terminal UI also reads plain `.md` rules.",
             "Look for a file that outranks it: a CLAUDE.md or CLAUDE.local.md on the path (Claude Code), an AGENTS.override.md (Codex, Pi), an empty AGENTS.md beside the CLAUDE.md you meant (Pi).",
             "Start the agent where it searches. Codex and Pi read only the directories on the path to where you started, so a package's file loads only when you start inside that package.",
             "Check the size: Codex stops at 32 KiB across the path, Devin reads the first 16 KiB of each file.",

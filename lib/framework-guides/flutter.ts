@@ -24,7 +24,7 @@ export const FLUTTER: FrameworkGuide = {
     { cmd: "flutter analyze", note: "not `dart analyze`" },
     { cmd: "flutter test", note: "unit and widget tests; not `dart test`" },
     { cmd: "dart format .", note: "format" },
-    { cmd: "dart run build_runner build --delete-conflicting-outputs", note: "regenerate `*.g.dart`" },
+    { cmd: "dart run build_runner build", note: "regenerate `*.g.dart`; `-d` is a no-op since build_runner 2.7" },
   ],
   layout: [
     "Which directory holds the app and its pubspec.yaml, in a repo with several packages.",

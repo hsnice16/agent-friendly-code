@@ -3,7 +3,7 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { track } from "@/lib/analytics-events";
+import { type LiveScoreFormPage, track } from "@/lib/analytics-events";
 import { findBoardRepo } from "@/lib/board";
 import { SUPPORTED_HOSTS } from "@/lib/live-score/supported";
 import { parseRepoUrl } from "@/lib/repo-url";
@@ -12,9 +12,11 @@ import { hostLabel } from "@/lib/utils/format";
 import { liveScorePath, repoPath } from "@/lib/utils/repo-path";
 
 export function LiveScoreForm({
+  page,
   className = "mt-5",
   inputId,
 }: {
+  page: LiveScoreFormPage;
   className?: string;
   /** Set when a visible `<label>` names the input, so a click on it focuses the field. */
   inputId?: string;
@@ -55,7 +57,7 @@ export function LiveScoreForm({
 
     setError(null);
     setPending(true);
-    track({ name: "live_score_submit", host: parsed.host });
+    track({ name: "live_score_submit", host: parsed.host, page });
     router.push(liveScorePath(parsed));
   }
 

@@ -11,7 +11,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
-import { frameworkLinksForLanguage, languageLinksForFramework } from "@/lib/agents-md-example-links";
+import { frameworkLinksForLanguage, languageLinksForFramework, relatedGuideLinks } from "@/lib/agents-md-example-links";
 import {
   examplesByLanguage,
   type LanguageExamples,
@@ -123,6 +123,7 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
             .filter((f) => f.guide.slug !== framework.guide.slug)
             .map((f) => f.guide)}
           languages={languageLinksForFramework(getAgentsMdExamples(), framework.guide)}
+          related={relatedGuideLinks(getAgentsMdExamples(), framework.guide.related)}
         />
       </>
     );
@@ -156,7 +157,10 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
 
       {lang.guide && (
         <div className={best ? "mt-3.5" : undefined}>
-          <AgentsMdGuidePanels guide={lang.guide} />
+          <AgentsMdGuidePanels
+            guide={lang.guide}
+            related={relatedGuideLinks(getAgentsMdExamples(), lang.guide.related)}
+          />
         </div>
       )}
 
@@ -240,7 +244,7 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
 function ExamplesSummary({ lang }: { lang: LanguageExamples }) {
   return (
     <>
-      {lang.rows.length} of {lang.total} {lang.label} leaderboard repos have an AGENTS.md or CLAUDE.md at the root, and{" "}
+      {lang.rows.length} of {lang.total} {lang.label} leaderboard repos have an AGENTS.md or CLAUDE.md, and{" "}
       {lang.passing} are long enough to pass the{" "}
       <IntentLink href={checkPath(SIGNAL_ID)} className="prose-link">
         AGENTS.md check

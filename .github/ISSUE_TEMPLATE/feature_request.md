@@ -11,7 +11,7 @@ _The capability you'd like. Be concrete._
 
 ## Why
 
-_The problem this solves. Who benefits — dashboard visitor, API caller, maintainer of a listed repo, contributor — and when._
+_The problem this solves. Who benefits — site visitor, API caller, maintainer of a listed repo, contributor — and when._
 
 ## Alternatives considered
 

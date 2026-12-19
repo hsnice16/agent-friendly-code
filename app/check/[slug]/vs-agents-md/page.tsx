@@ -5,6 +5,7 @@ import { CodeText } from "@/components/CodeText";
 import { CompareGrid, type CompareGridRow } from "@/components/CompareGrid";
 import { CopySnippet } from "@/components/CopySnippet";
 import { ExternalLink } from "@/components/ExternalLink";
+import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { LINK } from "@/components/link-class";
@@ -161,6 +162,8 @@ export default async function VsAgentsMdPage({ params }: { params: Params }) {
           <CopySnippet text={c.snippet.text} wrap={c.snippet.wrap} />
         </Panel>
       </div>
+
+      <GeneratorCallout page="vs" className="mt-3.5" />
 
       <p className="mt-5 mb-0 text-[13px] text-muted">
         From the docs:{" "}

@@ -1,3 +1,4 @@
+import { checkPath } from "../utils/check-slug";
 import { guidePath } from "../utils/guide-path";
 import { SIZE_REPORT_PATH } from "../utils/report-path";
 
@@ -11,7 +12,7 @@ export const AGENTS_MD_INCLUDE: { label: string; text: string }[] = [
   },
   {
     label: "Exact commands",
-    text: "Setup, build, test, lint and type check, copy-pasteable with flags. Include running one test file; an agent does that most.",
+    text: "Setup, build, test, lint and type check, copy-pasteable with flags, plus how to run a single test file.",
   },
   {
     label: "Where things are",
@@ -27,12 +28,12 @@ export const AGENTS_MD_INCLUDE: { label: string; text: string }[] = [
   },
   {
     label: "When a change is done",
-    text: "The checks that must pass, usually the ones CI runs.",
+    text: `The checks that must pass, usually the ones [CI](${checkPath("ci")}) runs.`,
   },
 ];
 
 export const AGENTS_MD_LEAVE_OUT: string[] = [
-  "Style rules a linter or formatter already enforces.",
+  `Style rules a [linter or formatter](${checkPath("linter")}) already enforces.`,
   "A full file tree: it goes stale, and the agent can list the directory.",
   "Secrets, tokens or internal URLs: the file is committed.",
   "Long how-tos for one part of the code. Link a doc, or put an AGENTS.md in that directory.",
@@ -54,9 +55,9 @@ export const AGENTS_MD_PRACTICES: Practice[] = [
   },
   {
     label: "One per package in a monorepo",
-    text: "The closest AGENTS.md to the edited file wins, and an explicit chat prompt overrides everything.",
+    text: "The closest AGENTS.md to the edited file wins, and an explicit chat prompt overrides everything. Codex joins one file per directory from the root down to the working directory, so nearer files come later and take precedence.",
     link: { href: guidePath("agents-md-monorepo"), label: "AGENTS.md in a monorepo" },
-    sources: ["https://agents.md/"],
+    sources: ["https://agents.md/", "https://learn.chatgpt.com/docs/agent-configuration/agents-md"],
   },
   {
     label: "Write it once for every agent",

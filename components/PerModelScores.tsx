@@ -1,3 +1,4 @@
+import { passFor } from "@/lib/scoring/scorer";
 import type { SignalResult } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
 import { keySignals } from "@/lib/utils/repo-summary";
@@ -22,7 +23,7 @@ export function PerModelScores({ modelScores, signals, ranks }: Props) {
       id: m.id,
       score,
       ...(ranks?.[m.id] ? { rank: ranks[m.id] } : {}),
-      checks: keySignals(m, signals).map((s) => ({ id: s.id, pass: s.pass })),
+      checks: keySignals(m, signals).map((s) => ({ id: s.id, pass: passFor(s, m.id) })),
     }));
 
   return <PerModelScoresView rows={rows} />;

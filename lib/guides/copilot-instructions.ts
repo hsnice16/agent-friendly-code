@@ -31,7 +31,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
     "Where copilot-instructions.md goes, which Copilot features read it, applyTo path files, AGENTS.md and CLAUDE.md support, and why instructions get ignored.",
   lead: "GitHub Copilot reads repository instructions from `.github/copilot-instructions.md`. Its cloud agent, code review on github.com, CLI and VS Code also read AGENTS.md, so keep shared rules there and use copilot-instructions.md for the essentials and Copilot-only notes.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["GitHub Copilot", "copilot-instructions.md", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -62,14 +62,15 @@ export const COPILOT_INSTRUCTIONS: Guide = {
             "AGENTS.md, CLAUDE.md, GEMINI.md",
           ],
           rows: [
-            ["Cloud agent (any IDE or github.com)", "Yes", "Yes", "Yes"],
+            ["Cloud agent", "Yes", "Yes", "Yes"],
             ["Code review on github.com", "Yes", "Yes", "Yes, plus REVIEW.md"],
             ["Copilot CLI", "Yes", "Yes", "Yes"],
             ["Chat on github.com", "Yes", "—", "—"],
             ["VS Code Chat", "Yes", "Yes", "AGENTS.md only"],
             ["VS Code code review", "Yes", "—", "—"],
             ["Visual Studio Chat", "Yes", "Yes", "—"],
-            ["JetBrains Chat", "Yes", "Yes", "—"],
+            ["Visual Studio code review", "Yes", "—", "—"],
+            ["JetBrains Chat and code review", "Yes", "Yes", "—"],
             ["Xcode Chat and code review", "Yes", "Yes", "—"],
             ["Eclipse Chat", "Yes", "—", "—"],
           ],
@@ -90,7 +91,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
         },
         {
           kind: "p",
-          text: '`excludeAgent` keeps a file from one agent: `"code-review"` or `"cloud-agent"`. Without it both use the file ([docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions#creating-path-specific-custom-instructions)). In VS Code the frontmatter can also carry `name` and `description` ([docs](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference#_instructions-file-fields)).',
+          text: '`excludeAgent` keeps a file from one agent: `"code-review"` or `"cloud-agent"`. Without it both use the file ([docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions#creating-path-specific-custom-instructions)); Copilot CLI also skips a file marked `"cloud-agent"` ([docs](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions#creating-path-specific-custom-instructions)). In VS Code the frontmatter can also carry `name` and `description` ([docs](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference#_instructions-file-fields)).',
         },
         { kind: "snippet", caption: ".github/instructions/react.instructions.md", text: PATH_FILE },
         {
@@ -124,7 +125,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Both, split by job. Codex, Grok Build, Devin and most other agents read AGENTS.md too, so the project's rules belong there once. copilot-instructions.md is the only file every Copilot surface reads: Chat on github.com, Visual Studio, JetBrains, Xcode and Eclipse don't list AGENTS.md ([docs](https://docs.github.com/en/copilot/reference/custom-instructions-support)). Keep it short: the build and test commands and the few rules that matter most, repeated, plus anything only Copilot needs, such as what code review should flag.",
+          text: "Both, split by job. Codex, Grok Build, Devin and [most other agents](/agents) read AGENTS.md too, so the project's rules belong there once ([draft one from your repo](/agents-md-generator)). copilot-instructions.md is the only file every Copilot surface but Eclipse code review reads: Chat on github.com, Visual Studio, JetBrains, Xcode and Eclipse don't list AGENTS.md ([docs](https://docs.github.com/en/copilot/reference/custom-instructions-support)). Keep it short: the build and test commands and the few rules that matter most, repeated, plus anything only Copilot needs, such as what code review should flag.",
         },
         { kind: "snippet", caption: ".github/copilot-instructions.md (starter)", text: STARTER },
         {
@@ -225,6 +226,7 @@ export const COPILOT_INSTRUCTIONS: Guide = {
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },
     { href: guidePath("claude-md"), label: "CLAUDE.md guide" },
     { href: guidePath("agents-md-vs-skills"), label: "AGENTS.md vs skills" },
+    { href: "/agents-md-generator", label: "AGENTS.md generator" },
     { href: "/agents", label: "What each agent reads" },
     { href: GUIDE_PATH, label: "All guides" },
   ],

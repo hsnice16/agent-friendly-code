@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ActionEmbed } from "@/components/ActionEmbed";
 import { ExternalLink } from "@/components/ExternalLink";
 import { FaqSection } from "@/components/FaqSection";
+import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
@@ -96,7 +97,13 @@ export default function ActionPage() {
               gives the action the pull request and its target branch's history.
             </li>
 
-            <li>It scores both with the same weights, fetching the target commit if it is missing.</li>
+            <li>
+              It scores both with the{" "}
+              <IntentLink href="/methodology" className="prose-link">
+                same checks and weights
+              </IntentLink>{" "}
+              as this site, fetching the target commit if it is missing.
+            </li>
 
             <li>
               It posts or updates one comment, marked with{" "}

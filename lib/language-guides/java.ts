@@ -2,6 +2,7 @@ import type { LanguageGuide } from "../framework-guides/types";
 
 export const JAVA: LanguageGuide = {
   slug: "java",
+  updated: "2026-12-19",
   label: "Java",
   intro:
     "Say Maven or Gradle, and run it through the committed wrapper (`./mvnw`, `./gradlew`), which fetches the build tool version the project pins. In a multi-module build, say how to build and test one module.",
@@ -22,6 +23,7 @@ export const JAVA: LanguageGuide = {
     "In a multi-module Maven build, `-Dtest` fails every module with no matching test; add `-Dsurefire.failIfNoSpecifiedTests=false`.",
     "`-pl my-module` selects a directory and `-pl :my-module` an artifactId.",
   ],
+  related: ["kotlin"],
   sources: [
     "https://docs.gradle.org/current/userguide/gradle_wrapper.html",
     "https://docs.gradle.org/current/userguide/java_plugin.html",

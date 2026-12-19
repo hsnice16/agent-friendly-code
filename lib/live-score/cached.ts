@@ -1,10 +1,10 @@
 import { unstable_cache } from "next/cache";
+import { LIVE_CACHE_SECONDS } from "../constants/cache";
 import { HOST_DOMAINS, isHost } from "../constants/hosts";
 import { type ParsedRepo, parseRepoUrl } from "../repo-url";
 import { TooLargeError } from "./hosts";
 import { liveScore } from "./score";
 
-const CACHE_SECONDS = 3600;
 // A string, not a symbol: unstable_cache round-trips values through JSON.
 const TOO_LARGE = "too-large";
 
@@ -23,7 +23,7 @@ export async function cachedLiveScore(parsed: ParsedRepo) {
         throw err;
       }),
     key,
-    { revalidate: CACHE_SECONDS },
+    { revalidate: LIVE_CACHE_SECONDS },
   )();
   if (typeof result === "string") throw new TooLargeError(parsed.host);
   return result;

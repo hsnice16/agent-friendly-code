@@ -2,6 +2,7 @@ import type { LanguageGuide } from "../framework-guides/types";
 
 export const TYPESCRIPT: LanguageGuide = {
   slug: "typescript",
+  updated: "2026-12-19",
   label: "TypeScript",
   intro:
     "The lockfile decides the package manager: `package-lock.json` for npm, `pnpm-lock.yaml` for pnpm, `yarn.lock` for Yarn, `bun.lock` for Bun. Name it, then the type check, linter and test runner as the scripts you run through it.",
@@ -23,6 +24,7 @@ export const TYPESCRIPT: LanguageGuide = {
     "ESLint takes the nearest `eslint.config.*` above each file, so a package's own config replaces the root one.",
     "Say how strict to be about types: whether `any` or `@ts-expect-error` is ever allowed, and with what comment.",
   ],
+  related: ["javascript"],
   sources: [
     "https://docs.npmjs.com/cli/v11/commands/npm-ci",
     "https://www.typescriptlang.org/tsconfig/#noEmit",

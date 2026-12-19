@@ -75,7 +75,13 @@ export default async function TopicPageView({ params }: { params: Promise<Params
             {t.top && <LeaderClause top={t.top} />}
           </>
         }
-      />
+      >
+        <p className="mt-2.5 mb-0 text-[13.5px]">
+          <IntentLink href="/score" className="arrow-link" event={{ name: "score_nudge_click", page: "topic" }}>
+            Score your own {t.label} repo →
+          </IntentLink>
+        </p>
+      </PageHeader>
 
       <CommonGapsPanel label={t.label} gaps={t.gaps} />
 

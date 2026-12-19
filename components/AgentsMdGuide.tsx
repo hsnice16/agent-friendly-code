@@ -2,8 +2,8 @@ import type { ExampleLink } from "@/lib/agents-md-example-links";
 import { AGENTS_MD_INCLUDE, AGENTS_MD_LEAVE_OUT } from "@/lib/check-content/agents-md-guide";
 import { checkSubPath } from "@/lib/utils/check-path";
 
-import { CodeText } from "./CodeText";
 import { IntentLink } from "./IntentLink";
+import { LinkedText } from "./LinkedText";
 import { LINK } from "./link-class";
 import { Panel, PanelHeading } from "./Panel";
 
@@ -31,14 +31,16 @@ export function AgentsMdGuide({
       <ul className="m-0 ml-5 list-disc text-[14.5px] leading-relaxed text-ink-dim">
         {AGENTS_MD_INCLUDE.map((item) => (
           <li key={item.label}>
-            <strong className="text-ink">{item.label}.</strong> <CodeText text={item.text} />
+            <strong className="text-ink">{item.label}.</strong> <LinkedText text={item.text} />
           </li>
         ))}
       </ul>
       <h3 className="mt-4 mb-2 text-[14px] font-semibold text-ink">What to leave out</h3>
       <ul className="m-0 ml-5 list-disc text-[14.5px] leading-relaxed text-ink-dim">
         {AGENTS_MD_LEAVE_OUT.map((line) => (
-          <li key={line}>{line}</li>
+          <li key={line}>
+            <LinkedText text={line} />
+          </li>
         ))}
       </ul>
       {medianLength != null && (

@@ -18,7 +18,7 @@ export const LARAVEL: FrameworkGuide = {
   intro:
     "Laravel's layout is predictable to agents, so spend the file on your stack and commands. With Laravel Boost, `php artisan boost:install` writes the agent files; put your rules in `.ai/guidelines/`, or the next run overwrites them.",
   commands: [
-    { cmd: "composer run dev", note: "server, queue worker and Vite together" },
+    { cmd: "composer run dev", note: "server, queue worker, Pail log tail and Vite together" },
     { cmd: "php artisan test --filter=UserTest", note: "takes any Pest or PHPUnit argument" },
     { cmd: "./vendor/bin/pint --dirty", note: "fix style in uncommitted files only" },
     { cmd: "php artisan make:test UserTest --unit", note: "`tests/Feature` unless `--unit`" },

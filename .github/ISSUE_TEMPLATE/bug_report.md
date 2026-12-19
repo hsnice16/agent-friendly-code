@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: The dashboard showed something wrong, an API returned the wrong shape, scoring looks off, or `bun run dev` broke locally.
+about: The site showed something wrong, an API returned the wrong shape, scoring looks off, or `bun run dev` broke locally.
 title: "bug: <one-line summary>"
 labels: bug
 ---
@@ -17,7 +17,7 @@ _What you thought would happen._
 
 _Tick whichever applies:_
 
-- [ ] Dashboard (visitor-facing — leaderboard, repo page, methodology, about, etc.)
+- [ ] Site (visitor-facing — leaderboard, repo page, methodology, about, etc.)
 - [ ] API route (`/api/repo/:id`, `/api/repos`, `/api/score`, `/api/badge/...`, `/api/package/...`, `/llms.txt`)
 - [ ] Sponsor slot or `/advertise` checkout
 - [ ] Score / signal output (the score itself looks wrong for a specific repo)

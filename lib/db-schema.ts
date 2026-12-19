@@ -81,6 +81,15 @@ export function ensureRepoAbout(db: Database.Database): void {
   }).immediate();
 }
 
+// Per-agent passes where an agent reads other files than the shared check; same reason as repo_about.
+export function ensureSignalByModel(db: Database.Database): void {
+  db.transaction(() => {
+    if (!db.prepare("SELECT 1 FROM pragma_table_info('signal_result') WHERE name = 'by_model'").get()) {
+      db.exec("ALTER TABLE signal_result ADD COLUMN by_model TEXT");
+    }
+  }).immediate();
+}
+
 // On the write paths and init-db, for the same reason as repo_alias.
 // The NOCASE index serves name lookups, which UNIQUE(host, owner, name) cannot:
 // its index compares with BINARY.

@@ -25,7 +25,7 @@ export const VS_AGENTS_MD: Record<string, VsAgentsMd> = {
     description:
       "Grok Build (formerly Cursor) reads both. AGENTS.md is plain markdown most agents read; .cursor/rules/*.mdc adds globs so a rule loads only when it applies.",
     answer:
-      "Use AGENTS.md for what every agent should know, and add `.cursor/rules/*.mdc` only for rules that apply to some files or tasks. Grok Build reads both, and a root CLAUDE.md too; its terminal UI skips `.mdc`. A `.cursorrules` file is legacy and will be deprecated.",
+      "Use AGENTS.md for what every agent should know, and add `.cursor/rules/*.mdc` only for rules that apply to some files or tasks. Grok Build reads both, and a root CLAUDE.md too; its terminal UI skips `.mdc` rules in subfolders. A `.cursorrules` file is legacy and will be deprecated.",
     rows: [
       {
         aspect: "Where",

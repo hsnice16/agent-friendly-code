@@ -1,4 +1,5 @@
 import type { FaqItem } from "@/components/FaqSection";
+import { MAX_ENTRIES } from "@/lib/live-score/hosts";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { GENERATOR_PATH } from "@/lib/utils/generator-path";
 
@@ -44,7 +45,7 @@ export const SCORE_FAQ: FaqItem[] = [
   },
   {
     q: "Why won't a very large repo get a score?",
-    a: "Past 150,000 files and folders, rebuilding a repo takes longer than a page may run, so we say so rather than give a partial score. The agent skill scores it locally, with no size limit.",
+    a: `Past ${MAX_ENTRIES.toLocaleString("en-US")} files and folders, rebuilding a repo takes longer than a page may run, so we say so rather than give a partial score. The agent skill scores it locally, with no size limit.`,
     link: { phrase: "The agent skill", href: "/skill" },
   },
 ];

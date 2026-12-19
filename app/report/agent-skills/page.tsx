@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { CiteThis } from "@/components/CiteThis";
 import { ExternalLink } from "@/components/ExternalLink";
@@ -262,13 +261,13 @@ export default function AgentSkillsReportPage() {
           <p className={PROSE}>
             One folder per workflow an agent repeats, each with a <code className={CODE}>SKILL.md</code> whose{" "}
             <code className={CODE}>name</code> and <code className={CODE}>description</code> say when to load it.{" "}
-            <Link href={checkPath("agent_skills")} className="prose-link">
+            <IntentLink href={checkPath("agent_skills")} className="prose-link">
               What goes in one
-            </Link>
+            </IntentLink>
             ;{" "}
-            <Link href={guidePath("agents-md-vs-skills")} className="prose-link">
+            <IntentLink href={guidePath("agents-md-vs-skills")} className="prose-link">
               AGENTS.md or a skill
-            </Link>
+            </IntentLink>
             .
           </p>
         </Panel>

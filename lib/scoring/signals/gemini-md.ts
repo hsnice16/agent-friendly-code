@@ -20,7 +20,7 @@ const IMPORT = /^[ \t]*@(?:\.\/)?([^\s/]+\.md)[ \t]*\r?$/i;
 // Repeated imports could otherwise grow the text without bound.
 const MAX_EXPANDED = 4 * MAX_READ_BYTES;
 
-function withImports(repo: string, text: string): string {
+export function withImports(repo: string, text: string): string {
   const lines = text.split("\n");
   // nextClose[i]: the first bare fence line at or after i, so each lookup is O(1).
   const nextClose = new Array<number>(lines.length + 1).fill(-1);

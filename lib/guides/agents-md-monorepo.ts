@@ -9,7 +9,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
     "Yes, AGENTS.md can be nested. How Claude Code, Codex, Grok Build, Copilot, Gemini CLI and others resolve per-package files, and what goes at the root.",
   lead: "Put one AGENTS.md at the repo root for what every package shares, and one in each package for its own commands and rules. Most agents read the file nearest the code they touch, but each finds nested files differently, and a few never look below the root.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["AGENTS.md", "CLAUDE.md", "Monorepo", "AI coding agents"],
   sections: [
     {
@@ -40,7 +40,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
             "If anyone uses Claude Code, put a one-line CLAUDE.md containing `@AGENTS.md` beside each AGENTS.md.",
             "For Gemini CLI, list AGENTS.md in `context.fileName`; for Aider, list the package files under `read:`.",
             "Keep the root file short: Codex stops at 32 KiB across every file on the path.",
-            "Check what loaded: `/memory` in Claude Code, `/memory show` in Gemini CLI.",
+            "Check what loaded: `/context all` in Claude Code (under Memory files), `/memory show` in Gemini CLI.",
           ],
         },
       ],
@@ -66,7 +66,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
             ],
             [
               "Grok Build",
-              "AGENTS.md in the project root and in subdirectories, combined, the more specific taking precedence ([docs](https://docs.grok.com/build/agents-window/rules#agentsmd)). A CLAUDE.md is read the same way and always applied; the help page describes one at the project root ([help](https://docs.grok.com/build/agents-window/help/customization/rules#how-does-claudemd-work-in-grok-build)). The terminal UI reads one per directory from the repo root down to the working directory ([docs](https://docs.grok.com/build/features/project-rules)).",
+              "AGENTS.md in the project root and in subdirectories, combined, the more specific taking precedence ([docs](https://docs.grok.com/build/agents-window/rules#agentsmd)). A CLAUDE.md is read the same way and always applied; the help page describes one at the project root ([help](https://docs.grok.com/build/agents-window/help/customization/rules#how-does-claudemd-work-in-grok-build)). The terminal UI reads AGENTS.md, CLAUDE.md and their variants in every directory from the repo root down to the working directory, the deeper file winning ([docs](https://docs.grok.com/build/features/project-rules)).",
               "Read. Rules in `.cursor/rules/*.mdc` can also scope to a package with `globs`.",
             ],
             [
@@ -129,7 +129,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Yes: 32 KiB combined by default (`project_doc_max_bytes`) ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)). Codex adds files root first and stops at the limit, so a long root file can crowd out the package file closest to your work, the one that matters most. Keep the root short, or raise the limit in your Codex config. Codex skips empty files.",
+          text: "Yes: 32 KiB combined by default (`project_doc_max_bytes`) ([docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)). Codex adds files root first and stops at the limit, so a long root file can crowd out the package file closest to your work, the one that matters most. Keep the root short ([how long real files are](/report/agents-md-size)), or raise the limit in your Codex config. Codex skips empty files.",
         },
         {
           kind: "p",
@@ -191,7 +191,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
         },
         {
           kind: "p",
-          text: "Claude Code reads AGENTS.md only where it finds no CLAUDE.md, so one CLAUDE.md anywhere above hides every AGENTS.md ([docs](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)). A one-line CLAUDE.md importing `@AGENTS.md` beside each file keeps both loading; Anthropic's docs say the import never makes Claude read the file twice ([docs](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)). A symlink also works, but Git checks it out as a plain text file on Windows unless `core.symlinks` is on ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)).",
+          text: "Claude Code reads AGENTS.md only where it finds no CLAUDE.md, so one CLAUDE.md anywhere above hides every AGENTS.md ([docs](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)). A one-line CLAUDE.md importing `@AGENTS.md` beside each file keeps both loading; Claude Code skips an AGENTS.md it has already loaded, so the imported file isn't read twice ([docs](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load)). A symlink also works, but Git checks it out as a plain text file on Windows unless `core.symlinks` is on ([docs](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)).",
         },
       ],
     },
@@ -223,7 +223,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
         },
         {
           kind: "p",
-          text: "Counts include empty files, and {{censusTruncated}} trees were too large for GitHub to return whole, so these are a floor. The repo pages below show how the top repos score per agent.",
+          text: "Counts include empty files, and {{censusTruncated}} trees were too large for GitHub to return whole, so these are a floor. The repo pages below show how the top repos score per agent; [AGENTS.md examples](/check/agents-md/examples) lists every board repo with a file.",
         },
       ],
     },
@@ -279,6 +279,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
     { href: "/repo/github/mastra-ai/mastra", label: "mastra" },
     { href: "/check/agents-md", label: "Check your AGENTS.md" },
     { href: "/check/agents-md/examples", label: "AGENTS.md examples" },
+    { href: "/agents-md-generator", label: "AGENTS.md generator" },
     { href: guidePath("claude-md"), label: "CLAUDE.md guide" },
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },
     { href: "/agents", label: "What each agent reads" },

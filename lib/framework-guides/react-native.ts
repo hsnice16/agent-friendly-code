@@ -8,7 +8,7 @@ export const REACT_NATIVE: FrameworkGuide = {
   languages: ["TypeScript", "JavaScript"],
   // Uniswap's mobile app is Expo in a monorepo with its web app; Expo is built on React Native.
   repos: ["github/bluesky-social/social-app", "github/Expensify/App", "github/Uniswap/interface", "github/expo/expo"],
-  frameworkRepo: "github/facebook/react-native",
+  frameworkRepo: "github/react/react-native",
   intro:
     "Agents learned React Native while the Legacy Architecture still existed; since 0.82 the New Architecture is the only one. State the Expo SDK and whether `ios/` and `android/` are generated. `create-expo-app` now adds an AGENTS.md that points at docs for your SDK.",
   commands: [
@@ -28,6 +28,7 @@ export const REACT_NATIVE: FrameworkGuide = {
     "With generated native folders, don't edit `ios/` or `android/`: prebuild overwrites them. Use a config plugin.",
     "Add libraries with `npx expo install`, not a bare `npm install`, so versions match the SDK.",
   ],
+  related: ["react"],
   sources: [
     "https://docs.expo.dev/agents",
     "https://docs.expo.dev/workflow/continuous-native-generation/",

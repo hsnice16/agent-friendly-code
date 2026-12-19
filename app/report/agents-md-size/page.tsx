@@ -103,7 +103,11 @@ export default function AgentsMdSizePage() {
               </>
             )}
             . Below: the spread, the files long enough that an agent loads only part of them, and what the agents&apos;
-            own docs advise.
+            own docs advise.{" "}
+            <IntentLink href="/score" className="prose-link" event={{ name: "score_nudge_click", page: "report" }}>
+              Check your repo&apos;s
+            </IntentLink>
+            .
           </>
         }
         updated={modified}

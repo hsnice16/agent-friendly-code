@@ -10,6 +10,7 @@ import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { LinkedText } from "@/components/LinkedText";
+import { LiveScoreNudge } from "@/components/LiveScoreNudge";
 import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
@@ -135,7 +136,7 @@ export default async function CheckPage({ params }: { params: Promise<Params> })
         <Panel>
           <PanelHeading>{questions.why}</PanelHeading>
           <p className={PROSE}>
-            <CodeText text={content.why} />
+            <LinkedText text={content.why} />
           </p>
         </Panel>
       </div>
@@ -145,6 +146,9 @@ export default async function CheckPage({ params }: { params: Promise<Params> })
           <CheckPracticePanel practice={practice} stats={stats} />
         </div>
       )}
+
+      {/* The AGENTS.md page offers the generator instead: one call to action per page. */}
+      {!examples && <LiveScoreNudge page="check" title="Does your repo pass this check?" />}
 
       {examples && (
         <>
@@ -187,7 +191,7 @@ export default async function CheckPage({ params }: { params: Promise<Params> })
         <Panel className="h-full">
           <PanelHeading>{questions.fix}</PanelHeading>
           <p className={PROSE}>
-            <CodeText text={content.fix} />
+            <LinkedText text={content.fix} />
           </p>
         </Panel>
       </div>

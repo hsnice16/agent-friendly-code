@@ -2,7 +2,7 @@ import type { LanguageGuide } from "../framework-guides/types";
 
 export const JAVASCRIPT: LanguageGuide = {
   slug: "javascript",
-  updated: "2026-12-07",
+  updated: "2026-12-19",
   label: "JavaScript",
   intro:
     "With no type checker, the mistakes are at runtime: say which Node versions you support, whether `.js` files are ES modules or CommonJS, and which `package.json` scripts are the real checks.",
@@ -32,6 +32,7 @@ export const JAVASCRIPT: LanguageGuide = {
     "In ES modules a relative import needs its file extension, and `__dirname` becomes `import.meta.dirname` (Node 20.11+).",
     "With `exports` set, consumers can import only the subpaths it lists; adding it, or dropping a subpath, breaks them.",
   ],
+  related: ["typescript"],
   sources: [
     "https://docs.npmjs.com/cli/v11/commands/npm-run",
     "https://docs.npmjs.com/cli/v11/commands/npm-ls",

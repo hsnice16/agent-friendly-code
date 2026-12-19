@@ -1,4 +1,5 @@
 import { agentList } from "@/lib/utils/agent-list";
+import { checkPath } from "@/lib/utils/check-path";
 
 export const METHODOLOGY_FAQ = [
   {
@@ -19,15 +20,18 @@ export const METHODOLOGY_FAQ = [
   },
   {
     q: "How can I raise my repo's score?",
-    a: "Add an AGENTS.md or CLAUDE.md that explains the project, runnable tests, CI, a detailed README, linter and type config, a license, a CONTRIBUTING guide, and a one-command dev setup (devcontainer, Dockerfile or Makefile). Each repo's page lists the fixes that help each agent most.",
+    a: "Add an AGENTS.md or CLAUDE.md that explains the project, runnable tests, CI, a detailed README, linter and type config, a license, a CONTRIBUTING guide, and a one-command dev setup (devcontainer, Dockerfile or Makefile). Each repo's page, or Live Score for a repo not listed, shows the fixes that help each agent most.",
+    link: { phrase: "Live Score", href: "/score" },
   },
   {
     q: "How do I stop pull requests from lowering my score?",
-    a: "Install the GitHub Action (hsnice16/agent-friendly-action). In your CI it scores each pull request against its target branch and posts one comment with what changed. An AGENTS_BADGE_TOKEN secret turns it on; the workflow to copy is on /action.",
+    a: "Install the GitHub Action (hsnice16/agent-friendly-action). In your CI it scores each pull request against its target branch and posts one comment with what changed. An AGENTS_BADGE_TOKEN secret turns it on; the workflow to copy is on the GitHub Action page.",
+    link: { phrase: "GitHub Action page", href: "/action" },
   },
   {
     q: "What is AGENTS.md or CLAUDE.md?",
-    a: "A markdown file at the repo root that tells an AI coding agent what the project is, how to build and test it, and which rules to follow. It is the top check for Pi and Kimi Code CLI, ties with tests for Claude Code, and helps every other agent.",
+    a: "A markdown file at the repo root that tells an AI coding agent what the project is, how to build and test it, and which rules to follow. It is the top check for Pi and Kimi Code CLI, ties with tests for Claude Code, and helps every other agent. What earns full marks: the AGENTS.md check.",
+    link: { phrase: "the AGENTS.md check", href: checkPath("agents_md") },
   },
   {
     q: "How often are scores updated?",

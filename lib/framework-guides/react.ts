@@ -32,11 +32,12 @@ export const REACT: FrameworkGuide = {
     "Where components, hooks and tests live, and which package is the app in a monorepo.",
   ],
   rules: [
-    "With React Compiler on, don't add `useMemo`, `useCallback` or `React.memo` by hand.",
+    "With React Compiler on, leave memoization to it: `useMemo` and `useCallback` only where exact control is needed, and test before removing existing ones.",
     "Hooks go at the top level: not in loops, conditions, nested functions or try/catch, and never after an early return.",
     "StrictMode runs every effect's setup and cleanup an extra time in development; a double log is not a bug, a missing cleanup is.",
     "`'use client'` only matters with React Server Components in a framework that supports them.",
   ],
+  related: ["nextjs", "react-native"],
   sources: [
     "https://react.dev/learn/creating-a-react-app",
     "https://react.dev/learn/react-compiler",

@@ -9,6 +9,8 @@ import { CANDIDATES as README_CANDIDATES } from "../scoring/signals/readme";
 export const CONTENT_CANDIDATES = [
   ...README_CANDIDATES,
   "AGENTS.md",
+  "AGENTS.override.md",
+  ".kimi-code/AGENTS.md",
   "CLAUDE.md",
   "AGENT.md",
   ".claude/CLAUDE.md",

@@ -50,12 +50,12 @@ export async function liveScore(parsed: ParsedRepo): Promise<LiveScore | null> {
     // Unknown visibility is not public: throw, so it isn't cached as missing.
     if (!meta) throw new Error(`Could not confirm ${parsed.owner}/${parsed.name} is public`);
 
-    const resolved = await materialize(parsed.host, parsed.owner, parsed.name, sha, dir, deadline);
+    await materialize(parsed.host, parsed.owner, parsed.name, sha, dir, deadline);
 
     const result = scoreRepo(dir);
 
     return {
-      sha: resolved.sha,
+      sha,
       overall: result.overall,
       signals: result.signals,
       stars: meta.stars ?? null,

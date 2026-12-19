@@ -55,13 +55,13 @@ export default function ScoreIndexPage() {
       <PageHeader
         crumbs={{ current: { name: "Live Score", path: "/score" } }}
         title="Agent readiness checker for GitHub repos"
-        lead="Paste a public GitHub repo link to see how ready it is for AI coding agents: a score per agent, the one it is best set up for, and what to fix first. Free, no signup, nothing saved on our servers; same checks and weights as the leaderboard."
+        lead="Paste a public GitHub repo link to see how ready it is for AI coding agents: a score per agent, the one it is best set up for, and what to fix first. Free, no signup; same checks and weights as the leaderboard, without adding the repo to it."
       >
-        <LiveScoreForm />
+        <LiveScoreForm page="score" />
 
         <p className="mt-3 text-[13px] text-muted">
-          GitLab and Bitbucket repos already on the leaderboard open their page; scoring others is coming soon. Private
-          or local repo:{" "}
+          GitLab and Bitbucket repos already on the leaderboard open their page; others can&apos;t be scored live yet.
+          Private or local repo:{" "}
           <Link href="/skill" className="prose-link">
             the agent skill
           </Link>

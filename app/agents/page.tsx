@@ -28,6 +28,7 @@ import { PUBLISHER_JSON_LD } from "@/lib/site-json-ld";
 import { agentList } from "@/lib/utils/agent-list";
 import { checkPath, checkSubPath } from "@/lib/utils/check-path";
 import { formatDay, percent } from "@/lib/utils/format";
+import { guidePath } from "@/lib/utils/guide-path";
 import { modelPath } from "@/lib/utils/leaderboard-href";
 import { APP_URL, DEFAULT_OG_IMAGE } from "@/lib/version";
 
@@ -74,7 +75,13 @@ export default function AgentsPage() {
             .
           </>
         }
-      />
+      >
+        <p className="mt-2.5 mb-0 text-[13.5px]">
+          <IntentLink href="/score" className="arrow-link" event={{ name: "score_nudge_click", page: "agents" }}>
+            See how your repo scores for each agent →
+          </IntentLink>
+        </p>
+      </PageHeader>
 
       <Panel>
         <PanelHeading>Which agents read which file</PanelHeading>
@@ -82,7 +89,7 @@ export default function AgentsPage() {
         <p className={`${PROSE} mt-3 text-[13px]`}>
           Each cell links the agent&apos;s docs. Fallback: read only when CLAUDE.md is missing. Setting: read once
           configured. —: the docs don&apos;t say. The last row is the share of {CENSUS_SUMMARY.repos} popular GitHub
-          repos with the file, at any depth, on {formatDay(CENSUS_SUMMARY.date)}.
+          repos with the file on {formatDay(CENSUS_SUMMARY.date)}: AGENTS.md at the root, the others at any depth.
         </p>
       </Panel>
 
@@ -140,11 +147,19 @@ export default function AgentsPage() {
             <li>
               Aider: list AGENTS.md under <code className={CODE}>read:</code> in{" "}
               <code className={CODE}>.aider.conf.yml</code>. Gemini CLI: add it to{" "}
-              <code className={CODE}>context.fileName</code>, or keep a GEMINI.md.
+              <code className={CODE}>context.fileName</code>, or keep a GEMINI.md.{" "}
+              <IntentLink href={checkSubPath("gemini_md", "vs-agents-md")} className="prose-link">
+                GEMINI.md vs AGENTS.md
+              </IntentLink>
+              .
             </li>
             <li>
               Grok Build rules go in <code className={CODE}>.cursor/rules/</code>, OpenHands setup in{" "}
-              <code className={CODE}>.openhands/setup.sh</code>.
+              <code className={CODE}>.openhands/setup.sh</code>.{" "}
+              <IntentLink href={checkSubPath("cursor_rules", "vs-agents-md")} className="prose-link">
+                Cursor rules vs AGENTS.md
+              </IntentLink>
+              .
             </li>
             <li>
               Longer task steps go in <code className={CODE}>.agents/skills/</code>, which every agent here but Claude
@@ -193,7 +208,11 @@ export default function AgentsPage() {
         <Link href="/guide" className="prose-link">
           guide
         </Link>{" "}
-        covers the rest of an agent-ready repo.
+        covers the rest of an agent-ready repo. Agent not picking up its file?{" "}
+        <IntentLink href={guidePath("agents-md-ignored")} className="prose-link">
+          What to check
+        </IntentLink>
+        .
       </p>
     </>
   );

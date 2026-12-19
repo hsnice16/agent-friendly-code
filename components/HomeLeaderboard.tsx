@@ -65,7 +65,7 @@ export function HomeLeaderboard({ view, stats }: Props) {
               Is your repo ready for AI agents? Paste a GitHub URL to score it.
             </label>
           </div>
-          <LiveScoreForm className="mt-3" inputId={HOME_REPO_INPUT} />
+          <LiveScoreForm page="home" className="mt-3" inputId={HOME_REPO_INPUT} />
           <p className="m-0 mt-2.5 text-[13px] text-muted">
             No AGENTS.md yet?{" "}
             <TrackedLink
@@ -96,11 +96,11 @@ export function HomeLeaderboard({ view, stats }: Props) {
             npm / PyPI / Cargo package
           </IntentLink>
           , run the{" "}
-          <IntentLink href="/skill" className={CTA}>
+          <IntentLink href="/skill" className={CTA} event={{ name: "skill_cta_click", page: "home" }}>
             agent skill
           </IntentLink>{" "}
           locally, or add the{" "}
-          <IntentLink href="/action" className={CTA}>
+          <IntentLink href="/action" className={CTA} event={{ name: "action_cta_click", page: "home" }}>
             GitHub Action
           </IntentLink>{" "}
           to score every pull request. Making your own repo agent-friendly? Start with the{" "}

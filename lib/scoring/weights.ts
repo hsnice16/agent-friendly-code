@@ -22,7 +22,7 @@ export const MODELS: ModelProfile[] = [
     id: "claude-code",
     label: "Claude Code",
     rationale:
-      "Loads CLAUDE.md (or `.claude/CLAUDE.md`) at the start of every session per Anthropic's memory docs, and AGENTS.md only when there is no CLAUDE.md, so the instructions file and a fast test loop carry the most weight. Its skills live in `.claude/skills/`, not `.agents/skills/`.",
+      "Loads CLAUDE.md (or `.claude/CLAUDE.md`) at the start of every session per Anthropic's memory docs, and AGENTS.md only when there is no CLAUDE.md or CLAUDE.md imports it with `@AGENTS.md`, so the instructions file and a fast test loop carry the most weight. Its skills live in `.claude/skills/`, not `.agents/skills/`.",
     sources: ["https://code.claude.com/docs/en/memory", "https://code.claude.com/docs/en/skills"],
     weights: {
       ci: 0.5,
@@ -35,7 +35,7 @@ export const MODELS: ModelProfile[] = [
       gemini_md: 0,
       aider_conf: 0,
       agents_md: 1.0,
-      agent_skills: 0,
+      agent_skills: 0.4,
       cursor_rules: 0,
       pre_commit: 0.4,
       type_config: 0.6,
@@ -48,11 +48,12 @@ export const MODELS: ModelProfile[] = [
     id: "cursor",
     label: "Grok Build",
     rationale:
-      "Scored as the Grok Build desktop app, formerly Cursor. Per its Rules docs, reads `.cursor/rules/*.mdc` (subfolders included) and AGENTS.md as its repo instructions, and loads skills from `.agents/skills/`. Its terminal UI skips `.mdc` rules. Type config and a clear README help its codebase search but aren't the docs-cited signal.",
+      "Scored as the Grok Build desktop app, formerly Cursor. Per its Rules docs, reads `.cursor/rules/*.mdc` (subfolders included) and AGENTS.md as its repo instructions, and loads skills from `.agents/skills/`, `.cursor/skills/`, `.claude/skills/` and `.codex/skills/`. Its terminal UI also reads `.md` rules in `.grok/rules/` and `.claude/rules/`, and `.md` and `.mdc` rules directly in `.cursor/rules/` but not its subfolders. Type config and a clear README help its codebase search but aren't the docs-cited signal.",
     sources: [
       "https://docs.grok.com/build/agents-window/rules",
       "https://docs.grok.com/build/agents-window/skills",
       "https://docs.grok.com/build/features/project-rules",
+      "https://docs.grok.com/build/agents-window/help/customization/rules",
     ],
     weights: {
       ci: 0.4,
@@ -78,9 +79,10 @@ export const MODELS: ModelProfile[] = [
     id: "devin",
     label: "Devin",
     rationale:
-      "Works in a Linux virtual machine booted from a snapshot that already has the repo cloned and its tools, dependencies, environment variables and secrets set up, then installs, lints, builds and tests like any developer, per Cognition's environment docs; a committed `.devin/blueprint.yaml` defines that environment. CI config files alone aren't what the docs ask for — a runnable dev environment is. Reads AGENTS.md before it starts coding, up to 16 KiB of each file automatically, per its AGENTS.md docs. Pulls Cursor rule files into its Knowledge and discovers skills in `.agents/skills/`.",
+      "Works in a Linux virtual machine booted from a snapshot that already has the repo cloned and its tools, dependencies, environment variables and secrets set up, then installs, lints, builds and tests like any developer, per Cognition's environment docs; a committed `.devin/blueprint.yaml` defines that environment. CI config files alone aren't what the docs ask for — a runnable dev environment is. Reads AGENTS.md before it starts coding, up to 16 KiB of each file automatically, per its AGENTS.md docs. Pulls Cursor rule files into its Knowledge and discovers skills in `.agents/skills/` and nine other agents' skill folders, such as `.devin/skills/` and `.claude/skills/`.",
     sources: [
       "https://docs.devin.ai/onboard-devin/environment",
+      "https://docs.devin.ai/onboard-devin/environment/blueprint-reference",
       "https://docs.devin.ai/onboard-devin/agents-md",
       "https://docs.devin.ai/onboard-devin/knowledge-onboarding",
       "https://docs.devin.ai/product-guides/skills",
@@ -109,7 +111,7 @@ export const MODELS: ModelProfile[] = [
     id: "gpt-5-codex",
     label: "Codex",
     rationale:
-      "Reads AGENTS.md before doing any work per OpenAI's Codex docs: one per directory from the repo root down to the working directory, where AGENTS.override.md replaces AGENTS.md, up to 32 KiB combined. Skills load from `.agents/skills/`.",
+      "Reads AGENTS.md before doing any work per OpenAI's Codex docs: one per directory from the repo root down to the working directory, where AGENTS.override.md replaces AGENTS.md, up to 32 KiB combined; it doesn't read CLAUDE.md. Skills load from `.agents/skills/`.",
     sources: [
       "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
       "https://learn.chatgpt.com/docs/build-skills",
@@ -138,7 +140,7 @@ export const MODELS: ModelProfile[] = [
     id: "kimi-cli",
     label: "Kimi Code CLI",
     rationale:
-      "Reads AGENTS.md as its native instruction surface (root or `.kimi-code/AGENTS.md`) per Moonshot's Kimi Code docs, and `/init` generates one. Its docs name no CLAUDE.md fallback, but the check passes on CLAUDE.md too. Skills load from `.agents/skills/`. Runs shell commands step-by-step under approval modes rather than in a sandbox VM, and can dispatch sub-agents such as `explore` with isolated contexts, though since 2.3.2 only when asked (a prompt, AGENTS.md, a skill or a multi-agent mode).",
+      "Reads AGENTS.md as its native instruction surface (root or `.kimi-code/AGENTS.md`) per Moonshot's Kimi Code docs, and `/init` generates one. Its docs name no CLAUDE.md fallback, so only AGENTS.md counts for it. Skills load from `.agents/skills/` or `.kimi-code/skills/`. Runs shell commands step-by-step under approval modes rather than in a sandbox VM, and can dispatch sub-agents such as `explore` with isolated contexts, though since 2.3.2 only when asked (a prompt, AGENTS.md, a skill or a multi-agent mode).",
     sources: [
       "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/customization/agents.md",
       "https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/reference/slash-commands.md",
@@ -169,8 +171,12 @@ export const MODELS: ModelProfile[] = [
     id: "gemini-cli",
     label: "Gemini CLI",
     rationale:
-      "Loads `GEMINI.md` from the global file and from the workspace and its parent directories and sends it with every prompt, per Gemini CLI's docs; one in a subdirectory loads when a tool first touches that directory. AGENTS.md is read only when listed in the `context.fileName` setting. Skills load from `.agents/skills/`.",
-    sources: ["https://geminicli.com/docs/cli/gemini-md/", "https://geminicli.com/docs/cli/skills/"],
+      "Loads `GEMINI.md` from the global file and from the workspace and its parent directories and sends it with every prompt, per Gemini CLI's docs; one in a subdirectory loads when a tool first touches that directory. AGENTS.md is read only when listed in the `context.fileName` setting, and CLAUDE.md not at all. Skills load from `.agents/skills/` or `.gemini/skills/`. Since June 18, 2026 free and Google One users get Antigravity CLI instead, which reads GEMINI.md and AGENTS.md alike.",
+    sources: [
+      "https://geminicli.com/docs/cli/gemini-md/",
+      "https://geminicli.com/docs/cli/skills/",
+      "https://antigravity.google/docs/cli/gcli-migration",
+    ],
     weights: {
       ci: 0.6,
       size: 0.5,
@@ -251,7 +257,7 @@ export const MODELS: ModelProfile[] = [
     id: "pi",
     label: "Pi",
     rationale:
-      "Minimal terminal coding harness. Loads `AGENTS.md` (or `CLAUDE.md`) from its agent directory, the working directory and its parent directories, per Pi's configuration docs, and skills from `.agents/skills/`. It has no built-in sandbox; isolation is left to a container the user runs it in.",
+      "Minimal terminal coding harness. Loads `AGENTS.md` (or `CLAUDE.md`) from its agent directory, the working directory and its parent directories, per Pi's configuration docs, and skills from `.agents/skills/` or `.pi/skills/`. It has no built-in sandbox; isolation is left to a container the user runs it in.",
     sources: [
       "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md",
       "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md",

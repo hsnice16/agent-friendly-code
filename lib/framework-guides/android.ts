@@ -18,7 +18,7 @@ export const ANDROID: FrameworkGuide = {
   // The platform lives on googlesource; Jetpack is the part apps build on that takes GitHub PRs.
   frameworkRepo: "github/androidx/androidx",
   intro:
-    "Agents learned Android builds from AGP 7 and 8, so say you are on AGP 9, where built-in Kotlin and the new DSL are the default. Android Studio's agent reads AGENTS.md from the current directory and every parent, so a module can have its own.",
+    "Agents learned Android builds from AGP 7 and 8, so say if you are on AGP 9, where built-in Kotlin and the new DSL are the default. Android Studio's agent reads AGENTS.md from the current directory and every parent, so a module can have its own.",
   commands: [
     { cmd: "./gradlew assembleDebug", note: "debug APK, signed with the debug key" },
     { cmd: "./gradlew test", note: "local unit tests on the JVM" },

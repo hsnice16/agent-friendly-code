@@ -52,3 +52,10 @@ export function languageExampleLinks(ex: Examples): ExampleLink[] {
 export function frameworkExampleLinks(ex: Examples): ExampleLink[] {
   return examplesByFramework(ex).map((f) => ({ href: frameworkExamplesPath(f.guide.slug), label: f.guide.label }));
 }
+
+// A guide's page is built only above its example minimum, so a related slug may have none.
+export function relatedGuideLinks(ex: Examples, slugs: string[] = []): ExampleLink[] {
+  if (slugs.length === 0) return [];
+  const built = [...languageExampleLinks(ex), ...frameworkExampleLinks(ex)];
+  return slugs.flatMap((s) => built.filter((l) => l.href === languageExamplesPath(s)));
+}

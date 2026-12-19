@@ -74,6 +74,12 @@ export function ModelLeaderboard({ model, view, stats, panel, examples }: Props)
       >
         <BoardKeyStat claudeMd={model === "claude-code"} />
         <BoardIntentBridge model={model} />
+        {/* Half of visitors never scroll to the card below the board. */}
+        <p className="mt-2 mb-0 text-[13.5px]">
+          <IntentLink href="/score" className="arrow-link" event={{ name: "score_nudge_click", page: "model_header" }}>
+            Score your own repo for {label} →
+          </IntentLink>
+        </p>
       </PageHeader>
 
       <h2 className="m-0 mb-3 text-[18px] font-semibold tracking-tight">Top repos for {label}</h2>

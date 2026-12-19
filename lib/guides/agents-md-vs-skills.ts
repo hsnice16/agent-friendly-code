@@ -32,7 +32,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     "AGENTS.md and CLAUDE.md load every session; a SKILL.md loads when a task needs it. What goes in each, the SKILL.md format, and where agents find skills.",
   lead: "AGENTS.md (or CLAUDE.md) is always-on context: every session reads it before work starts. A skill is an on-demand procedure: the agent sees only its name and description until a task matches, then loads the full SKILL.md. Put what every task needs in AGENTS.md, and multi-step procedures only some tasks need in skills.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["AGENTS.md", "Agent Skills", "SKILL.md", "CLAUDE.md", "AI coding agents"],
   sections: [
     {
@@ -41,7 +41,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "When they load. An AGENTS.md is read in full at the start of every session, so every line costs context on every task. A skill is a folder with a `SKILL.md`; the agent carries only its frontmatter `description` until a task fits, then reads the body and any files beside it.",
+          text: "When they load. An AGENTS.md is read in full at the start of every session, so every line costs context on every task. A skill is a folder with a `SKILL.md`; the agent carries only its frontmatter `name` and `description` until a task fits, then reads the body and any files beside it.",
         },
         {
           kind: "p",
@@ -78,7 +78,11 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
               "Rules for one part of the tree, loaded when the agent touches it",
               "`.claude/rules/*.md` with `paths:`, `.github/instructions/*.instructions.md` with `applyTo`, `.cursor/rules/*.mdc` with `globs`",
             ],
-            ["A nested AGENTS.md", "A package's own commands in a monorepo", "`packages/web/AGENTS.md`"],
+            [
+              "A nested AGENTS.md",
+              "A package's own commands in a monorepo",
+              "`packages/web/AGENTS.md` ([how agents find it](/guide/agents-md-monorepo))",
+            ],
           ],
         },
         {
@@ -186,7 +190,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
         },
         {
           kind: "p",
-          text: "Our census of the {{censusRepos}} GitHub repos on the board on {{censusDate}} finds skills under `.agents/skills/` in {{skillsAgentsRepos}} repos and under `.claude/skills/` in {{skillsClaudeRepos}}; only {{skillsBothRepos}} have both. On the scored board, {{skillsRepos}} of {{boardSize}} repos ({{skillsPct}}) have at least one root `.agents/skills/<name>/SKILL.md`.",
+          text: "Our census of the {{censusRepos}} GitHub repos on the board on {{censusDate}} finds skills under `.agents/skills/` in {{skillsAgentsRepos}} repos and under `.claude/skills/` in {{skillsClaudeRepos}}; only {{skillsBothRepos}} have both. On the scored board, {{skillsRepos}} of {{boardSize}} repos ({{skillsPct}}) have at least one root `.agents/skills/<name>/SKILL.md` ([the repos](/report/agent-skills)).",
         },
       ],
     },
@@ -205,7 +209,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
         },
         {
           kind: "p",
-          text: "Moving procedures out is how a long AGENTS.md gets short again. The median AGENTS.md or CLAUDE.md on our board is {{medianChars}} characters; files far past that usually carry procedures that would load more cheaply as skills.",
+          text: "Moving procedures out is how a long AGENTS.md gets short again. The median AGENTS.md or CLAUDE.md on our board is {{medianChars}} characters ([sizes](/report/agents-md-size)); files far past that usually carry procedures that would load more cheaply as skills.",
         },
       ],
     },
@@ -255,6 +259,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
   ],
   related: [
     { href: "/check/agent-skills", label: "Check your agent skills" },
+    { href: "/report/agent-skills", label: "Agent skills in repos" },
     { href: "/check/agents-md", label: "Check your AGENTS.md" },
     { href: guidePath("claude-md"), label: "CLAUDE.md guide" },
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },

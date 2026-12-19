@@ -204,7 +204,11 @@ export function AgentInstructionsView({
             </>
           ) : (
             <p className="mt-3 mb-0 text-[13px]">
-              <IntentLink href={GENERATOR_PATH} className="prose-link">
+              <IntentLink
+                href={GENERATOR_PATH}
+                className="prose-link"
+                event={{ name: "generator_cta_click", page: starterOn === "score" ? "score_starter" : "repo_starter" }}
+              >
                 What to add beside it for Claude Code, Gemini CLI and others
               </IntentLink>
             </p>

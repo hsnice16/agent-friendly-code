@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { CopySnippet } from "@/components/CopySnippet";
 import { ExternalLink } from "@/components/ExternalLink";
 import { FaqSection } from "@/components/FaqSection";
+import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
@@ -65,7 +66,12 @@ export default function SkillPage() {
 
         <p className="mt-3 text-[12.5px] text-muted">
           Then run <code className="text-ink-dim">/agent-friendly</code> (or however your agent runs skills) from the
-          repo&apos;s top folder. You get all {MODELS.length} scores ({agentList()}) whichever agent runs it.
+          repo&apos;s top folder. You get all {MODELS.length} scores ({agentList()}) whichever agent runs it. For a
+          public GitHub repo,{" "}
+          <IntentLink href="/score" className="prose-link">
+            Live Score
+          </IntentLink>{" "}
+          gives the same scores with no install.
         </p>
       </Panel>
 
@@ -83,7 +89,13 @@ export default function SkillPage() {
               <code className="text-ink-dim">package.json</code>, <code className="text-ink-dim">go.mod</code>, a README
               or <code className="text-ink-dim">.git</code>), so the wrong folder can&apos;t quietly score low.
             </li>
-            <li>It runs the same {SIGNALS.length} checks as this site and scores each agent with the same weights.</li>
+            <li>
+              It runs the same{" "}
+              <IntentLink href="/methodology" className="prose-link">
+                {SIGNALS.length} checks
+              </IntentLink>{" "}
+              as this site and scores each agent with the same weights.
+            </li>
             <li>
               It names the agent the repo is best set up for and suggests a model class from the table below. Switching
               models is up to you.

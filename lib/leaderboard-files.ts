@@ -1,7 +1,7 @@
 import { cache } from "react";
 
 import { type AgentsMdExamples, buildAgentsMdExamples } from "./agents-md-examples";
-import { getCheckStats } from "./check-stats";
+import { getCheckStats, getModelPassCounts } from "./check-stats";
 import { listLeaderboardOverall, listSignalFiles } from "./db";
 import { buildModelPanel, type ModelPanel } from "./leaderboard-model-panel";
 import type { ModelProfile } from "./scoring/weights";
@@ -18,7 +18,10 @@ function reposWithFile(name: "AGENTS.md" | "CLAUDE.md"): number {
 }
 
 export function getModelPanel(model: ModelProfile): ModelPanel {
-  return buildModelPanel(model, { countsOf: (id) => getCheckStats(id), claudeMd: reposWithFile("CLAUDE.md") });
+  return buildModelPanel(model, {
+    countsOf: (id) => getModelPassCounts(id, model.id),
+    claudeMd: reposWithFile("CLAUDE.md"),
+  });
 }
 
 export type InstructionFileCount = {

@@ -67,7 +67,7 @@ export default function AgentsMdGeneratorPage() {
         title={PAGE_COPY[PATH].title}
         lead="A free AGENTS.md generator: paste a public GitHub repo URL and, if the repo has no AGENTS.md or CLAUDE.md, its score page drafts a starter AGENTS.md from what the scan finds, ready to copy. No signup. It also gives the one-line CLAUDE.md and the Gemini CLI setting that point those agents at it."
       >
-        <LiveScoreForm />
+        <LiveScoreForm page="generator" />
       </PageHeader>
 
       <div className="grid grid-cols-1 items-stretch gap-3.5 md:grid-cols-2">

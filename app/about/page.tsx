@@ -55,8 +55,8 @@ export default function AboutPage() {
           <ExternalLink href="https://x.com/hsnice16">@hsnice16</ExternalLink>.
         </p>
         <p className="mt-3 mb-0 text-[14.5px] leading-relaxed text-ink-dim">
-          Independent: not tied to Anthropic, OpenAI, Google, Cognition, Anysphere, or any other company whose agent is
-          scored here.
+          Independent: not tied to Anthropic, OpenAI, Google, Cognition, Moonshot AI, the makers of Grok Build, or any
+          other company whose agent is scored here.
         </p>
       </Panel>
 

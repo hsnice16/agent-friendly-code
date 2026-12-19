@@ -161,7 +161,7 @@ export default function AgentsMdContentsPage() {
           </ul>
           <p className={`${PROSE} mt-4 text-[13px]`}>
             Out of the {r.agentsMd} repos whose file is a root AGENTS.md; in {r.agentsMdLinks} of them the AGENTS.md is
-            itself a symlink. When both exist, Claude Code reads only CLAUDE.md unless it imports{" "}
+            itself a symlink. When both exist, Claude Code by default reads only CLAUDE.md unless it imports{" "}
             <code className={CODE}>@AGENTS.md</code>:{" "}
             <IntentLink href={checkSubPath("agents_md", "vs-claude-md")} className="prose-link">
               AGENTS.md vs CLAUDE.md
@@ -283,7 +283,11 @@ export default function AgentsMdContentsPage() {
             <IntentLink href={checkSubPath("agents_md", "examples")} className="prose-link">
               AGENTS.md examples
             </IntentLink>
-            .
+            .{" "}
+            <IntentLink href="/score" className="prose-link" event={{ name: "score_nudge_click", page: "report" }}>
+              Score your repo
+            </IntentLink>{" "}
+            to see what else it lacks.
           </p>
         </Panel>
       </div>

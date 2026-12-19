@@ -9,7 +9,7 @@ export const DEVIN_DESKTOP_RULES: Guide = {
     "Windsurf became Devin Desktop on June 2, 2026. Where rules go now, what still reads .windsurfrules, the trigger frontmatter, and when AGENTS.md is enough.",
   lead: "Windsurf became Devin Desktop on June 2, 2026. Project rules now go in `.devin/rules/*.md`; `.windsurf/rules/` and a root `.windsurfrules` are still read as fallbacks, so nothing you have breaks. For rules your team shares across agents, an AGENTS.md does the same job, and most other agents read it too.",
   published: "2026-11-16",
-  updated: "2026-12-14",
+  updated: "2026-12-19",
   about: ["Windsurf", "Devin Desktop", "Cascade", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -139,7 +139,7 @@ export const DEVIN_DESKTOP_RULES: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Into skills. Workflows were a Cascade feature, and Devin Desktop no longer starts Cascade conversations ([docs](https://docs.devin.ai/desktop/cascade)); Devin Local, which replaced it, uses rules and skills in their place ([docs](https://docs.devin.ai/desktop/devin-desktop-faq#will-i-lose-access-to-anything)). Turn each into a skill, for example in `.agents/skills/`.",
+          text: "Into skills. Devin Desktop still reads workflows, preferring `.devin/workflows/` to `.windsurf/workflows/`, but they were a Cascade feature and it no longer starts Cascade conversations ([docs](https://docs.devin.ai/desktop/cascade)); Devin Local, which replaced it, uses rules and skills in their place ([docs](https://docs.devin.ai/desktop/devin-desktop-faq#will-i-lose-access-to-anything)). Turn each into a skill, for example in `.agents/skills/`.",
         },
       ],
     },

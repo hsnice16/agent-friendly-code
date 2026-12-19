@@ -161,6 +161,10 @@ export const SEEDS: Seed[] = [
     note: "Taviraq — macOS Electron terminal with an AI assistant",
   },
   {
+    url: "https://github.com/real-LiHua/real-LiHua.github.io",
+    note: "real-LiHua.github.io — Astro long-form reading site with WebMCP tools",
+  },
+  {
     url: "https://github.com/bitwarden/clients",
     note: "Bitwarden clients — web vault, browser and desktop apps (Angular)",
   },

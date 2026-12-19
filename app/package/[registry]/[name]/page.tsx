@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -7,10 +8,12 @@ import { HostPill } from "@/components/HostPill";
 import { IntentLink } from "@/components/IntentLink";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { ScoreNumber } from "@/components/ScoreNumber";
+import type { RepoHost } from "@/lib/clients/github";
 import { isRegistry } from "@/lib/clients/registries";
+import { SUPPORTED_HOSTS } from "@/lib/live-score/supported";
 import { lookupPackage } from "@/lib/package-lookup";
 import { PACKAGE_PATH, packagePath } from "@/lib/utils/package-path";
-import { repoPath } from "@/lib/utils/repo-path";
+import { liveScorePath, repoPath } from "@/lib/utils/repo-path";
 import { DEFAULT_OG_IMAGE, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/version";
 
 // Metadata and the page both need the answer; one registry call serves both.
@@ -117,17 +120,20 @@ export default async function Page({ params }: { params: Promise<{ registry: str
               <strong className="break-all text-ink">
                 {result.repo.host}/{result.repo.owner}/{result.repo.name}
               </strong>
-              , but we haven&apos;t scored that repo yet.
+              , but that repo isn&apos;t on the leaderboard yet.
             </p>
 
-            <a
-              target="_blank"
-              href={result.contact_url}
-              rel="noopener noreferrer"
-              className="mt-4 btn-secondary btn-sm"
-            >
-              Ask us to score it <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
-            </a>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {/* No prefetch: the target scores the repo through host API calls. */}
+              {SUPPORTED_HOSTS.includes(result.repo.host as RepoHost) && (
+                <Link href={liveScorePath(result.repo)} prefetch={false} className="btn-primary btn-sm">
+                  Score it now
+                </Link>
+              )}
+              <a target="_blank" href={result.contact_url} rel="noopener noreferrer" className="btn-secondary btn-sm">
+                Ask us to add it <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+              </a>
+            </div>
           </Panel>
         </div>
       )}

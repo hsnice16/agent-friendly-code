@@ -53,7 +53,14 @@ export type AlternativeRow = {
 };
 
 /** A signal_result row; matched_path is NULL where SignalResult has no matchedPath. */
-export type SignalResultRow = { id: string; label: string; pass: number; detail: string; matchedPath: string | null };
+export type SignalResultRow = {
+  id: string;
+  label: string;
+  pass: number;
+  detail: string;
+  matchedPath: string | null;
+  byModel: string | null;
+};
 
 export type SignalPassRate = { id: string; label: string; rate: number };
 

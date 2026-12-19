@@ -14,7 +14,7 @@ const BRIDGE: Partial<Record<ModelId, ReactNode>> = {
   "claude-code": (
     <>
       This ranks open-source projects set up for Claude Code, not Claude Code plugins. Looking for skills? See{" "}
-      <IntentLink href="/skill" className="prose-link">
+      <IntentLink href="/skill" className="prose-link" event={{ name: "skill_cta_click", page: "model" }}>
         our agent skill
       </IntentLink>{" "}
       and{" "}

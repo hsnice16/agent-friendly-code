@@ -6,12 +6,9 @@ import { APP_URL } from "@/lib/version";
 // by crawlers we already admit, so allowing them costs no requests.
 const AI_ANSWER_BOTS = [
   "YouBot",
-  "Claude-User",
-  "ChatGPT-User",
   "DuckAssistBot",
   "OAI-SearchBot",
   "PerplexityBot",
-  "Perplexity-User",
   "Claude-SearchBot",
   "Google-Extended",
   "Applebot-Extended",
@@ -51,7 +48,18 @@ const DISALLOW = ["/api/", "/score/", "/og/score/", "/*?_rsc=", "/*&_rsc="];
 // A shared Live Score link is only worth sharing with its card, and these
 // unfurlers obey robots.txt: a Disallow leaves the post with a bare URL. They
 // fetch only what someone pasted, so /score/ costs nothing to open to them.
-const LINK_PREVIEW = ["Twitterbot", "LinkedInBot", "facebookexternalhit", "Discordbot", "TelegramBot", "WhatsApp"];
+// An assistant's user fetcher is the same case: a pasted Live Score link it may not open goes uncited.
+const LINK_PREVIEW = [
+  "Claude-User",
+  "ChatGPT-User",
+  "Perplexity-User",
+  "Twitterbot",
+  "LinkedInBot",
+  "facebookexternalhit",
+  "Discordbot",
+  "TelegramBot",
+  "WhatsApp",
+];
 const PREVIEW_DISALLOW = DISALLOW.filter((path) => path !== "/score/" && path !== "/og/score/");
 
 // The home Dataset's `distribution.contentUrl`; the longer rule beats `/api/`.

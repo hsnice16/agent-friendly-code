@@ -4,6 +4,7 @@ import { CodeText } from "@/components/CodeText";
 import { ExternalLink } from "@/components/ExternalLink";
 import { FaqSection } from "@/components/FaqSection";
 import { IntentLink } from "@/components/IntentLink";
+import { LiveScoreNudge } from "@/components/LiveScoreNudge";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { weightsChangedText } from "@/lib/changelog";
@@ -73,7 +74,8 @@ improvement     = closing a gap unlocks  (1 - pass) × weight / Σweight × 100 
             <code className="font-mono text-[12.5px] text-ink">0</code> to{" "}
             <code className="font-mono text-[12.5px] text-ink">1</code>, so a check can pass in part: a short README
             gets <code className="font-mono text-[12.5px] text-ink">0.3</code>, a long one{" "}
-            <code className="font-mono text-[12.5px] text-ink">1.0</code>.
+            <code className="font-mono text-[12.5px] text-ink">1.0</code>. For the instructions file and skills, each
+            agent's pass counts only the files its docs say it reads: a CLAUDE.md earns nothing from Codex.
           </p>
         </Panel>
       </div>
@@ -188,6 +190,7 @@ improvement     = closing a gap unlocks  (1 - pass) × weight / Σweight × 100 
       <div className="mt-3.5">
         <FaqSection heading="Questions" items={METHODOLOGY_FAQ} />
       </div>
+      <LiveScoreNudge page="methodology" title="See these checks run on your repo" className="mt-5" />
     </>
   );
 }

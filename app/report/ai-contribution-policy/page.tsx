@@ -162,7 +162,11 @@ export default function AiPolicyReportPage() {
             <li>Disclose the tool and how much it did, in the place the policy names.</li>
             <li>Understand every line, run the tests yourself, and answer review questions in your own words.</li>
             <li>
-              Point the agent at the repo&apos;s AGENTS.md, so it follows the project&apos;s conventions from the start.
+              Point the agent at the repo&apos;s{" "}
+              <IntentLink href={checkPath("agents_md")} className="prose-link">
+                AGENTS.md
+              </IntentLink>
+              , so it follows the project&apos;s conventions from the start.
             </li>
           </ol>
           <p className={`${PROSE} mt-3`}>

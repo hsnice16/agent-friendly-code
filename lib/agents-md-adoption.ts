@@ -42,7 +42,7 @@ export type AdoptionSeries = { minRepos: number; points: AdoptionPoint[]; cohort
 /** What the chart, table, report and its JSON-LD call each series; the CSV keeps its own column keys. */
 export const SERIES_LABEL = {
   agentsMd: "AGENTS.md",
-  claudeMd: "CLAUDE.md, no AGENTS.md",
+  claudeMd: "Root CLAUDE.md, no AGENTS.md",
   withFile: "Any instructions file",
 } as const;
 

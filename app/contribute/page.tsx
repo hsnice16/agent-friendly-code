@@ -163,9 +163,12 @@ export default function ContributePage() {
               welcoming a community is or how fast it reviews.
             </li>
             <li>
-              Agent file means the non-empty AGENTS.md or CLAUDE.md our check found, at the root or in .claude/. Dev
-              setup means a Makefile, devcontainer, Docker file or similar. Pre-commit means a pre-commit, husky or
-              lefthook config.
+              Agent file means the non-empty{" "}
+              <IntentLink href={checkPath("agents_md")} className="prose-link">
+                AGENTS.md or CLAUDE.md
+              </IntentLink>{" "}
+              our check found, at the root or in .claude/. Dev setup means a Makefile, devcontainer, Docker file or
+              similar. Pre-commit means a pre-commit, husky, lefthook or similar hook config.
             </li>
             <li>
               Languages get a section once {LANGUAGE_AGENTS_MIN_REPOS} repos on the board use them. Our own repos are

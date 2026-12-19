@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import type { BestExample } from "@/lib/agents-md-examples-best";
 import { compactStars, formatDate, hostLabel } from "@/lib/utils/format";
 import { repoPath } from "@/lib/utils/repo-path";
 
 import { CopySnippet } from "./CopySnippet";
 import { ExternalLink } from "./ExternalLink";
+import { IntentLink } from "./IntentLink";
 import { LINK } from "./link-class";
 import { Panel, PanelHeading } from "./Panel";
 
@@ -19,9 +18,9 @@ export function BestAgentsMdExample({ best, language }: { best: BestExample; lan
         A real {language} {row.file} to start from
       </PanelHeading>
       <p className="m-0 mb-3 text-[14.5px] leading-relaxed text-ink-dim">
-        <Link href={repoPath(row)} className={LINK}>
+        <IntentLink href={repoPath(row)} className={LINK}>
           {row.owner}/{row.name}
-        </Link>{" "}
+        </IntentLink>{" "}
         <span className="text-muted">
           ({compactStars(row.stars)}, scores {Math.round(row.score ?? 0)})
         </span>

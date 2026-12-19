@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CodeText } from "@/components/CodeText";
 import { ExternalLink } from "@/components/ExternalLink";
 import { FaqSection } from "@/components/FaqSection";
+import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { LINK } from "@/components/link-class";
@@ -199,7 +200,8 @@ export default async function AgentsMdVsClaudeMdPage({ params }: { params: Promi
             <IntentLink href={checkPath(SIGNAL_ID)} className="prose-link">
               AGENTS.md check
             </IntentLink>{" "}
-            passes either name; the choice only changes which agents find it.{" "}
+            passes either name, but each agent's score counts only a file it reads: a CLAUDE.md alone earns nothing from
+            Codex, Gemini CLI or Kimi Code CLI.{" "}
             <IntentLink href={checkSubPath(SIGNAL_ID, "examples")} className="prose-link">
               Read both kinds
             </IntentLink>{" "}
@@ -220,6 +222,7 @@ export default async function AgentsMdVsClaudeMdPage({ params }: { params: Promi
       <div className="mt-3.5">
         <FaqSection heading="Questions people ask" items={VS_CLAUDE_MD_FAQ} />
       </div>
+      <GeneratorCallout page="vs" className="mt-3.5" />
 
       <p className="mt-5 mb-0 text-[13px] text-muted">
         From the docs:{" "}

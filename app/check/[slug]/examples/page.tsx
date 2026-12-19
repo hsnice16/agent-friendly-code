@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 
 import { AgentsMdExampleTable } from "@/components/AgentsMdExampleTable";
 import { CheckRepoList } from "@/components/CheckRepoList";
-import { CodeText } from "@/components/CodeText";
 import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
+import { LinkedText } from "@/components/LinkedText";
 import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
@@ -121,8 +121,8 @@ export default async function AgentsMdExamplesPage({ params }: { params: Promise
         title={`AGENTS.md examples from ${ex.rows.length} open source repos`}
         lead={
           <>
-            {ex.rows.length} of {ex.boardSize} leaderboard repos have an AGENTS.md or CLAUDE.md at the root, and{" "}
-            {ex.passing} are long enough (800+ characters) to pass the{" "}
+            {ex.rows.length} of {ex.boardSize} leaderboard repos have an AGENTS.md or CLAUDE.md, and {ex.passing} are
+            long enough (800+ characters) to pass the{" "}
             <IntentLink href={checkPath(SIGNAL_ID)} className="prose-link">
               AGENTS.md check
             </IntentLink>{" "}
@@ -215,15 +215,16 @@ export default async function AgentsMdExamplesPage({ params }: { params: Promise
             ))}
           </ul>
           <p className={PROSE}>
-            The check reads the first of AGENTS.md, CLAUDE.md and AGENT.md with content, so a repo with both counts
-            under AGENTS.md unless its AGENTS.md is empty. Either name passes.{" "}
+            The check reads the first with content of AGENTS.md, CLAUDE.md and AGENT.md at the root, then
+            .claude/CLAUDE.md and .claude/AGENTS.md, so a repo with both counts under AGENTS.md unless its AGENTS.md is
+            empty. Any of these names passes.{" "}
             <IntentLink href={checkSubPath(SIGNAL_ID, "vs-claude-md")} className="prose-link">
               Which one to use
             </IntentLink>
             .
           </p>
           <p className={`${PROSE} mt-3`}>
-            <CodeText text={CHECK_CONTENT[SIGNAL_ID].why} />
+            <LinkedText text={CHECK_CONTENT[SIGNAL_ID].why} />
           </p>
           <p className="mt-3 mb-1.5 text-[13px] text-muted">The weight each agent gives this check:</p>
           <ul className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 text-[14px] text-ink-dim sm:grid-cols-3">

@@ -17,8 +17,6 @@ const MAX_BLOB_LOOKUPS = 200;
 // One past PATH_MAX, so an over-long target still fails to link as it did uncapped.
 const MAX_LINK_TARGET_BYTES = 4097;
 
-type Materialized = { sha: string; entries: number };
-
 // The only thing standing between an attacker-chosen path and the filesystem.
 export function safeAbsolute(dest: string, path: string): string | null {
   if (!path || path.startsWith("/") || path.split("/").includes("..")) return null;
@@ -170,7 +168,7 @@ export async function materialize(
   ref: string,
   dest: string,
   deadline?: AbortSignal,
-): Promise<Materialized> {
+): Promise<void> {
   const token = hostToken(host);
   const headers = requestHeaders(host, token);
   const entries = await listTree(host, owner, name, ref, token, deadline);
@@ -198,6 +196,4 @@ export async function materialize(
 
   const placeholders = await linkTargets(host, owner, name, ref, dest, symlinks, headers, deadline);
   await fetchContent(host, owner, name, ref, dest, headers, placeholders, deadline);
-
-  return { sha: ref, entries: entries.length };
 }

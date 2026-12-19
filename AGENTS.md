@@ -37,7 +37,7 @@ Set `RANK_DB_PATH` to work on a copy of the database; `data/rank.db` is rewritte
 ## Layout
 
 ```text
-app/          routes: pages, API (app/api), OG cards (app/og, one route per page path), CSV and Atom routes, robots.ts, sitemap.ts, llms.txt
+app/          routes: pages, API (app/api), OG cards (app/og, one route per page path), CSV and Atom routes, robots.ts, sitemap.ts, llms.txt, llms-full.txt (guide and check text, built from their content)
 components/   presentational React components
 lib/
   scoring/    signals (one file each, plus shared helpers), weights.ts (MODELS), scorer.ts — pure, vendored by the siblings
@@ -86,7 +86,7 @@ data/agents-md-contents.json  what each board AGENTS.md / CLAUDE.md contains, de
 - **A signal that reads a file's contents** adds it to `lib/live-score/content-files.ts` (`NEAR_CONTENT_CANDIDATES` if it is read one folder down too). Live Score fetches only those, and scores any other file as empty.
 - **An empty AGENTS.md / CLAUDE.md** (`agents_md` pass 0.2) does not count as having one wherever a share is shown.
 - **Copy that names a leading repo** picks it with `boardLeader` (`leaderboard-meta.ts`), which skips repos under `LEAD_MIN_STARS`, and words it with `leaderSentence` (`LeaderClause` in page leads).
-- **Analytics.** GA and Clarity load only when `location.host` is `APP_HOST`, so `bun run dev`, `next start` and previews send nothing.
+- **Analytics.** GA and Clarity load only when `location.host` is `APP_HOST`, so `bun run dev`, `next start` and previews send nothing. Events are typed in `lib/analytics-events.ts`; a call to action sends one through `IntentLink`'s `event` (or `TrackedLink`), and says where it sits in `page`, a param GA already reports. A new param needs a custom dimension in GA first.
 - **Browser storage.** A `"use client"` component may use `localStorage` (no accounts), through a `lib/` helper (`live-score/recents.ts`, `release-notice.ts`, `analytics-consent.ts`) wrapped in try/catch, read after mount so server HTML matches.
 - **Tailwind utilities and `@theme` tokens**; no hex in JSX, no static inline styles, no `@apply`. A class string repeated in 3+ components, or many times on one page, may become a plain-CSS `@utility` in `globals.css` (`card`, `pill`, `check-row`…): in a server component every class string ships twice per page, in the HTML and the RSC payload.
 - **Shared UI.** Every page opens with `PageHeader` (breadcrumbs on sub-pages; `updated` shows the byline and must equal the JSON-LD `dateModified` and the sitemap `lastmod`, all from one helper (`lib/page-dates.ts`; `guideModified` for guides): the later of the page's copy date and what it lists, never a board-wide count. Editing a page's prose means bumping its copy date: `COPY` there, `CHECK_CONTENT[id].updated`, the guide's `updated` or the sitemap's `*_UPDATED`). Controls use the `btn-primary` / `btn-secondary` / `field` utilities (`btn-sm` beside text or inside a card), data tables `table-wrap` + `data-table`, FAQs `FaqSection` (visible questions and FAQPage JSON-LD from one list, which Google needs to match), tags `chip`, standalone "X →" links `arrow-link`. Panel tones have fixed meanings (`Panel.tsx`), and a toned `PanelHeading` takes an `icon` (a CSS-mask utility in `globals.css`); a new variant is a new shared style, not a one-off.
@@ -113,7 +113,7 @@ Both siblings release the same major. `SIBLING_VERSION` in `lib/version.ts` buil
 
 ## Adding a signal
 
-1. Add `lib/scoring/signals/<kebab-id>.ts` implementing `Signal` (with `improveSuggestion`), using the `helpers.ts` / `nearby.ts` resolvers. A file it reads the contents of goes in `lib/live-score/content-files.ts`.
+1. Add `lib/scoring/signals/<kebab-id>.ts` implementing `Signal` (with `improveSuggestion`), using the `helpers.ts` / `nearby.ts` resolvers. A file it reads the contents of goes in `lib/live-score/content-files.ts`. Where agents read different files for it, grade each agent on its own in `byModel` (and `modelSuggestion`), as `agents-md.ts` and `agent-skills.ts` do; the scorer and the stored `signal_result.by_model` carry it.
 2. Register it in `SIGNALS` (`signals/index.ts`) and give it a weight in **every** model in `weights.ts` (missing means 0).
 3. Copy its label and fix text into `SIGNAL_TEXT` (`lib/signal-text.ts`; `tests/signal-text.test.ts` fails until they match). Write its `/check/<slug>` prose in `lib/check-content/`, and its panel headings in `questions.ts` there. Its `scoring` lines restate the signal's thresholds by hand; keep them in step.
 4. Update the hard-coded signal count in `README.md` and the count and list in `app/methodology/faq.ts`.

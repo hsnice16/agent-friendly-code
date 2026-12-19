@@ -52,7 +52,12 @@ function signalDiffs(clone: ReturnType<typeof scoreRepo>, live: ReturnType<typeo
       lines.push(`    signal order differs at ${i}`);
       continue;
     }
-    if (Math.abs(s.pass - t.pass) > 0.0001 || s.detail !== t.detail || s.matchedPath !== t.matchedPath) {
+    if (
+      Math.abs(s.pass - t.pass) > 0.0001 ||
+      s.detail !== t.detail ||
+      s.matchedPath !== t.matchedPath ||
+      JSON.stringify(s.byModel ?? {}) !== JSON.stringify(t.byModel ?? {})
+    ) {
       lines.push(`    ${s.id}: clone=${s.pass} "${s.detail}" | live=${t.pass} "${t.detail}"`);
     }
   }

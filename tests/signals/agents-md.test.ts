@@ -113,4 +113,34 @@ describe("agentsMd signal", () => {
     fixture = makeFixture({ "AGENTS.md/x": "", "CLAUDE.md/y": "" });
     assert.equal(agentsMd.check(fixture).pass, 0);
   });
+  describe("per agent", () => {
+    const full = "x".repeat(900);
+
+    test("CLAUDE.md alone: no credit for the agents that read only AGENTS.md", () => {
+      fixture = makeFixture({ "CLAUDE.md": full });
+      const r = agentsMd.check(fixture);
+      assert.equal(r.pass, 1);
+      assert.deepEqual(r.byModel, { "gpt-5-codex": 0, "kimi-cli": 0, "gemini-cli": 0 });
+    });
+
+    test("AGENTS.md alone: every agent reads it", () => {
+      fixture = makeFixture({ "AGENTS.md": full });
+      assert.equal(agentsMd.check(fixture).byModel, undefined);
+    });
+
+    test("a thin CLAUDE.md beside a full AGENTS.md is what Claude Code reads", () => {
+      fixture = makeFixture({ "AGENTS.md": full, "CLAUDE.md": "See AGENTS.md" });
+      assert.deepEqual(agentsMd.check(fixture).byModel, { "claude-code": 0.5 });
+    });
+
+    test("CLAUDE.md that imports @AGENTS.md gives Claude Code its content", () => {
+      fixture = makeFixture({ "AGENTS.md": full, "CLAUDE.md": "@AGENTS.md\n" });
+      assert.equal(agentsMd.check(fixture).byModel, undefined);
+    });
+
+    test("AGENTS.override.md counts for Codex only; .kimi-code/AGENTS.md for Kimi only", () => {
+      fixture = makeFixture({ "AGENTS.override.md": full, ".kimi-code/AGENTS.md": full });
+      assert.deepEqual(agentsMd.check(fixture).byModel, { "gpt-5-codex": 1, "kimi-cli": 1 });
+    });
+  });
 });

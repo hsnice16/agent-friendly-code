@@ -1,12 +1,11 @@
 "use client";
 
 // Client: see AGENTS.md → Conventions.
-import Link from "next/link";
-
 import { badgeMarkdown } from "@/lib/utils/badge";
 
 import { BadgePreview } from "./BadgePreview";
 import { CopyButton } from "./CopyButton";
+import { IntentLink } from "./IntentLink";
 import { Panel, PanelHeading } from "./Panel";
 
 type Props = {
@@ -58,9 +57,13 @@ export function RepoAddOns({ host, owner, name, appUrl, repoPagePath, score, pag
             <h3 className={CARD_TITLE}>GitHub Action</h3>
             <p className={CARD_TEXT}>Comments on each pull request with how the score changed.</p>
             <div className="mt-auto pt-3">
-              <Link href="/action" className="btn-secondary btn-sm">
+              <IntentLink
+                href="/action"
+                className="btn-secondary btn-sm"
+                event={{ name: "action_cta_click", page: page === "repo" ? "repo" : "score" }}
+              >
                 Set it up →
-              </Link>
+              </IntentLink>
             </div>
           </li>
         )}

@@ -61,7 +61,11 @@ export default function AgentsMdReportPage() {
               As of {asOf}, {last.agentsMd} of the {last.repos} popular open source repos we track (
               {percent(last.agentsMd, last.repos)}) have an AGENTS.md.
             </strong>{" "}
-            Empty files don&apos;t count.
+            Empty files don&apos;t count.{" "}
+            <IntentLink href="/score" className="prose-link" event={{ name: "score_nudge_click", page: "report" }}>
+              Check your repo
+            </IntentLink>
+            .
           </>
         }
         updated={last.date}

@@ -134,7 +134,7 @@ export const COMPANION_FILES: CompanionFile[] = [
   },
   {
     agent: "GitHub Copilot",
-    note: "Its cloud agent, code review on github.com, CLI and VS Code read AGENTS.md. Add a short `.github/copilot-instructions.md` for Chat elsewhere.",
+    note: "Its cloud agent, code review on github.com, the CLI and Chat in VS Code read AGENTS.md. Add a short `.github/copilot-instructions.md` for the rest.",
     source: "https://docs.github.com/en/copilot/reference/custom-instructions-support",
   },
   {

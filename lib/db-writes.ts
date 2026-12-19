@@ -1,6 +1,6 @@
 import { db, noteWrite } from "./db-connection";
 import { BY_NAME } from "./db-repos";
-import { ensureIndexes, ensureRepoAbout, ensureRepoAlias } from "./db-schema";
+import { ensureIndexes, ensureRepoAbout, ensureRepoAlias, ensureSignalByModel } from "./db-schema";
 import type { ModelScore } from "./scoring/scorer";
 import type { SignalResult } from "./scoring/signals";
 import type { RepoRow, SeedTarget } from "./types/db";
@@ -22,6 +22,7 @@ export function saveScoredRepo(args: {
   about?: { description: string | null; topics: string[] };
 }): number {
   ensureRepoAbout(db);
+  ensureSignalByModel(db);
   ensureIndexes(db);
   const now = Math.floor(Date.now() / 1000);
   const tx = db.transaction(() => {
@@ -72,10 +73,11 @@ export function saveScoredRepo(args: {
     }
 
     const insertSignal = db.prepare(
-      "INSERT INTO signal_result (repo_id, signal_id, label, pass, detail, matched_path) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO signal_result (repo_id, signal_id, label, pass, detail, matched_path, by_model) VALUES (?, ?, ?, ?, ?, ?, ?)",
     );
     for (const s of args.signals) {
-      insertSignal.run(repoId, s.id, s.label, s.pass, s.detail, s.matchedPath ?? null);
+      const byModel = s.byModel ? JSON.stringify(s.byModel) : null;
+      insertSignal.run(repoId, s.id, s.label, s.pass, s.detail, s.matchedPath ?? null, byModel);
     }
 
     return repoId;

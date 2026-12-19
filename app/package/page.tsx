@@ -67,9 +67,9 @@ export default function PackageIndexPage() {
         <Panel>
           <PanelHeading>What if a package has no score yet?</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
-            The page shows the source repo we found and links a{" "}
-            <strong className="text-ink">ready-made GitHub issue</strong> asking us to score it. If the package lists no
-            source link we can read, the issue asks you for one.
+            The page shows the source repo we found, a button to score it now if it is on GitHub, and a{" "}
+            <strong className="text-ink">ready-made GitHub issue</strong> asking us to add it to the leaderboard. If the
+            package lists no source link we can read, the issue asks you for one.
           </p>
         </Panel>
       </div>

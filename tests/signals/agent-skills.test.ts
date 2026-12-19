@@ -40,8 +40,34 @@ describe("agentSkills signal", () => {
     assert.equal(agentSkills.check(fixture).pass, 0);
   });
 
-  test("Claude Code's .claude/skills is not .agents/skills", () => {
+  test("Claude Code's .claude/skills is not .agents/skills, but counts for the agents that read it", () => {
     fixture = makeFixture({ ".claude/skills/release/SKILL.md": "x" });
-    assert.equal(agentSkills.check(fixture).pass, 0);
+    const r = agentSkills.check(fixture);
+    assert.equal(r.pass, 0);
+    assert.deepEqual(r.byModel, { "claude-code": 1, cursor: 1, devin: 1 });
+  });
+
+  test(".agents/skills counts for every agent that reads it, not for Claude Code", () => {
+    fixture = makeFixture({ ".agents/skills/release/SKILL.md": "x" });
+    const r = agentSkills.check(fixture);
+    assert.equal(r.pass, 1);
+    assert.deepEqual(r.byModel, { "claude-code": 0 });
+  });
+
+  test("an agent's own folder counts only for it", () => {
+    fixture = makeFixture({ ".pi/skills/release/SKILL.md": "x", ".kimi-code/skills/deploy.md": "x" });
+    const r = agentSkills.check(fixture);
+    assert.equal(r.pass, 0);
+    assert.deepEqual(r.byModel, { "kimi-cli": 1, pi: 1 });
+  });
+
+  test("a bare .md counts only in a folder that takes one", () => {
+    fixture = makeFixture({ ".pi/skills/release.md": "x", ".openhands/microagents/repo.md": "x" });
+    assert.deepEqual(agentSkills.check(fixture).byModel, { openhands: 1 });
+  });
+
+  test("no skills anywhere: no per-agent results", () => {
+    fixture = makeFixture({ "README.md": "x" });
+    assert.equal(agentSkills.check(fixture).byModel, undefined);
   });
 });

@@ -92,7 +92,7 @@ export function GET(): Response {
 
 > ${APP_DESCRIPTION}
 
-Every score comes from ${SIGNALS.length} file checks, listed below; no agent is run. Each AI coding agent weighs the checks by what its own docs say it reads, so one repository can score differently per agent.
+Every score comes from ${SIGNALS.length} file checks, listed below; no agent is run. Each AI coding agent weighs the checks by what its own docs say it reads, so one repository can score differently per agent. The full text of every guide and check is in [llms-full.txt](${APP_URL}/llms-full.txt).
 
 ${keyFacts()}
 

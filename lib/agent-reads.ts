@@ -40,11 +40,18 @@ export const AGENT_READS: Record<ModelId, AgentReads> = {
     note: "Reads AGENTS.md before any work, one per directory from the repo root down to the working directory, up to 32 KiB combined; AGENTS.override.md replaces the AGENTS.md beside it.",
   },
   cursor: {
-    files: [".cursor/rules/*.mdc", "AGENTS.md", "CLAUDE.md", ".agents/skills/", ".cursor/skills/", ".claude/skills/"],
+    files: [
+      ".cursor/rules/*.mdc",
+      "AGENTS.md",
+      "CLAUDE.md",
+      ".agents/skills/",
+      ".cursor/skills/",
+      ".claude/skills/",
+      ".codex/skills/",
+    ],
     agentsMd: "always",
     claudeMd: true,
-    note: "Project rules are `.mdc` files in `.cursor/rules/`, subfolders included; a plain `.md` there is ignored. AGENTS.md is read at the root and in subdirectories, combined, the more specific winning. CLAUDE.md is read the same way; the docs describe one at the root. A root `.cursorrules` is legacy and will be deprecated. The terminal UI reads no `.mdc`: only `.md` rules in `.grok/rules/`, `.cursor/rules/` or `.claude/rules/`.",
-    sources: ["https://docs.grok.com/build/agents-window/help/customization/rules"],
+    note: "Project rules are `.mdc` files in `.cursor/rules/`, subfolders included; a plain `.md` there is ignored. AGENTS.md is read at the root and in subdirectories, combined, the more specific winning. CLAUDE.md is read the same way; the docs describe one at the root. A root `.cursorrules` is legacy and will be deprecated. The terminal UI reads `.md` rules in `.grok/rules/`, `.cursor/rules/` and `.claude/rules/`, and only the `.mdc` files directly in `.cursor/rules/`, not its subfolders.",
   },
   devin: {
     files: [

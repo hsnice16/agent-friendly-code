@@ -1,4 +1,5 @@
 import { db } from "./db-connection";
+import { byModelSql } from "./db-stats";
 import type { SignalResult } from "./scoring/signals";
 import type {
   LeaderboardOptions,
@@ -79,9 +80,13 @@ export function getModelScores(repoId: number): ModelScoreRow[] {
 export function getSignalResults(repoId: number): SignalResult[] {
   const rows = db
     .prepare(
-      `SELECT signal_id AS id, label, pass, detail, matched_path AS matchedPath
+      `SELECT signal_id AS id, label, pass, detail, matched_path AS matchedPath, ${byModelSql()} AS byModel
          FROM signal_result WHERE repo_id = ?`,
     )
     .all(repoId) as SignalResultRow[];
-  return rows.map((r) => ({ ...r, matchedPath: r.matchedPath ?? undefined }));
+  return rows.map(({ byModel, ...r }) => ({
+    ...r,
+    matchedPath: r.matchedPath ?? undefined,
+    ...(byModel ? { byModel: JSON.parse(byModel) as Record<string, number> } : {}),
+  }));
 }

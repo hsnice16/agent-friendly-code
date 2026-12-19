@@ -54,7 +54,7 @@ export const SKILL_FAQ = [
   },
   {
     q: "How do I pin a version?",
-    a: "Add '#<tag>' to the install command: '#v0' follows the latest 0.x release, '#v0.1.0' stays on that version. It's '#', not '@', because '@' picks a skill by name.",
+    a: "Add '#<tag>' to the install command: '#v0' follows the latest 0.x release, '#v0.1.0' stays on that version. Use '#': after '@', 'v0' would be read as a skill name.",
   },
 ];
 

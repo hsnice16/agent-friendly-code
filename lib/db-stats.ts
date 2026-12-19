@@ -12,9 +12,22 @@ export function getSignalPassRates(repoIds: number[]): SignalPassRate[] {
     .all(...repoIds) as SignalPassRate[];
 }
 
-export function listSignalPasses(signalId: string): { repoId: number; pass: number }[] {
-  const sql = "SELECT repo_id AS repoId, pass FROM signal_result WHERE signal_id = ?";
-  return db.prepare(sql).all(signalId) as { repoId: number; pass: number }[];
+// A database not rescored since by_model was added has no column for it yet.
+// Only a hit is kept: a write in this process may add the column later.
+let byModelColumn = false;
+export function byModelSql(): string {
+  byModelColumn ||= !!db.prepare("SELECT 1 FROM pragma_table_info('signal_result') WHERE name = 'by_model'").get();
+  return byModelColumn ? "by_model" : "NULL";
+}
+
+/** With `modelId`, the pass that agent gets, where it reads other files than the shared check. */
+export function listSignalPasses(signalId: string, modelId?: string): { repoId: number; pass: number }[] {
+  const sql = `SELECT repo_id AS repoId, pass, ${byModelSql()} AS byModel FROM signal_result WHERE signal_id = ?`;
+  const rows = db.prepare(sql).all(signalId) as { repoId: number; pass: number; byModel: string | null }[];
+  return rows.map(({ repoId, pass, byModel }) => ({
+    repoId,
+    pass: (modelId && byModel ? (JSON.parse(byModel) as Record<string, number>)[modelId] : undefined) ?? pass,
+  }));
 }
 
 export function listSignalFiles(signalId: string): SignalFile[] {

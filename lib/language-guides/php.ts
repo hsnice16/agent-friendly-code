@@ -2,7 +2,7 @@ import type { LanguageGuide } from "../framework-guides/types";
 
 export const PHP: LanguageGuide = {
   slug: "php",
-  updated: "2026-12-07",
+  updated: "2026-12-19",
   label: "PHP",
   intro:
     "Composer runs everything, so say which PHP versions you target, which namespaces the autoloader maps to which directories, and which `composer.json` scripts are your checks.",
@@ -38,7 +38,7 @@ export const PHP: LanguageGuide = {
     "https://getcomposer.org/doc/03-cli.md",
     "https://getcomposer.org/doc/04-schema.md",
     "https://getcomposer.org/doc/06-config.md",
-    "https://docs.phpunit.de/en/12.4/textui.html",
+    "https://docs.phpunit.de/en/13.5/textui.html",
     "https://cs.symfony.com/doc/usage.html",
   ],
 };
