@@ -201,6 +201,7 @@
     "https://github.com/rails/rails": {"agentsMd":["2026-05-08","2026-05-08"]},
     "https://github.com/ray-project/ray": {"agentsMd":["2026-04-24","2026-07-14","2026-07-10"]},
     "https://github.com/react/react": {"claudeMd":["2026-04-24","2026-04-24"]},
+    "https://github.com/real-lihua/real-lihua.github.io": {"agentsMd":["2026-12-19","2026-12-19"],"geminiMd":["2026-12-19","2026-12-19"],"agentSkills":["2026-12-19","2026-12-19"]},
     "https://github.com/redpanda-data/redpanda": {"claudeMd":["2026-06-17","2026-06-17"]},
     "https://github.com/remix-run/react-router": {"agentsMd":["2026-04-24","2026-04-24"],"agentSkills":["2026-10-24","2026-10-24"]},
     "https://github.com/risingwavelabs/risingwave": {"agentsMd":["2026-06-17","2026-06-17"],"agentSkills":["2026-10-24","2026-10-24"]},
