@@ -32,7 +32,7 @@
     "better-sqlite3": "12.9.0",
     "ignore": "7.0.5",
     "next": "16.5.2",
-    "react": "19.2.5",
+    "react": "19.3.1",
     "react-dom": "19.2.5"
   },
   "devDependencies": {
@@ -40,7 +40,7 @@
     "@tailwindcss/postcss": "4.2.4",
     "@types/better-sqlite3": "7.6.13",
     "@types/node": "25.6.0",
-    "@types/react": "19.2.14",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.2.3",
     "lefthook": "2.1.6",
     "postcss": "8.5.28",
