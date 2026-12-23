@@ -14,7 +14,15 @@ import { MODELS } from "@/lib/scoring/weights";
 import { PUBLISHER_JSON_LD } from "@/lib/site-json-ld";
 import { CLAUDE_HOOK_SNIPPET, CODEX_HOOK_SNIPPET, SCORE_BANDS, SKILL_FAQ } from "@/lib/skill-content";
 import { agentList } from "@/lib/utils/agent-list";
-import { ACTION_REPO_URL, APP_URL, SKILL_INSTALL_CMD, SKILL_LISTING_URL, SKILL_REPO_URL } from "@/lib/version";
+import {
+  ACTION_REPO_URL,
+  APP_URL,
+  NPM_URL,
+  NPX_CMD,
+  SKILL_INSTALL_CMD,
+  SKILL_LISTING_URL,
+  SKILL_REPO_URL,
+} from "@/lib/version";
 
 export const metadata: Metadata = staticPageMetadata("/skill");
 
@@ -24,7 +32,7 @@ const APPLICATION_JSON_LD = {
       "@type": "SoftwareApplication",
       "@id": `${APP_URL}/skill#app`,
       url: SKILL_REPO_URL,
-      sameAs: [SKILL_LISTING_URL],
+      sameAs: [SKILL_LISTING_URL, NPM_URL],
       isAccessibleForFree: true,
       name: "Agent Friendly Skill",
       description: PAGE_COPY["/skill"].description,
@@ -33,7 +41,7 @@ const APPLICATION_JSON_LD = {
       applicationCategory: "DeveloperApplication",
       license: "https://opensource.org/licenses/MIT",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      softwareRequirements: "Node.js 20.9+, an AI coding agent supporting the vercel-labs/skills convention",
+      softwareRequirements: "Node.js 20.9+",
     },
   ],
 };
@@ -51,29 +59,47 @@ export default function SkillPage() {
       />
 
       <Panel tone="tip">
-        <PanelHeading tone="tip" icon="download">
-          Install
+        <PanelHeading tone="tip" icon="play">
+          Run it once
         </PanelHeading>
         <p className="m-0 mb-3 text-[14.5px] leading-relaxed text-ink-dim">
-          The{" "}
-          <ExternalLink href="https://github.com/vercel-labs/skills" tone="ink">
-            vercel-labs/skills
-          </ExternalLink>{" "}
-          CLI adds the skill to every agent you have set up.
+          No install and no agent needed. In the repo&apos;s top folder, with Node 20.9 or later:
         </p>
 
-        <CopySnippet text={SKILL_INSTALL_CMD} highlight="tip" event={{ name: "copy_install", tool: "skill" }} />
+        <CopySnippet text={NPX_CMD} highlight="tip" event={{ name: "copy_install", tool: "npx" }} />
 
         <p className="mt-3 text-[12.5px] text-muted">
-          Then run <code className="text-ink-dim">/agent-friendly</code> (or however your agent runs skills) from the
-          repo&apos;s top folder. You get all {MODELS.length} scores ({agentList()}) whichever agent runs it. For a
-          public GitHub repo,{" "}
-          <IntentLink href="/score" className="prose-link">
-            Live Score
-          </IntentLink>{" "}
-          gives the same scores with no install.
+          Prints every agent&apos;s score and the top fixes, and writes nothing to the repo. In CI, add{" "}
+          <code className="text-ink-dim">--min-score 70</code> to fail the job below that score.
         </p>
       </Panel>
+
+      <div className="mt-3.5">
+        <Panel tone="tip">
+          <PanelHeading tone="tip" icon="download">
+            Install the skill
+          </PanelHeading>
+          <p className="m-0 mb-3 text-[14.5px] leading-relaxed text-ink-dim">
+            The{" "}
+            <ExternalLink href="https://github.com/vercel-labs/skills" tone="ink">
+              vercel-labs/skills
+            </ExternalLink>{" "}
+            CLI adds the skill to every agent you have set up.
+          </p>
+
+          <CopySnippet text={SKILL_INSTALL_CMD} highlight="tip" event={{ name: "copy_install", tool: "skill" }} />
+
+          <p className="mt-3 text-[12.5px] text-muted">
+            Then run <code className="text-ink-dim">/agent-friendly</code> (or however your agent runs skills) from the
+            repo&apos;s top folder. You get all {MODELS.length} scores ({agentList()}) whichever agent runs it. For a
+            public GitHub repo,{" "}
+            <IntentLink href="/score" className="prose-link">
+              Live Score
+            </IntentLink>{" "}
+            gives the same scores with no install.
+          </p>
+        </Panel>
+      </div>
 
       <div className="mt-3.5">
         <Panel>

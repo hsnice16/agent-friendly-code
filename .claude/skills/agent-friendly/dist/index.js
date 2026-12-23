@@ -800,19 +800,34 @@ define(module.exports, Symbol.for('setupWindows'), setupWindows)
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.parseArgs = parseArgs;
+exports.parseMinScore = parseMinScore;
+const MIN_SCORE = "--min-score";
 // One dash, not two: `-h` must reach the help check, not be scored as a path.
 function parseArgs(args) {
     const flags = new Set();
     const positional = [];
-    for (const a of args) {
-        if (a.startsWith("-")) {
+    let minScore;
+    for (let i = 0; i < args.length; i++) {
+        const a = args[i];
+        if (a === MIN_SCORE) {
+            minScore = args[++i] ?? "";
+        }
+        else if (a.startsWith(`${MIN_SCORE}=`)) {
+            minScore = a.slice(MIN_SCORE.length + 1);
+        }
+        else if (a.startsWith("-")) {
             flags.add(a);
         }
         else {
             positional.push(a);
         }
     }
-    return { flags, positional };
+    return { flags, positional, minScore };
+}
+// Not `Number(raw)` alone: it reads an unset CI variable ("") as 0, a gate that always passes.
+function parseMinScore(raw) {
+    const n = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : Number.NaN;
+    return n <= 100 ? n : undefined;
 }
 
 
@@ -860,6 +875,69 @@ function formatSummary(score) {
     const head = `agent-friendly: ${score.overall} (${band})`;
     const tail = best ? ` · best: ${best.modelLabel} ${best.score}` : "";
     return `${head}${tail}\n`;
+}
+
+
+/***/ }),
+
+/***/ 665:
+/***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.formatReport = formatReport;
+const format_1 = __nccwpck_require__(264);
+const terminal_1 = __nccwpck_require__(459);
+const BAR_CELLS = 20;
+const TEXT_WIDTH = 80;
+const FIX_INDENT = " ".repeat(9);
+const BAND_COLOR = { high: 32, mid: 33, low: 31 };
+function wrap(text, indent) {
+    const lines = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+        if (line && indent.length + line.length + 1 + word.length > TEXT_WIDTH) {
+            lines.push(indent + line);
+            line = word;
+        }
+        else {
+            line = line ? `${line} ${word}` : word;
+        }
+    }
+    return line ? [...lines, indent + line] : lines;
+}
+function formatReport(score, improvements, { target, color }) {
+    const paint = (code, s) => (color ? `\u001b[${code}m${s}\u001b[0m` : s);
+    const bold = (s) => paint(1, s);
+    const dim = (s) => paint(2, s);
+    const banded = (n, s) => paint(BAND_COLOR[(0, format_1.bandFor)(n)], s);
+    const best = (0, format_1.bestModel)(score.modelScores);
+    const ranked = score.modelScores.slice().sort((a, b) => b.score - a.score);
+    const labelWidth = Math.max(0, ...ranked.map((m) => m.modelLabel.length));
+    const lines = [
+        "",
+        `${bold("Agent-friendliness")} of ${(0, terminal_1.plain)(target)}`,
+        "",
+        `  Overall   ${banded(score.overall, `${score.overall.toFixed(1)} / 100 (${(0, format_1.bandFor)(score.overall)})`)}`,
+    ];
+    if (best) {
+        lines.push(`  Best fit  ${best.modelLabel} (${best.score.toFixed(1)})`, "", bold("Score per agent"));
+    }
+    for (const m of ranked) {
+        const filled = Math.round((m.score / 100) * BAR_CELLS);
+        const bar = banded(m.score, "█".repeat(filled)) + dim("░".repeat(BAR_CELLS - filled));
+        lines.push(`  ${m.modelLabel.padEnd(labelWidth)}  ${m.score.toFixed(1).padStart(5)}  ${bar}`);
+    }
+    if (best && improvements.length > 0) {
+        lines.push("", bold(`Top fixes for ${best.modelLabel} (points added to its score)`));
+        for (const i of improvements) {
+            lines.push(`  ${`+${i.scoreGain.toFixed(1)}`.padStart(5)}  ${(0, terminal_1.plain)(i.label)}`);
+            lines.push(...wrap((0, terminal_1.plain)(i.suggestion), FIX_INDENT).map(dim));
+        }
+    }
+    lines.push("", "What each check looks for: https://agentfriendlycode.com/check", "");
+    return `${lines.join("\n")}\n`;
 }
 
 
@@ -3649,6 +3727,28 @@ exports.MODELS = [
 
 /***/ }),
 
+/***/ 459:
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.plain = plain;
+exports.safeJson = safeJson;
+// Cc covers ESC and the C1 codes (U+009B alone starts an escape sequence); bidi controls and
+// line separators can reorder or split what the reader sees.
+const UNSAFE = /[\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu;
+function plain(text) {
+    return text.replace(UNSAFE, "?");
+}
+// JSON.stringify leaves DEL, C1 and bidi controls raw. Escaped, they parse to the same string.
+function safeJson(value) {
+    return JSON.stringify(value, null, 2).replace(UNSAFE, (c) => c === "\n" ? c : `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
+
+/***/ }),
+
 /***/ 24:
 /***/ ((module) => {
 
@@ -3723,7 +3823,9 @@ const node_path_1 = __nccwpck_require__(760);
 const node_process_1 = __nccwpck_require__(708);
 const args_1 = __nccwpck_require__(970);
 const format_1 = __nccwpck_require__(264);
+const report_1 = __nccwpck_require__(665);
 const scorer_1 = __nccwpck_require__(789);
+const terminal_1 = __nccwpck_require__(459);
 const PROJECT_ROOT_MARKERS = [
     ".git",
     "go.mod",
@@ -3745,19 +3847,32 @@ function buildWarnings(target) {
         `${target} doesn't look like a project root (no package.json, README.md, AGENTS.md, .git, or other project marker found at this path). The score will be low. Run from your project root, or pass the project root path explicitly.`,
     ];
 }
-const KNOWN_FLAGS = new Set(["--summary", "--json", "--help", "-h"]);
+const KNOWN_FLAGS = new Set(["--summary", "--json", "--report", "--help", "-h"]);
+// Not 1: Node exits 1 on a crash, and CI should be able to tell the two apart.
+const EXIT_BELOW_MIN = 3;
+const EXIT_USAGE = 2;
 const USAGE = [
-    "Usage: node <skill-dir>/dist/index.js [path] [--summary] [--json]",
+    "Usage: npx agent-friendly-code [path] [options]",
+    "       node <skill-dir>/dist/index.js [path] [options]",
     "",
-    "Scores the repo at <path> (default: cwd) and prints the result.",
+    "Scores the repo at <path> (default: cwd) for nine AI coding agents.",
+    "Reads files only: no network, no writes.",
     "",
-    "  --summary   one-line human summary (for SessionStart hooks)",
-    "  --json      JSON output (the default)",
-    "  -h, --help  print this help",
+    "  --report         readable report (the default in a terminal)",
+    "  --json           JSON output (the default when piped or run by a script)",
+    "  --summary        one-line summary (for SessionStart hooks)",
+    "  --min-score <n>  exit 3 when the overall score is below <n> (0-100)",
+    "  -h, --help       print this help",
+    "",
+    "Exit codes: 0 scored, 2 bad arguments, 3 below --min-score.",
     "",
 ].join("\n");
+function fail(message) {
+    node_process_1.stderr.write(`agent-friendly: ${(0, terminal_1.plain)(message)}\n\n${USAGE}`);
+    (0, node_process_1.exit)(EXIT_USAGE);
+}
 function main() {
-    const { flags, positional } = (0, args_1.parseArgs)(node_process_1.argv.slice(2));
+    const { flags, positional, minScore: rawMinScore } = (0, args_1.parseArgs)(node_process_1.argv.slice(2));
     if (flags.has("--help") || flags.has("-h")) {
         node_process_1.stdout.write(USAGE);
         (0, node_process_1.exit)(0);
@@ -3765,30 +3880,46 @@ function main() {
     // A mistyped `--summary` would otherwise print JSON into a hook that expects one line.
     const unknown = [...flags].filter((f) => !KNOWN_FLAGS.has(f));
     if (unknown.length > 0) {
-        node_process_1.stderr.write(`agent-friendly: unknown option ${unknown.join(", ")}\n\n${USAGE}`);
-        (0, node_process_1.exit)(2);
+        fail(`unknown option ${unknown.join(", ")}`);
     }
     if (positional.length > 1) {
-        node_process_1.stderr.write(`agent-friendly: expected one path, got ${positional.length}\n\n${USAGE}`);
-        (0, node_process_1.exit)(2);
+        fail(`expected one path, got ${positional.length}`);
+    }
+    const minScore = rawMinScore === undefined ? undefined : (0, args_1.parseMinScore)(rawMinScore);
+    if (rawMinScore !== undefined && minScore === undefined) {
+        fail(`--min-score needs a number from 0 to 100, got "${rawMinScore}"`);
     }
     const target = (0, node_path_1.resolve)(positional[0] ?? process.cwd());
     if (!(0, node_fs_1.existsSync)(target) || !(0, node_fs_1.statSync)(target).isDirectory()) {
-        node_process_1.stderr.write(`agent-friendly: not a directory: ${target}\n`);
-        (0, node_process_1.exit)(2);
+        node_process_1.stderr.write(`agent-friendly: not a directory: ${(0, terminal_1.plain)(target)}\n`);
+        (0, node_process_1.exit)(EXIT_USAGE);
     }
     const score = (0, scorer_1.scoreRepo)(target);
     const warnings = buildWarnings(target);
     const topModel = (0, format_1.bestModel)(score.modelScores);
     const improvements = topModel ? (0, scorer_1.topImprovements)(topModel.modelId, score.signals) : [];
-    if (flags.has("--summary")) {
+    const summary = flags.has("--summary");
+    const report = !summary && !flags.has("--json") && (flags.has("--report") || node_process_1.stdout.isTTY);
+    if (summary || report) {
         for (const w of warnings) {
-            node_process_1.stderr.write(`agent-friendly: ${w}\n`);
+            node_process_1.stderr.write(`agent-friendly: ${(0, terminal_1.plain)(w)}\n`);
         }
-        node_process_1.stdout.write((0, format_1.formatSummary)(score));
-        return;
     }
-    node_process_1.stdout.write(`${JSON.stringify({ ...score, topImprovements: improvements, warnings }, null, 2)}\n`);
+    if (summary) {
+        node_process_1.stdout.write((0, format_1.formatSummary)(score));
+    }
+    else if (report) {
+        const color = Boolean(node_process_1.stdout.isTTY) && !node_process_1.env.NO_COLOR && node_process_1.env.TERM !== "dumb";
+        node_process_1.stdout.write((0, report_1.formatReport)(score, improvements, { target, color }));
+    }
+    else {
+        node_process_1.stdout.write(`${(0, terminal_1.safeJson)({ ...score, topImprovements: improvements, warnings })}\n`);
+    }
+    if (minScore !== undefined && score.overall < minScore) {
+        node_process_1.stderr.write(`agent-friendly: overall score ${score.overall} is below --min-score ${minScore}\n`);
+        // Not exit(): it can cut off stdout still being written to a pipe.
+        process.exitCode = EXIT_BELOW_MIN;
+    }
 }
 main();
 

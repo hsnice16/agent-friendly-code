@@ -1,13 +1,13 @@
 {
-  "version": 2,
   "skills": {
     "agent-friendly": {
-      "source": "hsnice16/agent-friendly-skill",
+      "commit": "330b6ea886118cbb60b0a33a5c9eed66c40a0b1a",
+      "computedHash": "94cd351094ade9b13761083feb4ccea8b0ac1258a3c234d0a098c7369a4352a8",
       "ref": "v0",
-      "commit": "e42abcd1b69780db285a219501ee325935e53370",
-      "sourceType": "github",
       "skillPath": "skills/agent-friendly/SKILL.md",
-      "computedHash": "504e3fabbce68c63902ea09b89d916ba70d55d48271ac0c1bc2bbea1ac5d7be7"
+      "source": "hsnice16/agent-friendly-skill",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { SKILL_INSTALL_CMD } from "@/lib/version";
+import { NPX_CMD } from "@/lib/version";
 
 import { CopySnippet } from "./CopySnippet";
 import { Panel } from "./Panel";
@@ -17,10 +17,10 @@ export function LiveScoreUnavailable({ reason, outcome }: { reason: string; outc
         {outcome === "not_found" ? "Private repo? " : ""}Score it on your own computer with the{" "}
         <Link href="/skill" className="prose-link">
           agent skill
-        </Link>
-        ; nothing leaves your machine:
+        </Link>{" "}
+        or this command, run in the repo&apos;s folder. Your code stays there.
       </p>
-      <CopySnippet text={SKILL_INSTALL_CMD} highlight="tip" event={{ name: "copy_install", tool: "skill" }} />
+      <CopySnippet text={NPX_CMD} highlight="tip" event={{ name: "copy_install", tool: "npx" }} />
       <Link href="/score" className="mt-3.5 inline-block text-[14px] dim-link">
         ← Try another repo
       </Link>

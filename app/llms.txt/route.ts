@@ -43,6 +43,7 @@ import {
   APP_DESCRIPTION,
   APP_NAME,
   APP_URL,
+  NPX_CMD,
   REPO_URL,
   SKILL_INSTALL_CMD,
   SKILL_LISTING_URL,
@@ -156,7 +157,7 @@ ${languageLines()}
 ## Tools
 
 - [Agent Friendly Action](${ACTION_REPO_URL}): GitHub Action that posts a per-PR score-delta comment — runs only in the maintainer's CI, needs no secret, listed on the GitHub Marketplace
-- [Agent Friendly Skill](${SKILL_REPO_URL}): Portable agent skill (Claude Code, Codex, Grok Build, Cline, Copilot, …) installable via \`${SKILL_INSTALL_CMD}\` — scores the current repo locally, no service dependency. Listed on [skills.sh](${SKILL_LISTING_URL})
+- [Agent Friendly Skill](${SKILL_REPO_URL}): Portable agent skill (Claude Code, Codex, Grok Build, Cline, Copilot, …) installable via \`${SKILL_INSTALL_CMD}\` — scores the current repo locally, no service dependency. Or run it once, without an agent: \`${NPX_CMD}\` (\`--min-score 70\` fails a CI job below that score). Listed on [skills.sh](${SKILL_LISTING_URL})
 
 ## Top scored packages
 

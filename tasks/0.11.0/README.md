@@ -8,3 +8,7 @@
 
 - [01-opt-out-claim-flow.md](./01-opt-out-claim-flow.md) — OAuth so maintainers can claim or opt out of their listing. First touchpoint that writes to the DB on behalf of a user.
 - [02-package-registry-overlay.md](./02-package-registry-overlay.md) — per-registry leaderboards on the dashboard + a browser userscript that renders the badge inline on npmjs.com / PyPI / crates.io. Builds on the v0.3.0 lookup endpoint.
+
+## Shipped since 0.10.0, owed a changelog line
+
+- `npx agent-friendly-code` scores the repo you are in with one command, and `--min-score` fails a CI job below a score you choose.

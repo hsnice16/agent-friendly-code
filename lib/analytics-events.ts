@@ -6,7 +6,10 @@ export type AnalyticsEvent =
   | { name: "live_score_result"; outcome: LiveScoreOutcome; tier?: ScoreTier; repo?: string }
   | { name: "share_score"; network: ShareNetwork }
   | { name: "badge_copy"; page: "repo" | "live_score" | "live_score_callout" }
-  | { name: "copy_install"; tool: "skill" | "skill_hook" | "action" | "starter_agents_md" | "example_agents_md" }
+  | {
+      name: "copy_install";
+      tool: "npx" | "skill" | "skill_hook" | "action" | "starter_agents_md" | "example_agents_md";
+    }
   | { name: "package_lookup"; registry: string }
   | { name: "select_agent"; agent: string }
   | { name: "copy_fixes"; agent: string }

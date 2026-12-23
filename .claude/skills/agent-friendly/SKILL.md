@@ -24,10 +24,12 @@ Skip when the user is asking about a different repo, a remote URL, or a concept 
 2. Run the bundled scorer against the user's current working directory:
 
    ```bash
-   node <skill-dir>/dist/index.js .
+   node <skill-dir>/dist/index.js . --json
    ```
 
    `<skill-dir>` is the directory containing this `SKILL.md` (typically `.claude/skills/agent-friendly/` for Claude Code, `.agents/skills/agent-friendly/` for Codex / Grok Build / Cline / others).
+
+   Keep `--json`: in a terminal the default is a report for people.
 
    To score another repo on disk, pass its path instead of `.`.
 
