@@ -39,17 +39,22 @@ export function ReleaseAnnouncement({ version, title }: Props) {
 
   return (
     // Zero height, so the card floats over what is above the board instead of pushing the
-    // board down. Hidden on phones, where it would cover the score box and paid sponsor slots.
-    <div className="relative z-30 max-sm:hidden">
+    // board down. Not sticky: pinned to a short phone's foot it lands on the Score button.
+    <div className="relative z-30">
       <div
         // Not a dialog: it steals no focus and blocks nothing, so it must not
         // announce itself as one. `status` reads it out without interrupting.
         role="status"
         aria-live="polite"
         aria-label="What's new"
-        // In the corner from `xl`, above BackToTop; below that the corner belongs to the theme switch.
-        className="animate-pop-in absolute right-0 bottom-3 w-[280px] rounded-card border border-line bg-surface p-3.5 shadow-lg xl:fixed xl:right-6 xl:bottom-20 xl:w-[240px]"
+        className="animate-pop-in absolute bottom-3 left-0 w-[280px] max-w-full rounded-card border border-line bg-surface p-3.5 shadow-lg"
       >
+        {/* Points at the Overall tab. */}
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-[5px] left-6 h-2 w-2 rotate-45 border-line border-r border-b bg-surface"
+        />
+
         <div className="flex items-start justify-between gap-3">
           <p className="m-0 text-[12.5px] eyebrow text-info">
             New in <span className="normal-case">v{version}</span>
