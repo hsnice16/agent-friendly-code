@@ -2,9 +2,9 @@ import type { ExampleLink } from "@/lib/agents-md-example-links";
 import { AGENTS_MD_INCLUDE, AGENTS_MD_LEAVE_OUT } from "@/lib/check-content/agents-md-guide";
 import { checkSubPath } from "@/lib/utils/check-path";
 
+import { DotLinks } from "./DotLinks";
 import { IntentLink } from "./IntentLink";
 import { LinkedText } from "./LinkedText";
-import { LINK } from "./link-class";
 import { Panel, PanelHeading } from "./Panel";
 
 const NUMBER = new Intl.NumberFormat("en-US");
@@ -62,15 +62,7 @@ function LinkLine({ lead, links }: { lead: string; links: ExampleLink[] }) {
   if (links.length === 0) return null;
   return (
     <p className="mt-2 mb-0 text-[13.5px] text-ink-dim">
-      {lead}:{" "}
-      {links.map((l, i) => (
-        <span key={l.href}>
-          {i > 0 && " · "}
-          <IntentLink href={l.href} className={LINK}>
-            {l.label}
-          </IntentLink>
-        </span>
-      ))}
+      {lead}: <DotLinks links={links} />
     </p>
   );
 }

@@ -1,11 +1,12 @@
+"use client";
+
 import type { TopicRow } from "@/lib/agents-md-contents-report";
 import { percent } from "@/lib/utils/format";
 
+import { SHARE_LIST } from "./prose-class";
 import { ReportBar } from "./ReportStat";
 
 const NUMBER = new Intl.NumberFormat("en-US");
-
-export const SHARE_LIST = "m-0 flex list-none flex-col gap-2.5 p-0 text-[14.5px] text-ink-dim";
 
 function Row({ label, note, part, of }: { label: React.ReactNode; note: React.ReactNode; part: number; of: number }) {
   return (

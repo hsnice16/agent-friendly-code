@@ -11,21 +11,18 @@ import { OwnRepoTag } from "./OwnRepoTag";
 import { Panel, PanelHeading } from "./Panel";
 import { ScoreNumber } from "./ScoreNumber";
 
-/** `id` marks an indexed repo — see `hrefFor`. */
-type Row = RecentScore & { id?: number };
-
 type Props = {
   /** Leaderboard rows, so there is something to look at before you have scored anything. */
-  past: Row[];
+  past: RecentScore[];
 };
 
 // An indexed repo's /score/… URL only redirects to its repo page, at the cost
 // of a cold server render first.
-function hrefFor(row: Row): string {
-  return row.id == null ? liveScorePath(row) : repoPath(row);
+function hrefFor(row: RecentScore): string {
+  return row.board ? repoPath(row) : liveScorePath(row);
 }
 
-function ScoreList({ rows }: { rows: Row[] }) {
+function ScoreList({ rows }: { rows: RecentScore[] }) {
   return (
     <ul className="m-0 list-none p-0">
       {rows.map((row) => (
@@ -37,7 +34,12 @@ function ScoreList({ rows }: { rows: Row[] }) {
             <OwnRepoTag repo={row} />
             <HostPill host={row.host} />
           </span>
-          <ScoreNumber score={row.score} />
+          <span className="flex shrink-0 items-baseline gap-2">
+            {row.previous !== undefined && (
+              <span className="text-[12.5px] tabular-nums text-muted">was {row.previous.toFixed(1)}</span>
+            )}
+            <ScoreNumber score={row.score} />
+          </span>
         </li>
       ))}
     </ul>

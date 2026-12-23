@@ -1,20 +1,22 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
 import { ADVERTISE_PATH } from "@/lib/sponsors/config";
 import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
-import { sameOrigin, visitorKey } from "@/lib/sponsors/request";
+import { noStoreJson, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
 import {
   checkoutAllowed,
   holdSlot,
+  lockVisitor,
   type PendingSponsor,
   releaseHold,
   releaseOwnHold,
   releaseVisitorHold,
+  unlockVisitor,
 } from "@/lib/sponsors/slots";
 import {
   BOOKING_ID,
   type FieldErrors,
   LOGO_MAX_SIDE,
+  logoAnimated,
   logoError,
   logoTooLarge,
   sniffLogo,
@@ -24,11 +26,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const NO_STORE = { "Cache-Control": "no-store" };
-
-function reply(status: number, body: { errors?: FieldErrors; error?: string; checkoutUrl?: string }) {
-  return NextResponse.json(body, { status, headers: NO_STORE });
-}
+const reply = (status: number, body: { errors?: FieldErrors; error?: string; checkoutUrl?: string }) =>
+  noStoreJson(status, body);
 
 export async function POST(req: Request) {
   const cfg = dodoConfig();
@@ -54,13 +53,16 @@ export async function POST(req: Request) {
   else if (!logoType) errors.logo = "Use a PNG, JPG or WebP logo.";
   else if (bytes && logoTooLarge(bytes, logoType)) {
     errors.logo = `Keep the logo within ${LOGO_MAX_SIDE} × ${LOGO_MAX_SIDE} pixels.`;
-  }
+  } else if (bytes && logoAnimated(bytes, logoType)) errors.logo = "Use a still logo, not an animated one.";
   if (Object.keys(errors).length > 0 || !bytes || !logoType) return reply(400, { errors });
 
   const visitor = visitorKey(req.headers, cfg.webhookSecret);
-  if (visitor && !(await checkoutAllowed(visitor))) {
-    return reply(429, { error: "Too many checkouts from here. Try again in an hour." });
-  }
+  // The store being down is a 503 the form can show, not a bare 500.
+  const allowed = visitor
+    ? await checkoutAllowed(visitor, siteKey(req.headers, cfg.webhookSecret)).catch(() => null)
+    : true;
+  if (allowed === null) return reply(503, { error: "Checkout is unavailable right now. Try again in a minute." });
+  if (!allowed) return reply(429, { error: "Too many checkouts from here. Try again later." });
 
   const pending: PendingSponsor = {
     id: randomUUID(),
@@ -70,18 +72,24 @@ export async function POST(req: Request) {
     url: (sponsorUrl(fields.url) as URL).href,
     logoType,
   };
-  // Back from Dodo without paying: the buyer's own hold mustn't lock them out of their slot.
   const previous = str("hold");
-  if (BOOKING_ID.test(previous)) await releaseOwnHold(previous).catch(() => undefined);
-  if (visitor) await releaseVisitorHold(visitor).catch(() => undefined);
-
   let held: boolean;
+  let locked = false;
   try {
+    if (visitor) locked = await lockVisitor(visitor);
+    if (visitor && !locked) {
+      return reply(429, { error: "Another checkout from here is starting. Try again in a minute." });
+    }
+    // Back from Dodo without paying: the buyer's own hold mustn't lock them out of their slot.
+    if (BOOKING_ID.test(previous)) await releaseOwnHold(previous).catch(() => undefined);
+    if (visitor) await releaseVisitorHold(visitor).catch(() => undefined);
     held = await holdSlot(pending, bytes, visitor);
   } catch (err) {
     console.error("sponsor hold failed", err);
     await releaseHold(pending).catch(() => undefined);
     return reply(503, { error: "Checkout couldn't start. Try again in a minute." });
+  } finally {
+    if (visitor && locked) await unlockVisitor(visitor).catch(() => undefined);
   }
   if (!held) {
     return reply(409, { errors: { slot: "That slot was just taken. Pick another." } });
@@ -90,16 +98,16 @@ export async function POST(req: Request) {
   const origin = new URL(req.url).origin;
   try {
     const checkoutUrl = await createCheckout(cfg, {
-      pendingId: pending.id,
-      slot: pending.slot,
-      // Both carry the booking, so a buyer back from a declined card or a back-out can retry their slot at once.
-      returnUrl: `${origin}${ADVERTISE_PATH}?checkout=done&slot=${pending.slot}&hold=${pending.id}`,
+      productId: cfg.productId,
+      metadata: { sponsor_id: pending.id, slot: pending.slot },
+      returnUrl: `${origin}${ADVERTISE_PATH}?checkout=done&slot=${pending.slot}`,
+      // Carries the booking, so a buyer who backs out can retry their slot at once.
       cancelUrl: `${origin}${ADVERTISE_PATH}?slot=${pending.slot}&hold=${pending.id}`,
     });
     return reply(200, { checkoutUrl });
   } catch (err) {
     console.error("sponsor checkout failed", err);
-    await releaseHold(pending);
+    await releaseHold(pending).catch(() => undefined);
     return reply(502, { error: "Checkout couldn't start. Try again in a minute." });
   }
 }

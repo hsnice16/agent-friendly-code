@@ -1,6 +1,8 @@
 "use client";
 
 import { compactStars } from "@/lib/utils/format";
+import { type PackedRows, unpackRows } from "@/lib/utils/pack-rows";
+import { restoreRepoUrl } from "@/lib/utils/repo-file-url";
 import { repoPath } from "@/lib/utils/repo-path";
 
 import { IntentLink } from "./IntentLink";
@@ -11,20 +13,21 @@ import { ScoreNumber } from "./ScoreNumber";
 const WIDE_ONLY = "wide-only";
 
 export type ExampleTableRow = {
-  id: number;
   host: string;
   owner: string;
   name: string;
   file: string;
+  /** Through shortenRepoUrl. */
   fileUrl: string | null;
   length: number | null;
   stars: number | null;
-  language: string | null;
   score: number | null;
+  /** Only with showLanguage. */
+  language?: string | null;
 };
 
 export type Props = {
-  rows: ExampleTableRow[];
+  rows: PackedRows<ExampleTableRow>;
   caption: string;
   /** Off on a one-language page, where every row would repeat it. */
   showLanguage?: boolean;
@@ -57,8 +60,8 @@ export function AgentsMdExampleTableView({ rows, caption, showLanguage = true }:
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.id}>
+          {unpackRows(rows).map((r) => (
+            <tr key={repoPath(r)}>
               <td>
                 <IntentLink href={repoPath(r)} className="font-medium ink-link cover-link">
                   {r.owner}/<wbr />
@@ -69,7 +72,7 @@ export function AgentsMdExampleTableView({ rows, caption, showLanguage = true }:
               <td>
                 {r.fileUrl ? (
                   <a
-                    href={r.fileUrl}
+                    href={restoreRepoUrl(r, r.fileUrl)}
                     target="_blank"
                     rel="nofollow noopener noreferrer"
                     aria-label={`${r.file} in ${r.owner}/${r.name} (new tab)`}

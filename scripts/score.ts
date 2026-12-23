@@ -1,3 +1,5 @@
+import "./load-env";
+
 import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,10 +10,6 @@ import { fetchRepoMetaOrPrivate, parseRepoUrl } from "../lib/clients/github";
 import { saveScoredRepo } from "../lib/db";
 import { scoreRepo } from "../lib/scoring/scorer";
 import { PRIVATE_EXIT_CODE } from "../lib/seeds";
-
-try {
-  process.loadEnvFile();
-} catch {}
 
 // Outside the project on purpose. A clone inside it is part of the Next.js
 // module graph: one repo with a symlink loop (stripe/ai has one) fails

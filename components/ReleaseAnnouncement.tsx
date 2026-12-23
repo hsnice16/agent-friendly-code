@@ -10,24 +10,9 @@ type Props = {
   version: string;
   /** Newest changelog headline. */
   title: string;
-  /** Which side of the release's section it sits on; the arrow points at the section. */
-  placement?: "above" | "below";
 };
 
-// "above" renders in flow over the section, and `sticky bottom` pins it to the
-// foot of the viewport while that spot is below the fold, so the pointer always
-// means "this, here" with no measuring. "below" floats under an above-the-fold
-// anchor (a `relative` parent) without pushing the content after it down.
-const POSITION = {
-  above: "sticky bottom-4 mb-3 mt-6",
-  below: "absolute left-4 top-full mt-3",
-};
-const ARROW = {
-  above: "-bottom-[5px] border-b border-r",
-  below: "-top-[5px] border-t border-l",
-};
-
-export function ReleaseAnnouncement({ version, title, placement = "above" }: Props) {
+export function ReleaseAnnouncement({ version, title }: Props) {
   // Never set during the server render — localStorage is unreadable there, and
   // deciding at render time would hydrate a mismatch.
   const [isOpen, setIsOpen] = useState(false);
@@ -53,39 +38,44 @@ export function ReleaseAnnouncement({ version, title, placement = "above" }: Pro
   if (!isOpen) return null;
 
   return (
-    <div
-      // Not a dialog: it steals no focus and blocks nothing, so it must not
-      // announce itself as one. `status` reads it out without interrupting.
-      role="status"
-      aria-live="polite"
-      aria-label="What's new"
-      className={`animate-pop-in ${POSITION[placement]} z-30 w-[280px] max-w-full rounded-card border border-line bg-surface p-3.5 shadow-lg`}
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute left-6 h-2 w-2 rotate-45 ${ARROW[placement]} border-line bg-surface`}
-      />
+    // Zero height, so the card floats over what is above the board instead of pushing the
+    // board down. Not sticky: pinned to a short phone's foot it lands on the Score button.
+    <div className="relative z-30">
+      <div
+        // Not a dialog: it steals no focus and blocks nothing, so it must not
+        // announce itself as one. `status` reads it out without interrupting.
+        role="status"
+        aria-live="polite"
+        aria-label="What's new"
+        // On the right from `sm`, where the intro's short lines leave room.
+        className="animate-pop-in absolute bottom-3 left-0 w-[280px] max-w-full rounded-card border border-line bg-surface p-3.5 shadow-lg sm:right-0 sm:left-auto"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-[5px] left-6 h-2 w-2 rotate-45 border-line border-r border-b bg-surface sm:right-6 sm:left-auto"
+        />
 
-      <div className="flex items-start justify-between gap-3">
-        <p className="m-0 text-[12.5px] eyebrow text-info">
-          New in <span className="normal-case">v{version}</span>
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="m-0 text-[12.5px] eyebrow text-info">
+            New in <span className="normal-case">v{version}</span>
+          </p>
 
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label="Dismiss what's new"
-          className="tap-target -mr-1 -mt-1 inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-hover hover:text-ink"
-        >
-          <X size={13} weight="bold" aria-hidden="true" />
-        </button>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label="Dismiss what's new"
+            className="tap-target -mr-1 -mt-1 inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-hover hover:text-ink"
+          >
+            <X size={13} weight="bold" aria-hidden="true" />
+          </button>
+        </div>
+
+        <p className="m-0 mt-1.5 text-[14.5px] font-semibold leading-snug tracking-tight text-ink">{title}</p>
+
+        <Link href="/changelog" onClick={dismiss} className="tap-target mt-2.5 inline-block text-[13px] arrow-link">
+          See what shipped →
+        </Link>
       </div>
-
-      <p className="m-0 mt-1.5 text-[14.5px] font-semibold leading-snug tracking-tight text-ink">{title}</p>
-
-      <Link href="/changelog" onClick={dismiss} className="tap-target mt-2.5 inline-block text-[13px] arrow-link">
-        See what shipped →
-      </Link>
     </div>
   );
 }

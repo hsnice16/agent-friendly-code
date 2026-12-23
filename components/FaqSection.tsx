@@ -1,7 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { plainText } from "@/lib/agents-faq";
+import { plainText } from "@/lib/utils/plain-text";
 
 import { CodeText } from "./CodeText";
 import { FaqList } from "./FaqList";

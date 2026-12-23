@@ -38,7 +38,14 @@ Skip when the user is asking about a different repo, a remote URL, or a concept 
      "overall": 87.4,
      "warnings": [], // string[]
      "signals": [
-       { "id": "agents_md", "label": "AGENTS.md", "pass": 1, "matchedPath": "AGENTS.md" }
+       {
+         "id": "agents_md",
+         "label": "AGENTS.md / CLAUDE.md",
+         "pass": 1,
+         "detail": "Substantive (6,433 characters)",
+         "matchedPath": "AGENTS.md",
+         "byModel": { "claude-code": 0.5 } // only where an agent's own files score differently
+       }
        // 16 more signals...
      ],
      "modelScores": [
@@ -47,7 +54,8 @@ Skip when the user is asking about a different repo, a remote URL, or a concept 
          "modelLabel": "Claude Code",
          "score": 89.2,
          "contributions": [
-           /* ... */
+           { "signalId": "agents_md", "weight": 1, "pass": 0.5, "contribution": 0.5 }
+           // one per signal; `pass` is this agent's own result
          ]
        }
        // 8 more agents...
@@ -74,7 +82,7 @@ Print a tight summary the user can read at a glance:
 - **Overall score** with a band label (high / mid / low — see table below).
 - **Best-fit agent** — the highest-scoring entry in `modelScores`, with its score.
 - **Runner-up** if its score is within ~5 points of the best — gives the user a real alternative.
-- **Why** — one short sentence pointing at the strongest signals (e.g. "strong AGENTS.md, tests in place, reproducible dev env"). Use the `signals` array (signals with `pass: 1` and high weight in the best agent's profile).
+- **Why** — one short sentence pointing at the strongest signals (e.g. "strong AGENTS.md, tests in place, reproducible dev env"). Use the best agent's `contributions` (entries with `pass: 1` and a high `weight`), not `signals[].pass`: an agent that reads different files than the shared check is scored on its own (`byModel`).
 - **Recommended model class** — mapped from the overall score (frontier / standard / small — see table). Note that the user can switch using `/model` (Claude Code, Codex, Gemini CLI, Grok Build) or their agent's equivalent — but **don't switch for them**, just suggest.
 - **Top improvements** — up to 3 entries from `topImprovements`. Each `scoreGain` is points for the best-fit agent, not the overall score.
 

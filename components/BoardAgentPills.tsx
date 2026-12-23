@@ -3,6 +3,7 @@ import { type ComponentProps, memo, useEffect, useRef } from "react";
 
 import { type BoardQuery, isRecut } from "@/lib/board";
 import type { ModelId } from "@/lib/scoring/weights";
+import { centerPill } from "@/lib/utils/center-pill";
 import { leaderboardHref } from "@/lib/utils/leaderboard-href";
 
 import { IntentLink } from "./IntentLink";
@@ -33,13 +34,7 @@ export const BoardAgentPills = memo(function BoardAgentPills({ agents, selected,
   const row = useRef<HTMLElement>(null);
   // On a phone the row scrolls, and a board reached from search can be one
   // whose pill starts off screen. Once per mount: each board is its own page.
-  // scrollLeft, not scrollIntoView, which can also move the page.
-  useEffect(() => {
-    const nav = row.current;
-    const active = nav?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-  }, []);
+  useEffect(() => centerPill(row.current, row.current?.querySelector<HTMLElement>('[aria-current="true"]')), []);
   return (
     <nav ref={row} aria-label="Pick an AI agent" className="mb-4 pill-row">
       {agents.map((a) => (

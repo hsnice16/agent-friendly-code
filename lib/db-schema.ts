@@ -81,7 +81,7 @@ export function ensureRepoAbout(db: Database.Database): void {
   }).immediate();
 }
 
-// Per-agent passes where an agent reads other files than the shared check; same reason as repo_about.
+// Per-agent passes where an agent reads other files than the shared check; same reason as repo_alias.
 export function ensureSignalByModel(db: Database.Database): void {
   db.transaction(() => {
     if (!db.prepare("SELECT 1 FROM pragma_table_info('signal_result') WHERE name = 'by_model'").get()) {

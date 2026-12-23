@@ -4,7 +4,7 @@ import { checkPath } from "@/lib/utils/check-path";
 export const METHODOLOGY_FAQ = [
   {
     q: "How is the score worked out?",
-    a: "We fetch the latest version of each repo (no history) and run seventeen checks. Twelve matter to every agent: AGENTS.md / CLAUDE.md, CI, tests, README, linter, type config, license, contributing guide, a reproducible dev setup, pre-commit hooks, a dependency list, and codebase size. Four are files mainly one agent reads: `.cursor/rules/*.mdc`, `GEMINI.md`, `.openhands/setup.sh`, and `.aider.conf.yml`. One, agent skills in `.agents/skills/`, counts for the seven agents that load them. Each agent's score is the weighted share of checks passed; the overall score is the average across agents.",
+    a: "We fetch the latest version of each repo (no history) and run seventeen checks. Twelve matter to every agent: AGENTS.md / CLAUDE.md, CI, tests, README, linter, type config, license, contributing guide, a reproducible dev setup, pre-commit hooks, a dependency list, and codebase size. Four are files mainly one agent reads: `.cursor/rules/*.mdc`, `GEMINI.md`, `.openhands/setup.sh`, and `.aider.conf.yml`. One, agent skills in `.agents/skills/` (`.claude/skills/` for Claude Code), counts for the eight agents that load them. Each agent's score is the weighted share of checks passed; the overall score is the average across agents.",
   },
   {
     q: "Why give each agent its own score?",
@@ -25,12 +25,12 @@ export const METHODOLOGY_FAQ = [
   },
   {
     q: "How do I stop pull requests from lowering my score?",
-    a: "Install the GitHub Action (hsnice16/agent-friendly-action). In your CI it scores each pull request against its target branch and posts one comment with what changed. An AGENTS_BADGE_TOKEN secret turns it on; the workflow to copy is on the GitHub Action page.",
+    a: "Install the GitHub Action (hsnice16/agent-friendly-action). In your CI it scores each pull request against its target branch and posts one comment with what changed. The workflow to copy is on the GitHub Action page.",
     link: { phrase: "GitHub Action page", href: "/action" },
   },
   {
     q: "What is AGENTS.md or CLAUDE.md?",
-    a: "A markdown file at the repo root that tells an AI coding agent what the project is, how to build and test it, and which rules to follow. It is the top check for Pi and Kimi Code CLI, ties with tests for Claude Code, and helps every other agent. What earns full marks: the AGENTS.md check.",
+    a: "A markdown file at the repo root that tells an AI coding agent what the project is, how to build and test it, and which rules to follow. It is the top check for Codex, Pi and Kimi Code CLI, ties for the top for Claude Code and Grok Build, and helps every other agent. What earns full marks: the AGENTS.md check.",
     link: { phrase: "the AGENTS.md check", href: checkPath("agents_md") },
   },
   {

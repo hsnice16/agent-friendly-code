@@ -19,14 +19,24 @@ import { DEFAULT_OG_IMAGE, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/version";
 // Metadata and the page both need the answer; one registry call serves both.
 const lookup = cache(lookupPackage);
 
+// Params arrive with `%2F` still encoded, so a scoped npm name (`@types/node`) would never match.
+function decodeName(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ registry: string; name: string }>;
 }): Promise<Metadata> {
-  const { registry, name } = await params;
+  const { registry, name: raw } = await params;
+  const name = decodeName(raw);
   // Here too, or the 404 keeps this page's title.
-  if (!isRegistry(registry) || (await lookup(registry, name)).status === "not_found") {
+  if (!isRegistry(registry) || name === null || (await lookup(registry, name)).status === "not_found") {
     notFound();
   }
 
@@ -55,9 +65,10 @@ export async function generateMetadata({
 }
 
 export default async function Page({ params }: { params: Promise<{ registry: string; name: string }> }) {
-  const { registry, name } = await params;
+  const { registry, name: raw } = await params;
+  const name = decodeName(raw);
 
-  if (!isRegistry(registry)) {
+  if (!isRegistry(registry) || name === null) {
     notFound();
   }
 
@@ -134,6 +145,18 @@ export default async function Page({ params }: { params: Promise<{ registry: str
                 Ask us to add it <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
               </a>
             </div>
+          </Panel>
+        </div>
+      )}
+
+      {result.status === "unavailable" && (
+        <div className="mt-3.5">
+          <Panel>
+            <PanelHeading>Couldn&apos;t reach {registry}</PanelHeading>
+            <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
+              The registry didn&apos;t answer, so we can&apos;t tell which repo this package comes from. Refresh in a
+              minute to try again.
+            </p>
           </Panel>
         </div>
       )}

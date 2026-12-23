@@ -1,10 +1,18 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { DAY_SECONDS } from "./records";
 
-// Plain fetch over the SDK: two calls don't justify a dependency in every server bundle.
+// Plain fetch over the SDK: a few calls don't justify a dependency in every server bundle.
 
 const TOLERANCE_SECONDS = 5 * 60;
 
-export type DodoConfig = { apiKey: string; productId: string; webhookSecret: string; base: string };
+export type DodoConfig = {
+  apiKey: string;
+  productId: string;
+  /** Null until set: promotions stay closed while slots sell. */
+  promoteProductId: string | null;
+  webhookSecret: string;
+  base: string;
+};
 
 /** Null until all three are set, so the page can say checkout is closed instead of failing at pay time. */
 export function dodoConfig(): DodoConfig | null {
@@ -12,9 +20,14 @@ export function dodoConfig(): DodoConfig | null {
   const productId = process.env.DODO_SPONSOR_PRODUCT_ID;
   const webhookSecret = process.env.DODO_WEBHOOK_SECRET;
   if (!apiKey || !productId || !webhookSecret) return null;
+  // A short or empty key would let anyone sign a webhook.
+  if (Buffer.from(webhookSecret.replace(/^whsec_/, ""), "base64").length < 24) return null;
   // A key works only against its own mode's host.
-  const base = apiKey.startsWith("dodo_live_") ? "https://live.dodopayments.com" : "https://test.dodopayments.com";
-  return { apiKey, productId, webhookSecret, base };
+  const live = apiKey.startsWith("dodo_live_");
+  // In production, a test card would book a real slot for free.
+  if (!live && process.env.VERCEL_ENV === "production") return null;
+  const base = live ? "https://live.dodopayments.com" : "https://test.dodopayments.com";
+  return { apiKey, productId, promoteProductId: process.env.DODO_PROMOTE_PRODUCT_ID || null, webhookSecret, base };
 }
 
 async function call<T>(cfg: DodoConfig, method: string, path: string, body?: unknown): Promise<T> {
@@ -31,23 +44,68 @@ async function call<T>(cfg: DodoConfig, method: string, path: string, body?: unk
 
 export async function createCheckout(
   cfg: DodoConfig,
-  opts: { pendingId: string; slot: number; returnUrl: string; cancelUrl: string },
+  opts: { productId: string; metadata: Record<string, string | number>; returnUrl: string; cancelUrl: string },
 ): Promise<string> {
   const session = await call<{ checkout_url: string | null }>(cfg, "POST", "/checkouts", {
-    product_cart: [{ product_id: cfg.productId, quantity: 1 }],
+    product_cart: [{ product_id: opts.productId, quantity: 1 }],
     return_url: opts.returnUrl,
     cancel_url: opts.cancelUrl,
-    metadata: { sponsor_id: opts.pendingId, slot: opts.slot },
-    // The page states the price in US dollars; letting the buyer switch currency would contradict it.
+    metadata: opts.metadata,
+    // The page states the price in US dollars, and the webhook refunds any other currency.
+    billing_currency: "USD",
     feature_flags: { allow_discount_code: false, allow_currency_selection: false },
   });
   if (!session.checkout_url) throw new Error("Dodo returned no checkout_url");
   return session.checkout_url;
 }
 
-/** A full refund, for a payment whose slot was lost to a race. */
+type Payment = {
+  product_cart?: { product_id: string }[] | null;
+  total_amount?: number;
+  currency?: string;
+  created_at?: string;
+};
+
+const getPayment = (cfg: DodoConfig, paymentId: string) =>
+  call<Payment>(cfg, "GET", `/payments/${encodeURIComponent(paymentId)}`);
+
+/**
+ * Whether a payment bought this product at its full US-dollar price, asked of Dodo
+ * itself: the webhook body names neither, and a product's public payment link
+ * skips our checkout's no-discount and no-currency-switch flags.
+ */
+export async function paymentBought(
+  cfg: DodoConfig,
+  paymentId: string,
+  productId: string,
+  usd: number,
+): Promise<boolean> {
+  const p = await getPayment(cfg, paymentId);
+  return (
+    (p.product_cart ?? []).some((item) => item.product_id === productId) &&
+    p.currency === "USD" &&
+    (p.total_amount ?? 0) >= usd * 100
+  );
+}
+
+// Longer than Dodo keeps retrying a webhook.
+const AUTO_REFUND_DAYS = 3;
+
+/**
+ * Whether a payment nothing can be shown for is new enough to refund unasked. An old one
+ * is a replay from the dashboard: its slot may have run in full and its record expired.
+ */
+export async function autoRefundable(cfg: DodoConfig, paymentId: string, now = Date.now()): Promise<boolean> {
+  const created = Date.parse((await getPayment(cfg, paymentId)).created_at ?? "");
+  // An unreadable date refunds: the buyer paid and got nothing.
+  return !(now - created >= AUTO_REFUND_DAYS * DAY_SECONDS * 1000);
+}
+
+/** A full refund, for a payment that couldn't be shown. */
 export async function refundPayment(cfg: DodoConfig, paymentId: string, reason: string): Promise<void> {
-  await call(cfg, "POST", "/refunds", { payment_id: paymentId, reason });
+  const refund = await call<{ status?: string }>(cfg, "POST", "/refunds", { payment_id: paymentId, reason });
+  // A 200 can still carry a refusal; counted as done, the buyer would never get the money back.
+  if (refund.status === "failed") throw new Error(`Dodo refused the refund of ${paymentId}`);
 }
 
 /** Standard Webhooks: HMAC-SHA256 over `{id}.{timestamp}.{body}`, keyed by the base64 secret. */
@@ -76,6 +134,7 @@ export type DodoEvent = {
   data?: {
     payment_id?: string;
     metadata?: Record<string, string | number | boolean>;
-    customer?: { email?: string };
+    /** Refund events only. */
+    is_partial?: boolean;
   };
 };

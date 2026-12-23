@@ -4,7 +4,7 @@
 
 This version gives each repo page the repo's own description, topics and agent files, adds pages for agents, topics and AGENTS.md examples, and puts Live Score on the home page.
 
-The opt-out / claim flow and the at-scale package overlay, planned here, moved to [0.10.0](../0.10.0/README.md).
+The opt-out / claim flow and the at-scale package overlay, planned here, moved to [0.11.0](../0.11.0/README.md).
 
 ## Shipped
 

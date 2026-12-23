@@ -1,3 +1,5 @@
+"use client";
+
 import { IntentLink } from "./IntentLink";
 
 export type SizeGroupRow = { label: string; href?: string; count: number; value: string };

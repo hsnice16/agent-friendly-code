@@ -43,6 +43,23 @@ function serve(tree: Node[], blobs: Record<string, string>, raw: Record<string, 
 let n = 0;
 const dest = () => join(base, `d${n++}`);
 
+describe("materialize refuses names the filesystem can't hold", () => {
+  it("refuses a tree where one path is both a file and a folder", async () => {
+    for (const tree of [
+      [file("a"), file("a/b")],
+      [file("a/b"), file("a")],
+    ]) {
+      serve(tree, {});
+      await assert.rejects(materialize("github", "o", "n", "abc", dest()), TooLargeError);
+    }
+  });
+
+  it("as too large, which is cached, so each request doesn't list the tree again", async () => {
+    serve([file("x".repeat(300))], {});
+    await assert.rejects(materialize("github", "o", "n", "abc", dest()), TooLargeError);
+  });
+});
+
 describe("materialize keeps links inside the tree", () => {
   it("leaves a placeholder for absolute, ../ and root-level targets", async () => {
     const victimDir = join(base, "victim");
@@ -121,18 +138,23 @@ describe("liveScore", () => {
   it("returns null for a private repo without listing its tree", async () => {
     const calls: string[] = [];
     serve([file("README.md")], {}, {}, calls);
-    assert.equal(await liveScore({ host: "github", owner: "o", name: "p", cloneUrl: "", canonicalUrl: "" }), null);
+    assert.equal(
+      await liveScore({ host: "github", owner: "o", name: "p", cloneUrl: "", canonicalUrl: "" }, "abc"),
+      null,
+    );
     assert.ok(!calls.some((u) => u.includes("/git/trees/")));
   });
 
   it("throws rather than scoring when visibility is unknown", async () => {
     serve([file("README.md")], {});
-    await assert.rejects(liveScore({ host: "github", owner: "o", name: "unknown", cloneUrl: "", canonicalUrl: "" }));
+    await assert.rejects(
+      liveScore({ host: "github", owner: "o", name: "unknown", cloneUrl: "", canonicalUrl: "" }, "abc"),
+    );
   });
 
   it("scores a public repo", async () => {
     serve([file("README.md")], {}, { "README.md": "hello" });
-    const r = await liveScore({ host: "github", owner: "o", name: "n", cloneUrl: "", canonicalUrl: "" });
+    const r = await liveScore({ host: "github", owner: "o", name: "n", cloneUrl: "", canonicalUrl: "" }, "abc");
     assert.equal(r?.signals.find((s) => s.id === "readme")?.detail, "README thin (5 characters)");
   });
 });

@@ -79,7 +79,7 @@ export function SetupsView({ setups, check }: { setups: SetupCard[]; check: stri
               {s.examples.map((e, i) => (
                 <span key={e.href}>
                   {i > 0 && ", "}
-                  <IntentLink href={e.href} className="dim-link">
+                  <IntentLink href={e.href} className="prose-link">
                     {e.label}
                   </IntentLink>
                 </span>

@@ -1,6 +1,7 @@
 import type { ImprovementSuggestion } from "@/lib/scoring/scorer";
 import { checkPath } from "@/lib/utils/check-slug";
 
+import { CodeText } from "./CodeText";
 import { IntentLink } from "./IntentLink";
 
 type Suggestion = Pick<ImprovementSuggestion, "label" | "signalId" | "suggestion" | "scoreGain">;
@@ -18,7 +19,9 @@ export function SuggestionItem({ index, suggestion }: { index: number; suggestio
         <IntentLink href={checkPath(suggestion.signalId)} className="cover-link text-[15px] font-medium ink-link">
           {suggestion.label}
         </IntentLink>
-        <div className="mt-1 text-[13.5px] leading-relaxed text-ink-dim">{suggestion.suggestion}</div>
+        <div className="mt-1 text-[13.5px] leading-relaxed text-ink-dim">
+          <CodeText text={suggestion.suggestion} />
+        </div>
       </div>
 
       {/* Under the text on phones: a column of its own leaves the fix a word per line. */}

@@ -5,6 +5,8 @@
 // compared as well as `overall`: past defects moved only a file count, leaving
 // the overall score untouched one bucket boundary away from mattering.
 
+import "./load-env";
+
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,10 +16,6 @@ import { shallowClone } from "../lib/clients/git";
 import { parseRepoUrl } from "../lib/clients/github";
 import { materialize } from "../lib/live-score/materialize";
 import { scoreRepo } from "../lib/scoring/scorer";
-
-try {
-  process.loadEnvFile();
-} catch {}
 
 // Chosen for the failure classes they reproduce, not for popularity. `pr` marks
 // the subset a pull request runs (`--pr`): the classes most likely to regress
@@ -137,7 +135,10 @@ async function main(): Promise<void> {
     }
   }
 
-  rmSync(work, { recursive: true, force: true });
+  // Guarded for the same reason as in compare().
+  try {
+    rmSync(work, { recursive: true, force: true });
+  } catch {}
 
   console.log(
     `\n${targets.length - diffs.length - errors.length} identical | ${diffs.length} differ | ${errors.length} errored`,
@@ -146,4 +147,7 @@ async function main(): Promise<void> {
   if (diffs.length > 0 || errors.length > 0) process.exit(1);
 }
 
-void main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -9,7 +9,7 @@ type Props = { name: string; tagline: string; logoUrl: string | null };
 export function SponsorPreview({ name, tagline, logoUrl }: Props) {
   const [brand, setBrand] = useState<string | null>(null);
   const shownName = name || "Your name";
-  const shownTagline = tagline || "What it does, in a line";
+  const shownTagline = tagline || "What it does";
   const tint = brand && logoUrl ? ({ "--brand": brand } as React.CSSProperties) : undefined;
 
   const mark = (size: string) =>
@@ -53,7 +53,7 @@ export function SponsorPreview({ name, tagline, logoUrl }: Props) {
             <span className="line-clamp-2 block break-words text-[12px] leading-snug text-ink-dim">{shownTagline}</span>
           </span>
         </div>
-        <div className="sponsor-open mt-2 flex items-center gap-2.5 px-2.5 py-2 text-[13px] opacity-60">
+        <div className="sponsor-open mt-2 flex items-center gap-2.5 px-2.5 py-2 text-[13px]">
           <span aria-hidden="true" className="sponsor-plus">
             +
           </span>

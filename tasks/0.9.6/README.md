@@ -2,7 +2,7 @@
 
 **Status**: released
 
-Content, repo-page and scoring work since 0.9.5. Cut as a patch so [0.10.0](../0.10.0/README.md) stays the maintainer opt-out and registry release. The weights changed, so the action and skill release 0.1.13 alongside.
+Content, repo-page and scoring work since 0.9.5. Cut as a patch to keep the maintainer opt-out and registry release, now [0.11.0](../0.11.0/README.md), a minor of its own. The weights changed, so the action and skill release 0.1.13 alongside.
 
 ## Shipped
 

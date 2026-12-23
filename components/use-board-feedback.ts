@@ -1,12 +1,21 @@
 "use client";
 
-import { type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { track } from "@/lib/analytics-events";
-import { type BoardQuery, type BoardRow, viewBoard } from "@/lib/board";
-import { isBoardPath, readBoardLocation } from "@/lib/board-location";
+import { type BoardQuery, type BoardRow, cleanQuery, viewBoard } from "@/lib/board";
+import { isBoardPath, isPlainClick, readBoardLocation, writeBoardLocation } from "@/lib/board-location";
 import type { ModelId } from "@/lib/scoring/weights";
 import { boardBasePath } from "@/lib/utils/leaderboard-href";
+import type { FilterChange } from "./BoardFilters";
 
 // Long enough to skip the keystrokes of one word; GA, screen readers and the
 // address bar only hear about the query someone settled on.
@@ -50,18 +59,65 @@ export function useResultAnnouncement(recut: boolean, total: number | undefined)
   return text;
 }
 
+/** The address's query, or a search typed before the page hydrated. */
+export function withEarlySearch(read: BoardQuery): BoardQuery {
+  const box = document.getElementById("repo-search") as HTMLInputElement | null;
+  return read.q || !box?.value ? read : { ...read, q: cleanQuery(box.value), page: 1 };
+}
+
 /**
- * Back and Forward between pages of a re-cut board: history entries the board
- * pushed rather than routes. Back to another route is Next's to render.
+ * Address changes the board must follow itself: Back and Forward between pages of a
+ * re-cut board, and a link to this very page (the logo, "Home"). A re-cut only rewrites
+ * the address, so Next still thinks it's on the plain page and such a link does nothing.
  */
-export function useBoardPopState(model: ModelId | "overall", onRead: (query: BoardQuery) => void) {
+export function useBoardAddress(model: ModelId | "overall", onRead: (query: BoardQuery) => void) {
   const handler = useRef(onRead);
   handler.current = onRead;
   useEffect(() => {
+    const route = window.location.pathname;
     const onPop = () => {
       if (isBoardPath(boardBasePath(model))) handler.current(readBoardLocation());
     };
+    // Captured, so Next's Link sees the click already handled.
+    const onClick = (e: MouseEvent) => {
+      const a = e.target instanceof Element ? e.target.closest("a") : null;
+      if (!a || !isPlainClick(e) || a.target || a.hash || a.closest("[data-board-client]")) return;
+      if (a.origin !== window.location.origin || a.pathname !== route) return;
+      if (a.search === window.location.search && window.location.pathname === route) return;
+      e.preventDefault();
+      writeBoardLocation(a.pathname + a.search, "push");
+      onPop();
+      window.scrollTo({ top: 0 });
+    };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    window.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("click", onClick, true);
+    };
   }, [model]);
+}
+
+type BoardHandlers = {
+  clearSearch: () => void;
+  clearBadge: () => void;
+  onPageClick: (page: number, e: ReactMouseEvent) => void;
+  onFilter: (change: FilterChange) => void;
+};
+
+/** Stable for BoardResults' memo; they call whichever handlers the latest render made. */
+export function useStableHandlers(latest: BoardHandlers): BoardHandlers {
+  const handlers = useRef(latest);
+  useLayoutEffect(() => {
+    handlers.current = latest;
+  });
+  return useMemo(
+    () => ({
+      clearSearch: () => handlers.current.clearSearch(),
+      clearBadge: () => handlers.current.clearBadge(),
+      onPageClick: (page, e) => handlers.current.onPageClick(page, e),
+      onFilter: (change) => handlers.current.onFilter(change),
+    }),
+    [],
+  );
 }

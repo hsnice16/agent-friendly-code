@@ -1,5 +1,6 @@
 import { HOLD_SECONDS, type LogoType, SLOT_DAYS, SPONSOR_SLOTS } from "./config";
 import { sponsorKv, sponsorStoreReady } from "./kv";
+import { CLAIM_SECONDS, DAY_SECONDS, KEEP_AFTER_END_SECONDS, PENDING_SECONDS, parseRecord } from "./records";
 
 /** What the buyer submitted, kept until Dodo confirms the payment. */
 export type PendingSponsor = {
@@ -15,7 +16,6 @@ export type SponsorRecord = PendingSponsor & {
   paymentId: string;
   /** ISO; the slot shows until then. */
   paidThrough: string;
-  email: string | null;
   since: string;
 };
 
@@ -23,15 +23,9 @@ export type PublicSlot =
   | { slot: number; open: true }
   | { slot: number; open: false; id: string; name: string; tagline: string; url: string };
 
-const DAY_SECONDS = 24 * 60 * 60;
-
-// Two days covers a checkout left open overnight; an unpaid one then cleans itself up.
-const PENDING_SECONDS = 2 * DAY_SECONDS;
-
 const slotKey = (n: number) => `sponsor:slot:${n}`;
 const holdKey = (n: number) => `sponsor:hold:${n}`;
 const claimKey = (n: number) => `sponsor:claim:${n}`;
-const CLAIM_SECONDS = 30;
 const activatingKey = (id: string) => `sponsor:activating:${id}`;
 const pendingKey = (id: string) => `sponsor:pending:${id}`;
 const paymentKey = (paymentId: string) => `sponsor:payment:${paymentId}`;
@@ -43,21 +37,9 @@ const logoKey = (id: string) => `sponsor:logo:${id}`;
 
 const SLOTS = Array.from({ length: SPONSOR_SLOTS }, (_, i) => i + 1);
 
-function parse<T>(raw: string | null): T | null {
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
-}
-
 export function isShowing(record: SponsorRecord, now = Date.now()): boolean {
   return Date.parse(record.paidThrough) > now;
 }
-
-// Privacy policy: slot details are gone within a day of the slot ending.
-const KEEP_AFTER_END_SECONDS = DAY_SECONDS;
 
 /** Writes the record and dates its keys to the slot's end, so a lapsed slot deletes itself. */
 async function save(record: SponsorRecord): Promise<void> {
@@ -73,7 +55,7 @@ async function save(record: SponsorRecord): Promise<void> {
 async function liveSlots(): Promise<(SponsorRecord | null)[]> {
   const raws = await sponsorKv().mget(SLOTS.map(slotKey));
   return raws.map((r) => {
-    const record = parse<SponsorRecord>(r);
+    const record = parseRecord<SponsorRecord>(r);
     return record && isShowing(record) ? record : null;
   });
 }
@@ -88,12 +70,14 @@ export async function publicSlots(): Promise<PublicSlot[]> {
   });
 }
 
-/** Frees the buyer's own earlier hold, from a checkout they backed out of, whichever slot it was. */
+/**
+ * Frees the hold of a checkout the buyer backed out of. The booking stays: that checkout
+ * may still be open and get paid, and `activate` then finds it a free slot.
+ */
 export async function releaseOwnHold(pendingId: string): Promise<void> {
   const kv = sponsorKv();
-  const earlier = parse<PendingSponsor>(await kv.get(pendingKey(pendingId)));
-  if (!earlier || (await kv.get(holdKey(earlier.slot))) !== pendingId) return;
-  await kv.del(holdKey(earlier.slot), pendingKey(pendingId), logoKey(pendingId));
+  const earlier = parseRecord<PendingSponsor>(await kv.get(pendingKey(pendingId)));
+  if (earlier && (await kv.get(holdKey(earlier.slot))) === pendingId) await kv.del(holdKey(earlier.slot));
 }
 
 /**
@@ -119,16 +103,49 @@ export async function holdSlot(
  * can't hold every slot inside the hourly limit.
  */
 export async function releaseVisitorHold(visitor: string): Promise<void> {
-  const earlier = await sponsorKv().get(holderKey(visitor));
-  if (earlier) await releaseOwnHold(earlier);
+  const id = await sponsorKv().get(holderKey(visitor));
+  if (id) await releaseOwnHold(id);
 }
 
-// Holds are free to take, so a script could keep every slot held and block real buyers.
-const CHECKOUTS_PER_HOUR = 3;
+const visitorLockKey = (visitor: string) => `sponsor:holding:${visitor}`;
 
-/** False once this visitor has opened too many checkouts this hour. */
-export async function checkoutAllowed(visitor: string): Promise<boolean> {
-  return (await sponsorKv().incr(`sponsor:rate:${visitor}`, 60 * 60)) <= CHECKOUTS_PER_HOUR;
+/** False while another checkout from this visitor is taking its hold: run together, each would keep one. */
+export async function lockVisitor(visitor: string): Promise<boolean> {
+  return sponsorKv().set(visitorLockKey(visitor), "1", { nx: true, ex: CLAIM_SECONDS });
+}
+
+export async function unlockVisitor(visitor: string): Promise<void> {
+  await sponsorKv().del(visitorLockKey(visitor));
+}
+
+// Holds are free and a promotion checkout can start a Live Score, so a script could block buyers or drain the GitHub quota.
+const CHECKOUTS_PER_HOUR = 3;
+// The hourly limit alone lets one address keep a slot held around the clock.
+const CHECKOUTS_PER_DAY = 8;
+// Loose: a mobile carrier can put many people behind one /48.
+const CHECKOUTS_PER_SITE_DAY = 24;
+
+// Counting costs store commands, so a refused visitor's next tries are answered from memory.
+const REFUSED_MS = 60_000;
+const refusedUntil = new Map<string, number>();
+
+/** False once this visitor, or the /48 around them (`siteKey`), has opened too many checkouts. */
+export async function checkoutAllowed(visitor: string, site: string | null = null): Promise<boolean> {
+  const now = Date.now();
+  if ((refusedUntil.get(visitor) ?? 0) > now) return false;
+  const kv = sponsorKv();
+  const [hour, day] = await Promise.all([
+    kv.incr(`sponsor:rate:${visitor}`, 60 * 60),
+    kv.incr(`sponsor:rate-day:${visitor}`, DAY_SECONDS),
+  ]);
+  let allowed = hour <= CHECKOUTS_PER_HOUR && day <= CHECKOUTS_PER_DAY;
+  // Counted only for a visitor within their own limit, so one person's retries can't use up their neighbours'.
+  if (allowed && site) allowed = (await kv.incr(`sponsor:rate-site:${site}`, DAY_SECONDS)) <= CHECKOUTS_PER_SITE_DAY;
+  if (!allowed) {
+    if (refusedUntil.size >= 10_000) refusedUntil.clear();
+    refusedUntil.set(visitor, now + REFUSED_MS);
+  }
+  return allowed;
 }
 
 /** Frees a hold whose checkout never opened. */
@@ -138,12 +155,12 @@ export async function releaseHold(pending: PendingSponsor): Promise<void> {
   await kv.del(pendingKey(pending.id), logoKey(pending.id));
 }
 
-export type Activation = { paymentId: string; email: string | null };
+export type Activation = { paymentId: string };
 
 /**
  * "taken": no slot is free for this booking, or it already went live on another
  * payment (paid twice), so this payment needs a refund; so does "unknown", a
- * booking already expired or released by its buyer. Throws while another
+ * booking already expired. Throws while another
  * delivery for the booking is mid-activation; the 5xx makes Dodo retry.
  */
 export async function activate(pendingId: string, a: Activation): Promise<"live" | "taken" | "unknown"> {
@@ -154,14 +171,16 @@ export async function activate(pendingId: string, a: Activation): Promise<"live"
   try {
     return await activateLocked(pendingId, a);
   } finally {
-    await kv.del(activatingKey(pendingId));
+    // Only our own claim: past its expiry another delivery may hold it.
+    if ((await kv.get(activatingKey(pendingId))) === a.paymentId) await kv.del(activatingKey(pendingId));
   }
 }
 
 async function activateLocked(pendingId: string, a: Activation): Promise<"live" | "taken" | "unknown"> {
   const kv = sponsorKv();
-  const pending = parse<PendingSponsor>(await kv.get(pendingKey(pendingId)));
-  if (!pending) return "unknown";
+  const pending = parseRecord<PendingSponsor>(await kv.get(pendingKey(pendingId)));
+  // Another delivery of this payment may have gone live since the caller looked; a refund would take it down.
+  if (!pending) return (await isActivated(a.paymentId)) ? "live" : "unknown";
 
   const live = await liveSlots();
   // A retry after a save that failed part-way: the slot is already this buyer's.
@@ -193,14 +212,14 @@ async function activateLocked(pendingId: string, a: Activation): Promise<"live" 
   return "taken";
 }
 
-/** Records an automatic refund; false if one was already sent for this payment. */
+/** Marks a payment refunded; false if it already was. */
 export async function markRefunded(paymentId: string): Promise<boolean> {
   return sponsorKv().set(refundedKey(paymentId), "1", { nx: true, ex: REFUNDED_SECONDS });
 }
 
-/** Undoes `markRefunded` when the refund call failed, so Dodo's retry tries again. */
-export async function unmarkRefunded(paymentId: string): Promise<void> {
-  await sponsorKv().del(refundedKey(paymentId));
+/** One refund call per payment at a time; it lapses, so a failed call is retried. */
+export async function claimRefund(paymentId: string): Promise<boolean> {
+  return sponsorKv().set(`sponsor:refunding:${paymentId}`, "1", { nx: true, ex: CLAIM_SECONDS * 4 });
 }
 
 export async function wasRefunded(paymentId: string): Promise<boolean> {
@@ -211,7 +230,7 @@ async function byPayment(paymentId: string): Promise<SponsorRecord | null> {
   const kv = sponsorKv();
   const slot = Number(await kv.get(paymentKey(paymentId)));
   if (!slot) return null;
-  const record = parse<SponsorRecord>(await kv.get(slotKey(slot)));
+  const record = parseRecord<SponsorRecord>(await kv.get(slotKey(slot)));
   return record?.paymentId === paymentId ? record : null;
 }
 
@@ -221,12 +240,17 @@ export async function isActivated(paymentId: string): Promise<boolean> {
 }
 
 export async function slotRecord(slot: number): Promise<SponsorRecord | null> {
-  return parse<SponsorRecord>(await sponsorKv().get(slotKey(slot)));
+  return parseRecord<SponsorRecord>(await sponsorKv().get(slotKey(slot)));
 }
 
-/** Takes the slot down now: its payment was refunded or disputed. */
-export async function end(paymentId: string): Promise<boolean> {
-  const record = await byPayment(paymentId);
+/**
+ * Takes the slot down now: its payment was refunded or disputed. `bookingId` finds
+ * one whose activation failed before the payment index was written.
+ */
+export async function end(paymentId: string, bookingId?: string): Promise<boolean> {
+  const record =
+    (await byPayment(paymentId)) ??
+    (bookingId ? (await liveSlots()).find((r) => r?.id === bookingId && r.paymentId === paymentId) : null);
   if (!record) return false;
   await sponsorKv().del(slotKey(record.slot), paymentKey(paymentId), logoKey(record.id));
   return true;

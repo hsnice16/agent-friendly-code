@@ -24,7 +24,7 @@ export const SCORE_FAQ: FaqItem[] = [
   },
   {
     q: "Does the repo have to be on the leaderboard?",
-    a: "No. Any public GitHub repo is scored right away. One already on the leaderboard opens its page, which also shows how the score changed since the last rescore.",
+    a: "No. Any public GitHub repo is scored right away. One already on the leaderboard opens its page, which also shows its last score change.",
   },
   {
     q: "Is this score different from the leaderboard score?",
@@ -32,11 +32,11 @@ export const SCORE_FAQ: FaqItem[] = [
   },
   {
     q: "Do you save or list my repo anywhere?",
-    a: "No. The result is cached for up to an hour, then dropped. Nothing goes into our database or onto the leaderboard, and search engines are told not to index it. Your list of scored repos stays in your browser.",
+    a: "No. The result is only cached on our servers, and refreshed after an hour. Nothing goes into our database or onto the leaderboard, and search engines are told not to index it. Your list of scored repos stays in your browser.",
   },
   {
     q: "How up to date is the score?",
-    a: "It scores the latest commit and shows which one. Results are cached for an hour, so a very recent push may not show yet.",
+    a: "It scores the latest commit and shows which one, so push a fix and open the page again to see the new score. The badge can lag by a few hours.",
   },
   {
     q: "Does it work on private repos, GitLab, or Bitbucket?",

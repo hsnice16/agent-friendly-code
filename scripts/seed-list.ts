@@ -174,6 +174,10 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/Expensify/App", note: "New Expensify — expense app (React Native)" },
   { url: "https://github.com/louislam/uptime-kuma", note: "Uptime Kuma — self-hosted monitoring (Vue + Node)" },
   { url: "https://github.com/vuetifyjs/vuetify", note: "Vuetify — Material component framework for Vue" },
+  { url: "https://github.com/KeygraphHQ/shannon", note: "Shannon — AI pentester for web apps" },
+  { url: "https://github.com/dyad-sh/dyad", note: "Dyad — local AI app builder" },
+  { url: "https://github.com/koala73/worldmonitor", note: "World Monitor — real-time global intelligence dashboard" },
+  { url: "https://github.com/heygen-com/hyperframes", note: "HyperFrames — AI video editor" },
 
   // --- GitHub, Python ---
   {
@@ -260,6 +264,8 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/aio-libs/aiohttp", note: "aiohttp — async HTTP client / server" },
   { url: "https://github.com/tqdm/tqdm", note: "tqdm — fast, extensible progress bar" },
   { url: "https://github.com/astral-sh/uv", note: "uv — Python package + project manager" },
+  { url: "https://github.com/usestrix/strix", note: "Strix — AI penetration testing" },
+  { url: "https://github.com/jamiepine/voicebox", note: "Voicebox — open-source AI voice studio" },
 
   // --- GitHub, Rust ---
   {
@@ -326,6 +332,9 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/rayon-rs/rayon", note: "Rayon — data-parallelism library for Rust" },
   { url: "https://github.com/jdx/mise", note: "mise — dev tool versions, env vars and task runner" },
   { url: "https://github.com/succinctlabs/sp1", note: "SP1 — zero-knowledge virtual machine for RISC-V programs" },
+  { url: "https://github.com/cjpais/Handy", note: "Handy — offline speech-to-text app" },
+  { url: "https://github.com/googleworkspace/cli", note: "Google Workspace CLI" },
+  { url: "https://github.com/astral-sh/ty", note: "ty — Python type checker" },
 
   // --- GitHub, Go ---
   {
@@ -389,6 +398,8 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/stretchr/testify", note: "testify — Go assertions + mocks toolkit" },
   { url: "https://github.com/moby/moby", note: "Moby — the upstream container engine behind Docker" },
   { url: "https://github.com/go-gitea/gitea", note: "Gitea — self-hosted Git service" },
+  { url: "https://github.com/TecharoHQ/anubis", note: "Anubis — anti-scraper HTTP proxy" },
+  { url: "https://github.com/larksuite/cli", note: "Lark / Feishu CLI" },
 
   // --- GitHub, C / C++ / systems ---
   {
@@ -430,6 +441,8 @@ export const SEEDS: Seed[] = [
     url: "https://github.com/cartesi/machine-emulator",
     note: "Cartesi Machine — RISC-V emulator for off-chain computation",
   },
+  { url: "https://github.com/imputnet/helium", note: "Helium web browser" },
+  { url: "https://github.com/tw93/Mole", note: "Mole — Mac and PC cleaner" },
 
   // --- GitHub, JVM (Java / Kotlin) ---
   {
@@ -488,6 +501,9 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/android/nowinandroid", note: "Now in Android — Google's reference Android app (Kotlin)" },
   { url: "https://github.com/thunderbird/thunderbird-android", note: "Thunderbird for Android — email app (Kotlin)" },
   { url: "https://github.com/mihonapp/mihon", note: "Mihon — Android manga reader (Kotlin)" },
+  { url: "https://github.com/google-ai-edge/gallery", note: "Google AI Edge Gallery — on-device ML app" },
+  { url: "https://github.com/opendataloader-project/opendataloader-pdf", note: "OpenDataLoader PDF parser" },
+  { url: "https://github.com/floci-io/floci", note: "Floci — local AWS emulator" },
 
   // --- GitHub, Swift ---
   { url: "https://github.com/swiftlang/swift", note: "Swift language", was: ["https://github.com/apple/swift"] },
@@ -509,6 +525,8 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/wordpress-mobile/WordPress-iOS", note: "WordPress for iOS" },
   { url: "https://github.com/home-assistant/iOS", note: "Home Assistant — iOS companion app" },
   { url: "https://github.com/onevcat/Kingfisher", note: "Kingfisher — image downloading + caching for iOS" },
+  { url: "https://github.com/apple/container", note: "Apple container — Linux containers on Mac" },
+  { url: "https://github.com/permissionlesstech/bitchat", note: "bitchat — Bluetooth mesh chat" },
 
   // --- GitHub, Ruby ---
   {
@@ -530,6 +548,7 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/sidekiq/sidekiq", note: "Sidekiq — background job processing for Ruby" },
   { url: "https://github.com/fastlane/fastlane", note: "fastlane — mobile build + release automation (Ruby)" },
   { url: "https://github.com/opf/openproject", note: "OpenProject — project management (Rails + Angular)" },
+  { url: "https://github.com/we-promise/sure", note: "Sure — personal finance app" },
 
   // --- GitHub, Dart ---
   {
@@ -578,6 +597,7 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/Sonarr/Sonarr", note: "Sonarr — TV series PVR (.NET)" },
   { url: "https://github.com/OrchardCMS/OrchardCore", note: "Orchard Core — modular CMS (ASP.NET Core)" },
   { url: "https://github.com/MudBlazor/MudBlazor", note: "MudBlazor — Material components for Blazor" },
+  { url: "https://github.com/iOfficeAI/OfficeCLI", note: "OfficeCLI — Office documents from the command line" },
 
   // --- GitHub, PHP ---
   { url: "https://github.com/laravel/laravel", note: "Laravel — PHP web framework starter" },
@@ -769,6 +789,38 @@ export const SEEDS: Seed[] = [
     url: "https://github.com/QwenLM/qwen-code",
     note: "Qwen Code — Alibaba's command-line coding agent",
   },
+  { url: "https://github.com/NousResearch/hermes-agent", note: "Hermes Agent" },
+  { url: "https://github.com/garrytan/gstack", note: "gstack — review and QA for agent-written code" },
+  { url: "https://github.com/thedotmack/claude-mem", note: "claude-mem — persistent memory for coding agents" },
+  { url: "https://github.com/paperclipai/paperclip", note: "Paperclip — manage agents at work" },
+  { url: "https://github.com/pingdotgg/t3code", note: "T3 Code — GUI for coding agents" },
+  { url: "https://github.com/rtk-ai/rtk", note: "rtk — token-saving CLI proxy for agents" },
+  { url: "https://github.com/Fission-AI/OpenSpec", note: "OpenSpec — spec-driven development" },
+  { url: "https://github.com/multica-ai/multica", note: "Multica — team workspace for coding agents" },
+  { url: "https://github.com/bmad-code-org/BMAD-METHOD", note: "BMAD Method — agile AI-driven development" },
+  { url: "https://github.com/anthropics/skills", note: "Anthropic Agent Skills" },
+  { url: "https://github.com/obra/superpowers", note: "Superpowers — agent skills framework" },
+  { url: "https://github.com/BloopAI/vibe-kanban", note: "Vibe Kanban — orchestrate coding agents" },
+  { url: "https://github.com/Kilo-Org/kilocode", note: "Kilo Code — agentic engineering platform" },
+  { url: "https://github.com/eyaltoledano/claude-task-master", note: "Task Master — AI task management" },
+  { url: "https://github.com/vercel-labs/skills", note: "Vercel skills CLI (npx skills)" },
+  { url: "https://github.com/gastownhall/beads", note: "Beads — memory for coding agents" },
+  { url: "https://github.com/slopus/happy", note: "Happy — mobile client for coding agents" },
+  { url: "https://github.com/ccusage/ccusage", note: "ccusage — coding agent usage reports" },
+  { url: "https://github.com/steipete/CodexBar", note: "CodexBar — agent usage in the menu bar" },
+  { url: "https://github.com/coleam00/Archon", note: "Archon — AI coding harness builder" },
+  { url: "https://github.com/abhigyanpatwari/GitNexus", note: "GitNexus — code intelligence engine" },
+  { url: "https://github.com/AsyncFuncAI/deepwiki-open", note: "DeepWiki Open — AI wiki for repos" },
+  { url: "https://github.com/tobi/qmd", note: "qmd — local search for docs and notes" },
+  { url: "https://github.com/oraios/serena", note: "Serena — MCP coding toolkit" },
+  { url: "https://github.com/upstash/context7", note: "Context7 — up-to-date docs for agents" },
+  { url: "https://github.com/ChromeDevTools/chrome-devtools-mcp", note: "Chrome DevTools MCP" },
+  { url: "https://github.com/github/github-mcp-server", note: "GitHub MCP server" },
+  { url: "https://github.com/microsoft/playwright-mcp", note: "Playwright MCP server" },
+  { url: "https://github.com/vercel-labs/agent-browser", note: "agent-browser — browser automation CLI" },
+  { url: "https://github.com/vercel-labs/agent-desktop", note: "agent-desktop — computer use CLI" },
+  { url: "https://github.com/browser-use/browser-harness", note: "Browser Harness — agents in your browser" },
+  { url: "https://github.com/trycua/cua", note: "Cua — computer-use agents" },
 
   // --- AI-native: models + infra ---
   {
@@ -867,6 +919,13 @@ export const SEEDS: Seed[] = [
   { url: "https://github.com/pytorch/pytorch", note: "PyTorch — deep learning framework" },
   { url: "https://github.com/sgl-project/sglang", note: "SGLang — fast LLM serving runtime" },
   { url: "https://github.com/Comfy-Org/ComfyUI", note: "ComfyUI — node-based diffusion workflow engine" },
+  { url: "https://github.com/bytedance/deer-flow", note: "DeerFlow — long-horizon agent harness" },
+  { url: "https://github.com/HKUDS/nanobot", note: "nanobot — lightweight personal agent" },
+  { url: "https://github.com/microsoft/agent-lightning", note: "Agent Lightning — agent training" },
+  { url: "https://github.com/HKUDS/RAG-Anything", note: "RAG-Anything framework" },
+  { url: "https://github.com/VectifyAI/PageIndex", note: "PageIndex — vectorless RAG" },
+  { url: "https://github.com/google/langextract", note: "LangExtract — structured extraction with LLMs" },
+  { url: "https://github.com/toon-format/toon", note: "TOON — token-oriented object notation" },
 
   // --- AI-native: application SDKs ---
   { url: "https://github.com/vercel/ai", note: "Vercel AI SDK" },
@@ -891,6 +950,13 @@ export const SEEDS: Seed[] = [
     url: "https://github.com/getnao/nao",
     note: "nao — AI-native data engineering IDE (user-supplied)",
   },
+  { url: "https://github.com/openai/openai-agents-python", note: "OpenAI Agents SDK (Python)" },
+  { url: "https://github.com/langchain-ai/deepagents", note: "Deep Agents" },
+  { url: "https://github.com/google/adk-python", note: "Google Agent Development Kit (Python)" },
+  { url: "https://github.com/ag-ui-protocol/ag-ui", note: "AG-UI agent-user protocol" },
+  { url: "https://github.com/a2aproject/A2A", note: "Agent2Agent (A2A) protocol" },
+  { url: "https://github.com/a2ui-project/a2ui", note: "A2UI generative UI" },
+  { url: "https://github.com/vercel-labs/json-render", note: "json-render — generative UI" },
 
   // --- GitHub, streaming / distributed data infrastructure ---
   {

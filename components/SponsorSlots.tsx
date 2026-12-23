@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { type SponsorPlacement, track } from "@/lib/analytics-events";
 import { brandColor } from "@/lib/sponsors/brand-color";
 import { ADVERTISE_PATH, SPONSOR_SLOTS } from "@/lib/sponsors/config";
+import { sponsorLink } from "@/lib/sponsors/link";
 import type { PublicSlot } from "@/lib/sponsors/slots";
-import { APP_HOST } from "@/lib/version";
+import { MarqueePauseButton } from "./MarqueePauseButton";
 
 type Live = Extract<PublicSlot, { open: false }>;
 
@@ -59,6 +60,32 @@ function useImpressions(ref: RefObject<HTMLElement | null>, slots: PublicSlot[],
   }, [ref, slots, placement, path]);
 }
 
+// A pointer crossing the gutter on its way elsewhere isn't interest; one resting on a slot is.
+const HOVER_MS = 600;
+const hovered = new Set<string>();
+
+/** One `sponsor_hover` per slot per page. Mouse only: a tap fires pointerenter too, and the click counts it. */
+function useHover(slot: PublicSlot, placement: SponsorPlacement) {
+  const path = usePathname();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return {
+    onPointerEnter: (e: PointerEvent) => {
+      const key = `${path}|${placement}|${slot.slot}`;
+      if (e.pointerType !== "mouse" || hovered.has(key)) return;
+      timer.current = setTimeout(() => {
+        hovered.add(key);
+        track(
+          slot.open
+            ? { name: "sponsor_hover", slot: slot.slot, placement, kind: "open" }
+            : { name: "sponsor_hover", slot: slot.slot, placement, kind: "sponsor", sponsor: slot.name },
+        );
+      }, HOVER_MS);
+    },
+    onPointerLeave: () => clearTimeout(timer.current),
+  };
+}
+
 // Pages whose right gutter holds "On this page"; their rail sits left, in SectionRail.
 const RIGHT_GUTTER_TAKEN = /^\/(repo|score)\/./;
 
@@ -83,7 +110,7 @@ export function SponsorRail({ side = "right" }: { side?: "left" | "right" }) {
       {/* Sticks where "On this page" does, so the two line up on repo pages. */}
       <aside ref={ref} aria-label="Sponsors" className="sticky top-20">
         <Heading placement="rail" />
-        <ul className="m-0 mt-2 grid list-none gap-2 p-0">
+        <ul className="m-0 mt-2 grid list-none grid-cols-[minmax(0,1fr)] gap-2 p-0">
           {slots.map((s) => (
             <li key={s.slot}>
               <Slot slot={s} placement="rail" />
@@ -108,6 +135,7 @@ export function SponsorMarquee({ inline = false, className = "" }: { inline?: bo
   const { slots, loaded } = useSlots();
   const ref = useRef<HTMLElement>(null);
   useImpressions(ref, slots, "strip");
+  const [paused, setPaused] = useState(false);
   const half = [...slots, ...slots];
   return (
     <aside
@@ -116,15 +144,24 @@ export function SponsorMarquee({ inline = false, className = "" }: { inline?: bo
       data-sponsor-inline={inline || undefined}
       className={`min-[1560px]:hidden ${inline ? "" : "sponsor-marquee-fallback"} ${className}`}
     >
-      <Heading placement="strip" />
+      <Heading placement="strip">
+        <MarqueePauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
+      </Heading>
       {/* The repeated links would ride in every prerendered page; the track waits for the data. */}
       {!loaded ? (
         <div className="mt-1.5 h-10" />
       ) : (
         // Padding, cancelled by the margin, gives the pills' glow room inside the clip; the
         // padding overlaps its neighbours, so only the pills take the pointer.
-        <div className="sponsor-marquee-mask pointer-events-none -mt-0.5 -mb-6 overflow-hidden pt-2 pb-6 motion-reduce:overflow-x-auto">
-          <div className="sponsor-marquee flex w-max">
+        // biome-ignore lint/a11y/noStaticElementInteractions: not a control; it re-scrolls a focused pill once the strip stops and can scroll.
+        <div
+          className="sponsor-marquee-mask pointer-events-none -mt-0.5 -mb-6 overflow-hidden pt-2 pb-6 motion-reduce:overflow-x-auto has-[:focus-visible]:overflow-x-auto"
+          onFocus={(e) => {
+            const pill = e.target;
+            requestAnimationFrame(() => pill.scrollIntoView({ inline: "nearest", block: "nearest" }));
+          }}
+        >
+          <div data-paused={paused || undefined} className="sponsor-marquee flex w-max">
             {[0, 1].map((copy) => (
               <ul
                 key={copy}
@@ -150,15 +187,19 @@ export function SponsorMarquee({ inline = false, className = "" }: { inline?: bo
   );
 }
 
-function Heading({ placement }: { placement: SponsorPlacement }) {
+function Heading({ placement, children }: { placement: SponsorPlacement; children?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 text-[12px] text-muted">
-      <span>Sponsored</span>
+      {/* info and tip both clear 4.5:1 for small text in each theme. */}
+      <span>
+        <span className="bg-linear-to-r from-info to-tip bg-clip-text font-semibold text-transparent">Sponsored</span>
+        {children}
+      </span>
       <Link
         href={ADVERTISE_PATH}
         prefetch={false}
         onClick={() => track({ name: "advertise_click", placement, from: "heading" })}
-        className="arrow-link"
+        className="arrow-link tap-target"
       >
         Advertise here →
       </Link>
@@ -177,7 +218,8 @@ function Slot({
   hidden?: boolean;
 }) {
   const a11y = hidden ? { tabIndex: -1, "aria-hidden": true } : {};
-  const size = placement === "rail" ? "w-full py-2" : "h-10 w-max max-w-[300px] py-1";
+  const hover = useHover(slot, placement);
+  const size = placement === "rail" ? "w-full py-2" : "h-10 w-max max-w-[480px] py-1";
 
   if (slot.open) {
     return (
@@ -186,28 +228,21 @@ function Slot({
         href={ADVERTISE_PATH}
         prefetch={false}
         onClick={() => track({ name: "advertise_click", placement, from: "open_slot" })}
-        className={`sponsor-open flex items-center gap-2.5 px-2.5 text-[13px] ${size}`}
+        className={`sponsor-open group flex items-center gap-2.5 px-2.5 text-[13px] ${size}`}
+        {...hover}
         {...a11y}
       >
         <span aria-hidden="true" className={`sponsor-plus ${placement === "strip" ? "size-7!" : ""}`}>
           +
         </span>
-        {placement === "rail" ? "Your logo here" : "Your app here · Advertise"}
+        {/* Soft so it doesn't compete with the heading; hover brings it to full strength. */}
+        <span className="bg-linear-to-r from-slot-from to-slot-to bg-clip-text text-transparent group-hover:from-info group-hover:to-tip">
+          {placement === "rail" ? "Your logo here" : "Your app here · Advertise"}
+        </span>
       </Link>
     );
   }
-  return <SponsorCard sponsor={slot} placement={placement} size={size} a11y={a11y} />;
-}
-
-/** `noreferrer` hides where a visit came from, so the link says so itself. */
-function withRef(url: string): string {
-  try {
-    const u = new URL(url);
-    if (!u.searchParams.has("ref")) u.searchParams.set("ref", APP_HOST);
-    return u.href;
-  } catch {
-    return url;
-  }
+  return <SponsorCard sponsor={slot} placement={placement} size={size} a11y={{ ...hover, ...a11y }} />;
 }
 
 function SponsorCard({
@@ -223,12 +258,14 @@ function SponsorCard({
 }) {
   const [brand, setBrand] = useState<string | null>(null);
   const pill = placement === "strip";
+  const link = sponsorLink(sponsor.url);
 
   return (
     <a
-      href={withRef(sponsor.url)}
+      href={link.href}
       target="_blank"
       rel="sponsored noopener noreferrer"
+      title={link.host}
       onClick={() => track({ name: "sponsor_click", sponsor: sponsor.name, slot: sponsor.slot, placement })}
       // The tint is the sponsor's own colour, so it can only be set at runtime.
       style={brand ? ({ "--brand": brand } as React.CSSProperties) : undefined}
@@ -236,7 +273,7 @@ function SponsorCard({
       className={`sponsor-card flex items-center gap-2.5 px-2.5 ${pill ? "" : "hover:-translate-y-px"} ${size}`}
       {...a11y}
     >
-      {/* biome-ignore lint/performance/noImgElement: a 32px logo already capped at 100 KB; next/image would bill an optimisation per sponsor change. */}
+      {/* biome-ignore lint/performance/noImgElement: a 32px logo already capped at 100 KB; nothing for next/image to gain. */}
       <img
         src={`/api/sponsors/logo/${sponsor.id}`}
         alt=""
@@ -254,7 +291,7 @@ function SponsorCard({
         >
           {sponsor.tagline}
         </span>
-        <span className="sr-only"> (sponsored, opens in a new tab)</span>
+        <span className="sr-only"> (sponsored, {link.host}, opens in a new tab)</span>
       </span>
     </a>
   );

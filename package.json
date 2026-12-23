@@ -1,7 +1,7 @@
 {
   "name": "agent-friendly-code",
-  "version": "0.9.7",
-  "description": "Scores how ready a repo is for AI coding agents, one score per agent. Ranked public repos, a live score by URL, an agent skill and a GitHub Action.",
+  "version": "0.10.0",
+  "description": "Scores how ready a repo is for AI coding agents, one score per agent. Ranked public repos, a live score for any public GitHub repo, an agent skill and a GitHub Action.",
   "private": true,
   "license": "MIT",
   "author": "Himanshu Singh (https://github.com/hsnice16)",
@@ -31,7 +31,7 @@
     "@phosphor-icons/react": "2.1.10",
     "better-sqlite3": "12.9.0",
     "ignore": "7.0.5",
-    "next": "16.4.5",
+    "next": "16.5.2",
     "react": "19.2.5",
     "react-dom": "19.2.5"
   },
@@ -52,6 +52,7 @@
     "baseline-browser-mapping": "2.11.26",
     "nanoid": "3.3.19",
     "postcss": "8.5.28",
+    "semver": "7.8.6",
     "source-map-js": "1.2.2"
   }
 }

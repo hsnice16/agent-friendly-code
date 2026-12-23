@@ -8,8 +8,12 @@ export const ACTION_FAQ = [
     a: "No. It calls no model and reviews no code. It checks the files agents rely on, like AGENTS.md, tests and CI config.",
   },
   {
-    q: "Why is AGENTS_BADGE_TOKEN required?",
-    a: "It's an on switch, not a password. Any value turns the comment on; unset, the action does nothing, so template repos can ship the workflow without it running in every copy.",
+    q: "Do I need the AGENTS_BADGE_TOKEN secret?",
+    a: "No. Since 0.1.16 the action runs without it. A template repo can still pass agents-badge-token from a secret, so the workflow stays off in each copy until that secret is set.",
+  },
+  {
+    q: "Does it work on pull requests from forks?",
+    a: "Yes. GitHub gives those runs a read-only token, so the report goes to the run's job summary instead of a comment, and the check passes.",
   },
   {
     q: "Does it contact this website?",

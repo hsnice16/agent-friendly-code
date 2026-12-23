@@ -19,7 +19,7 @@ export function CopyButton({
   className: string;
 }) {
   const { copied, failed, copy } = useCopy(text, event);
-  const fallback = useRef<HTMLInputElement>(null);
+  const fallback = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (failed) fallback.current?.select();
@@ -28,12 +28,20 @@ export function CopyButton({
   return (
     <>
       <button type="button" onClick={copy} aria-live="polite" className={className}>
-        {copied ? "Copied" : children}
+        {/* Both labels share one cell, so "Copied" doesn't resize the button. */}
+        <span className="inline-grid">
+          <span className={`[grid-area:1/1] ${copied ? "invisible" : ""}`}>{children}</span>
+          <span className={`[grid-area:1/1] ${copied ? "" : "invisible"}`} aria-hidden={!copied}>
+            Copied
+          </span>
+        </span>
       </button>
       {failed && (
-        <input
+        // Not an input, which would strip the line breaks.
+        <textarea
           ref={fallback}
           readOnly
+          rows={3}
           value={text}
           aria-label="Copy this text"
           onFocus={(e) => e.currentTarget.select()}

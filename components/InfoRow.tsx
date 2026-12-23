@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** One labelled fact in a `<dl>`. */
 export function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="info-row">

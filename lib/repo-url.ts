@@ -31,10 +31,18 @@ const PATTERNS: Array<{ host: RepoHost; re: RegExp; base: string }> = [
   },
 ];
 
+// Package registries pass whatever a publisher wrote: past this, or across a line
+// break, the GitLab pattern backtracks for seconds.
+const MAX_URL_LENGTH = 500;
+
+// github.com/sponsors/x and /orgs/x are GitHub's own pages, and packages list the first as a funding link.
+const GITHUB_PAGES = /^(sponsors|orgs)$/i;
+
 const isDots = (segment: string) => /^\.+$/.test(segment);
 
 export function parseRepoUrl(input: string): ParsedRepo | null {
   const trimmed = input.trim();
+  if (trimmed.length > MAX_URL_LENGTH || /\s/.test(trimmed)) return null;
 
   for (const p of PATTERNS) {
     const m = trimmed.match(p.re);
@@ -43,6 +51,7 @@ export function parseRepoUrl(input: string): ParsedRepo | null {
     const owner = m[1];
     const name = m[2].replace(/\.git$/i, "");
     if (!name || isDots(name) || owner.split("/").some(isDots)) return null;
+    if (p.host === "github" && GITHUB_PAGES.test(owner)) return null;
 
     return {
       name,

@@ -1,12 +1,16 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 
 import { track } from "@/lib/analytics-events";
 import { MODEL_LABEL } from "@/lib/model-labels";
 import { SIGNAL_TEXT } from "@/lib/signal-text";
+import { centerPill } from "@/lib/utils/center-pill";
+import { fixPrompt } from "@/lib/utils/fix-prompt";
 import type { SwitchAgent } from "@/lib/utils/suggestion-switch";
+import { APP_URL } from "@/lib/version";
 
+import { CopyButton } from "./CopyButton";
 import { Panel, PanelHeading } from "./Panel";
 import { pillClass } from "./pill-class";
 import { SuggestionItem } from "./SuggestionItem";
@@ -18,17 +22,26 @@ import { SuggestionItem } from "./SuggestionItem";
  */
 export function ModelSuggestionsSwitch({
   agents,
+  slug,
+  recheckPath,
   initial,
 }: {
   agents: SwitchAgent[];
+  slug: string;
+  recheckPath?: string;
   /** For a page rendered per request, which can read `?model=` before the first paint. */
   initial?: string;
 }) {
   const [selected, setSelected] = useState(initial && agents.some((a) => a.id === initial) ? initial : agents[0].id);
 
+  const row = useRef<HTMLFieldSetElement>(null);
+
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("model");
-    if (wanted && agents.some((a) => a.id === wanted)) setSelected(wanted);
+    const at = agents.findIndex((a) => a.id === wanted);
+    if (at < 0) return;
+    setSelected(agents[at].id);
+    centerPill(row.current, row.current?.querySelectorAll("button")[at]);
   }, [agents]);
 
   function pick(id: string) {
@@ -45,7 +58,7 @@ export function ModelSuggestionsSwitch({
     <Panel>
       <PanelHeading>What to fix first</PanelHeading>
 
-      <fieldset className="m-0 mb-4 flex flex-wrap gap-2 border-0 p-0">
+      <fieldset ref={row} className="mb-4 min-w-0 pill-row">
         <legend className="sr-only">Pick an AI agent</legend>
         {agents.map((a) => (
           <button
@@ -72,15 +85,31 @@ export function ModelSuggestionsSwitch({
           Nothing to fix — this repo already has everything {MODEL_LABEL[agent.id]} looks for.
         </div>
       ) : (
-        <ol className="m-0 list-none divide-y divide-line p-0">
-          {agent.fixes.map(([signalId, scoreGain], i) => {
-            const { label, suggestion, modelSuggestion } = SIGNAL_TEXT[signalId];
-            const text = modelSuggestion?.[agent.id] ?? suggestion;
-            return (
-              <SuggestionItem key={signalId} suggestion={{ label, suggestion: text, signalId, scoreGain }} index={i} />
-            );
-          })}
-        </ol>
+        <>
+          <ol className="m-0 list-none divide-y divide-line p-0">
+            {agent.fixes.map(([signalId, scoreGain], i) => {
+              const { label, suggestion, modelSuggestion } = SIGNAL_TEXT[signalId];
+              const text = modelSuggestion?.[agent.id] ?? suggestion;
+              return (
+                <SuggestionItem
+                  key={signalId}
+                  suggestion={{ label, suggestion: text, signalId, scoreGain }}
+                  index={i}
+                />
+              );
+            })}
+          </ol>
+          <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="m-0 text-[13px] text-muted">Paste the list into {MODEL_LABEL[agent.id]} and let it start.</p>
+            <CopyButton
+              text={fixPrompt({ slug, agent, appUrl: APP_URL, recheckPath })}
+              event={{ name: "copy_fixes", agent: agent.id }}
+              className="btn-secondary btn-sm shrink-0 max-sm:w-full"
+            >
+              Copy fixes for {MODEL_LABEL[agent.id]}
+            </CopyButton>
+          </div>
+        </>
       )}
     </Panel>
   );

@@ -129,6 +129,19 @@ describe("browser board", () => {
     }
   });
 
+  it("lists worst first as the ranking reversed, ties included", () => {
+    for (const model of BOARDS) {
+      const all = boardRows(data, model);
+      const ranks = viewBoard(all, { ...DEFAULT_QUERY, dir: "asc", page: 1 }).rows.map((r) => r.rank ?? 0);
+      for (let i = 1; i < ranks.length; i++) assert.ok(ranks[i] < ranks[i - 1], `${model}: ${ranks.join(",")}`);
+      const sql = listLeaderboard({ model, dir: "asc" }).map((r) => r.id);
+      assert.deepEqual(
+        sql,
+        sortRows(all, "score", "asc").map((r) => r.id),
+      );
+    }
+  });
+
   it("finds a repo by host and name in any casing, and only on its own host", () => {
     const [host, other] = [HOSTS[0], HOSTS[1]];
     assert.deepEqual(findBoardRepo(data, { host, owner: "ACME", name: "REPO-0" }), {
@@ -150,6 +163,10 @@ describe("browser board", () => {
 });
 
 describe("parseBoardQuery", () => {
+  it("takes the last of a repeated page, as the redirect does", () => {
+    assert.equal(parseBoardQuery(new URLSearchParams("page=2&page=3")).page, 3);
+  });
+
   it("falls back to defaults on unknown values, like the server did", () => {
     const q = parseBoardQuery(new URLSearchParams("q=%20axios%20&host=svn&sort=forks&dir=up&page=-3"));
     assert.deepEqual(q, { ...DEFAULT_QUERY, q: "axios" });

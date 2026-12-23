@@ -45,8 +45,3 @@ export function agentsMdFaq(): Faq[] {
     ...OTHER_TOOLS.map((t) => ({ question: `Does ${t.name} read AGENTS.md?`, answer: t.answer })),
   ];
 }
-
-/** For FAQPage JSON-LD, which takes plain text: the backticks are markup for CodeText. */
-export function plainText(text: string): string {
-  return text.replaceAll("`", "");
-}

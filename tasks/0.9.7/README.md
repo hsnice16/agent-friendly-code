@@ -2,7 +2,7 @@
 
 **Status**: released
 
-Work since 0.9.6, cut as a patch so [0.10.0](../0.10.0/README.md) stays the maintainer opt-out and registry release. No weights changed; the action and skill 0.1.14 carry the Grok Build label and corrected fix text, the action is pinned to it and the skill reinstalled.
+Work since 0.9.6, cut as a patch to keep the maintainer opt-out and registry release, now [0.11.0](../0.11.0/README.md), a minor of its own. No weights changed; the action and skill 0.1.14 carry the Grok Build label and corrected fix text, the action is pinned to it and the skill reinstalled.
 
 ## Shipped
 

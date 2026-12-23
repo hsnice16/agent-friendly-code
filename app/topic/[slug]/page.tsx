@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CommonGapsPanel } from "@/components/CommonGapsPanel";
+import { HubAgentsSection } from "@/components/HubAgentsSection";
+import { HubFilesPanel } from "@/components/HubFilesPanel";
 import { HubLeaderboardTable } from "@/components/HubLeaderboardTable";
 import { IntentLink } from "@/components/IntentLink";
-import { JsonLd } from "@/components/JsonLd";
 import { LeaderClause } from "@/components/LeaderClause";
 import { PageHeader } from "@/components/PageHeader";
 import { leaderSentence } from "@/lib/leaderboard-meta";
 import { getTopicGroups, getTopicPage, type TopicPage } from "@/lib/topic-pages";
 import { TOPICS_PATH, topicDescription, topicPath, topicTitle } from "@/lib/topics";
-import { rowsItemList } from "@/lib/utils/board-item-list";
 import { percent } from "@/lib/utils/format";
 import { hubTitle } from "@/lib/utils/language";
 import { pageTitle } from "@/lib/utils/page-title";
@@ -63,7 +63,6 @@ export default async function TopicPageView({ params }: { params: Promise<Params
 
   return (
     <>
-      <JsonLd data={rowsItemList(t.rows, hubTitle(t.label))} />
       <PageHeader
         crumbs={{ parents: [{ name: "Topics", path: TOPICS_PATH }], current: { name: t.label, path } }}
         title={hubTitle(t.label)}
@@ -92,9 +91,14 @@ export default async function TopicPageView({ params }: { params: Promise<Params
         startIdx={0}
         totalPages={1}
         rows={t.rows}
+        listName={hubTitle(t.label)}
         clearSearchHref={path}
         activeLabel={`${t.label} repos, overall`}
       />
+
+      {t.agents && <HubAgentsSection label={t.label} repos={t.rows.length} {...t.agents} />}
+
+      <HubFilesPanel label={t.label} rows={t.files} />
 
       {t.related.length > 0 && (
         <nav

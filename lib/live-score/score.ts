@@ -6,7 +6,6 @@ import { detectBadgeEmbed } from "../badge-adoption";
 import { fetchRepoMetaOrPrivate, type ParsedRepo } from "../clients/github";
 import type { ModelScore, RepoScore } from "../scoring/scorer";
 import { scoreRepo } from "../scoring/scorer";
-import { hostToken, resolveCommit } from "./hosts";
 import { materialize } from "./materialize";
 
 // Under the route's 60s maxDuration, so a slow tree fails into the retry page.
@@ -30,23 +29,18 @@ type LiveScore = {
  * the bundled SQLite to /tmp per lambda instance, so a write here would land on
  * one instance and vanish.
  *
- * Returns null when the host says the ref does not exist, or that the repo is
- * private: a token with private access must not publish its repos. Everything else
- * throws: the caller caches the result for an hour, so a swallowed rate limit or
- * network blip would pin "this repo doesn't exist" on a real repo for an hour.
+ * Returns null when the host says the repo is private or gone: a token with
+ * private access must not publish its repos. Everything else throws: the caller
+ * caches the result, so a swallowed rate limit or network blip would pin "this
+ * repo doesn't exist" on a real repo.
  */
-export async function liveScore(parsed: ParsedRepo): Promise<LiveScore | null> {
+export async function liveScore(parsed: ParsedRepo, sha: string): Promise<LiveScore | null> {
   const dir = mkdtempSync(join(tmpdir(), "afc-live-"));
   const deadline = AbortSignal.timeout(DEADLINE_MS);
 
   try {
-    // Alongside the commit lookup, so it adds no latency.
-    const [meta, sha] = await Promise.all([
-      fetchRepoMetaOrPrivate(parsed),
-      resolveCommit(parsed.host, parsed.owner, parsed.name, "HEAD", hostToken(parsed.host), deadline),
-    ]);
-
-    if (!sha || meta === "private") return null;
+    const meta = await fetchRepoMetaOrPrivate(parsed);
+    if (meta === "private") return null;
     // Unknown visibility is not public: throw, so it isn't cached as missing.
     if (!meta) throw new Error(`Could not confirm ${parsed.owner}/${parsed.name} is public`);
 

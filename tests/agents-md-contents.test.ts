@@ -20,6 +20,7 @@ import {
   type QuoteCandidate,
 } from "../lib/agents-md-contents-report";
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, pageTitle } from "../lib/utils/page-title";
+import { cpuMs } from "./_helpers";
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./fixtures/agents-md-contents/${name}`, import.meta.url), "utf8");
@@ -130,17 +131,17 @@ describe("analyzeAgentsMd", () => {
   });
 
   it("stays fast on a hostile line", () => {
-    const start = Date.now();
-    analyzeAgentsMd(`\`go ${"go ".repeat(200_000)}\` [${"[".repeat(200_000)}`);
-    assert.ok(Date.now() - start < 2000);
+    const ms = cpuMs(() => analyzeAgentsMd(`\`go ${"go ".repeat(200_000)}\` [${"[".repeat(200_000)}`));
+    assert.ok(ms < 2000, `${ms.toFixed(0)}ms`);
   });
 
   it("stays fast on a flood of headings and a heading of blanks", () => {
-    const start = Date.now();
-    analyzeAgentsMd("# a\n## testing\n".repeat(100_000));
-    analyzeAgentsMd(`# a${" \t".repeat(500_000)}x`.repeat(2));
-    claudeMdRelation({ link: null, text: "\n".repeat(200_000) });
-    assert.ok(Date.now() - start < 2000);
+    const ms = cpuMs(() => {
+      analyzeAgentsMd("# a\n## testing\n".repeat(100_000));
+      analyzeAgentsMd(`# a${" \t".repeat(500_000)}x`.repeat(2));
+      claudeMdRelation({ link: null, text: "\n".repeat(200_000) });
+    });
+    assert.ok(ms < 2000, `${ms.toFixed(0)}ms`);
   });
 });
 

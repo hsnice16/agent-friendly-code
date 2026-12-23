@@ -7,7 +7,7 @@ import { ADOPTION } from "@/lib/agents-md-report";
 import { AI_POLICY } from "@/lib/ai-policy";
 import { LATEST_RELEASE_DATE } from "@/lib/changelog";
 import { VS_AGENTS_MD } from "@/lib/check-content/vs-agents-md";
-import { ADVERTISE_UPDATED, PRIVACY_UPDATED, TERMS_UPDATED } from "@/lib/constants/legal";
+import { ADVERTISE_UPDATED, PRIVACY_UPDATED, PROMOTE_UPDATED, TERMS_UPDATED } from "@/lib/constants/legal";
 import { getLeaderboardStats, listLeaderboardOverall } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
 import { guideModified } from "@/lib/guides/modified";
@@ -25,12 +25,13 @@ import {
   modelBoardModified,
   rowsModified,
   sizeReportModified,
+  topicModified,
   vsAgentsMdModified,
   vsClaudeMdModified,
 } from "@/lib/page-dates";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
-import { ADVERTISE_PATH } from "@/lib/sponsors/config";
+import { ADVERTISE_PATH, PROMOTE_PATH } from "@/lib/sponsors/config";
 import { getTopicGroups } from "@/lib/topic-pages";
 import { TOPICS_PATH, topicPath } from "@/lib/topics";
 import { checkPath, checkSubPath, frameworkExamplesPath, languageExamplesPath } from "@/lib/utils/check-path";
@@ -52,11 +53,11 @@ import { APP_URL } from "@/lib/version";
 
 // Pages that show no date of their own; bump one when its copy changes. The board
 // counts on /check, /language and /score don't move them (lib/page-dates.ts says why).
-const ACTION_UPDATED = "2026-12-19";
+const ACTION_UPDATED = "2026-12-23";
 const SKILL_UPDATED = "2026-12-19";
 const ABOUT_UPDATED = "2026-12-19";
-const ROADMAP_UPDATED = "2026-11-16";
-const SCORE_UPDATED = "2026-12-19";
+const ROADMAP_UPDATED = "2026-12-23";
+const SCORE_UPDATED = "2026-12-23";
 const PACKAGE_UPDATED = "2026-12-19";
 const GENERATOR_UPDATED = "2026-12-19";
 const LANGUAGES_UPDATED = "2026-11-25";
@@ -88,6 +89,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/privacy", 0.3, "yearly", PRIVACY_UPDATED),
     entry("/terms", 0.3, "yearly", TERMS_UPDATED),
     entry(ADVERTISE_PATH, 0.4, "monthly", ADVERTISE_UPDATED),
+    entry(PROMOTE_PATH, 0.4, "monthly", PROMOTE_UPDATED),
     entry("/roadmap", 0.6, "weekly", ROADMAP_UPDATED),
     entry("/changelog", 0.6, "weekly", LATEST_RELEASE_DATE),
     entry(checkSubPath("agents_md", "examples"), 0.8, "weekly", examplesModified()),
@@ -97,7 +99,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entry(checkSubPath(id, "vs-agents-md"), 0.8, "weekly", vsAgentsMdModified(id)),
     ),
     entry("/agents", 0.8, "weekly", agentsModified()),
-    entry(OTHER_LANGUAGES_PATH, 0.6, "weekly", rowsModified(otherLanguageGroups(board).flatMap((g) => g.rows))),
+    entry(
+      OTHER_LANGUAGES_PATH,
+      0.6,
+      "weekly",
+      hubModified({ rows: otherLanguageGroups(board).flatMap((g) => g.rows) }),
+    ),
   ];
 
   const repoRoutes: MetadataRoute.Sitemap = board.map((r) => ({
@@ -118,7 +125,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ? []
       : [
           entry(TOPICS_PATH, 0.6, "weekly", rowsModified(topics.flatMap((t) => t.rows))),
-          ...topics.map((t) => entry(topicPath(t.slug), 0.7, "weekly", rowsModified(t.rows))),
+          ...topics.map((t) => entry(topicPath(t.slug), 0.7, "weekly", topicModified(t))),
         ];
 
   const modelRoutes = MODELS.map((m) => entry(modelPath(m.id), 0.8, "daily", modelBoardModified(m.id)));

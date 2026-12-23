@@ -7,7 +7,15 @@ import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { ADVERTISE_UPDATED } from "@/lib/constants/legal";
 import { staticPageMetadata } from "@/lib/page-meta";
-import { ADVERTISE_PATH, REFUNDS_ANCHOR, SLOT_DAYS, SPONSOR_PRICE_USD, SPONSOR_SLOTS } from "@/lib/sponsors/config";
+import {
+  ADVERTISE_PATH,
+  PROMOTE_PATH,
+  PROMOTE_PRICE_USD,
+  REFUNDS_ANCHOR,
+  SLOT_DAYS,
+  SPONSOR_PRICE_USD,
+  SPONSOR_SLOTS,
+} from "@/lib/sponsors/config";
 import { dodoConfig } from "@/lib/sponsors/dodo";
 import { APP_HOST, CONTACT_EMAIL } from "@/lib/version";
 
@@ -31,7 +39,7 @@ export default function AdvertisePage() {
         crumbs={{ current: { name: "Advertise", path: ADVERTISE_PATH } }}
         updated={ADVERTISE_UPDATED}
         title="Advertise on Agent Friendly Code"
-        lead={`$${SPONSOR_PRICE_USD} puts your logo, name, a line about what you do and a link on every page for ${SLOT_DAYS} days. ${SPONSOR_SLOTS} slots. Sponsorship never affects scores.`}
+        lead={`$${SPONSOR_PRICE_USD} puts your logo, name, a line about what you do and a link on every page for ${SLOT_DAYS} days. ${SPONSOR_SLOTS} slots. Or $${PROMOTE_PRICE_USD} puts your repo at the top of the leaderboards. Neither affects scores.`}
       />
 
       <Panel>
@@ -43,16 +51,21 @@ export default function AdvertisePage() {
           </li>
           <li>
             ${SPONSOR_PRICE_USD} once, in US dollars, for {SLOT_DAYS} days. Nothing renews or is charged again; to stay
-            on, book again when it ends. Dodo Payments may show the price in your local currency, and adds any sales
-            tax, GST or VAT at checkout.
+            on, book again when it ends. Dodo Payments adds any sales tax, GST or VAT at checkout.
           </li>
           <li>
-            Live a few minutes after payment, with no review queue. We count your slot&apos;s views and clicks, and your
-            link carries <code>?ref={APP_HOST}</code> so visits show in your own analytics. The link is marked{" "}
-            <code>rel=&quot;sponsored&quot;</code>, and there are no tracking pixels.
+            Live a few minutes after payment, with no review queue. We count your slot&apos;s views, hovers and clicks,
+            and your link carries{" "}
+            <code>
+              ?ref=
+              <wbr />
+              {APP_HOST}
+            </code>{" "}
+            so visits show in your own analytics. The link is marked <code>rel=&quot;sponsored&quot;</code>, and there
+            are no tracking pixels.
           </li>
           <li>
-            Sponsorship never affects scores, rankings or which repos are listed. Scores come only from{" "}
+            Sponsorship never affects scores, rankings or which repos are ranked. Scores come only from{" "}
             <IntentLink href="/methodology" className="prose-link">
               the published checks
             </IntentLink>
@@ -69,10 +82,18 @@ export default function AdvertisePage() {
         </Panel>
       </div>
 
+      <p className="m-0 mt-3.5 px-0.5 text-[14px] text-ink-dim">
+        Want your repo at the top of the leaderboards instead?{" "}
+        <IntentLink href={PROMOTE_PATH} className="prose-link">
+          Promote it for ${PROMOTE_PRICE_USD}
+        </IntentLink>
+        .
+      </p>
+
       <div className="mt-3.5">
         <Panel>
           <PanelHeading>What can&apos;t be advertised</PanelHeading>
-          <p className={`${BODY} mb-2`}>A slot is removed, and refunded, if it links to or promotes:</p>
+          <p className={`${BODY} mb-2`}>A slot or promotion is removed, and refunded, if it links to or promotes:</p>
           <ul className={LIST}>
             <li>malware, phishing, scams, or anything illegal where it is offered;</li>
             <li>adult content, gambling, weapons, or drugs;</li>
@@ -87,16 +108,23 @@ export default function AdvertisePage() {
           <PanelHeading>Refund policy</PanelHeading>
           <ul className={LIST}>
             <li>
-              It&apos;s a single payment, so there is nothing to cancel. Once your slot is live, the unused part of the{" "}
-              {SLOT_DAYS} days isn&apos;t refunded.
+              It&apos;s a single payment, so there is nothing to cancel. Once your slot or promotion is live, the unused
+              part of its days isn&apos;t refunded.
             </li>
-            <li>If no slot is free by the time your payment arrives, it&apos;s refunded automatically.</li>
-            <li>If we remove your slot for breaking the rules above, you&apos;re refunded in full.</li>
-            <li>If your slot doesn&apos;t go live because of a problem on our side, you&apos;re refunded in full.</li>
+            <li>
+              If no slot is free by the time your payment arrives, or your checkout expired first, it&apos;s refunded
+              automatically.
+            </li>
+            <li>If we remove your slot or promotion for breaking the rules above, you&apos;re refunded in full.</li>
+            <li>
+              If your slot or promotion doesn&apos;t go live because of a problem on our side, you&apos;re refunded in
+              full.
+            </li>
             <li>
               To ask for a refund, email <Mail /> from the address you paid with. We reply within 3 working days, and
               refunds go back to the original payment method.
             </li>
+            <li>A payment dispute takes the slot or promotion down for good, even if it&apos;s later withdrawn.</li>
           </ul>
         </Panel>
       </div>

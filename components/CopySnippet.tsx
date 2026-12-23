@@ -32,7 +32,7 @@ export function CopySnippet({
   /** Names the scroll region a multi-line snippet becomes. */
   label?: string;
 }) {
-  const { copied, copy } = useCopy(text, event);
+  const { copied, failed, copy } = useCopy(text, event);
   const isMultiLine = text.includes("\n");
   const scrolls = isMultiLine && !wrap;
   // Prose (`wrap`) is text a visitor may want to select a part of, so only a one-line command copies on click.
@@ -64,7 +64,7 @@ export function CopySnippet({
       >
         <span
           aria-hidden="true"
-          className={`absolute inset-0 flex items-center justify-center transition-all duration-200 ease-out ${
+          className={`absolute inset-0 flex items-center justify-center transition-[opacity,scale] duration-200 ease-out ${
             copied ? "opacity-0 scale-0" : "opacity-100 scale-100"
           }`}
         >
@@ -73,7 +73,7 @@ export function CopySnippet({
 
         <span
           aria-hidden="true"
-          className={`absolute inset-0 flex items-center justify-center text-ok transition-all duration-200 ease-out ${
+          className={`absolute inset-0 flex items-center justify-center text-ok transition-[opacity,scale] duration-200 ease-out ${
             copied ? "opacity-100 scale-100" : "opacity-0 scale-0"
           }`}
         >
@@ -82,7 +82,7 @@ export function CopySnippet({
       </button>
       {/* A changed aria-label isn't announced; a status region is. */}
       <span role="status" className="sr-only">
-        {copied ? "Copied to clipboard" : ""}
+        {copied ? "Copied to clipboard" : failed ? "Couldn't copy. Select the text instead." : ""}
       </span>
     </div>
   );

@@ -195,7 +195,7 @@ export default function GuidePage() {
         <Panel>
           <PanelHeading>AGENTS.md examples to copy</PanelHeading>
           <p className={PROSE}>
-            <IntentLink href={checkSubPath("agents_md", "examples")} className={LINK}>
+            <IntentLink href={checkSubPath("agents_md", "examples")} className="prose-link">
               All {ex.rows.length} on the leaderboard
             </IntentLink>
             , or by language and framework:

@@ -1,5 +1,3 @@
-import type { MouseEvent } from "react";
-
 import { type BoardQuery, parseBoardQuery } from "@/lib/board";
 import { RECUT_KEYS } from "@/lib/constants/board";
 
@@ -17,7 +15,7 @@ function pageFromPath(pathname: string): number {
 export function readBoardLocation(): BoardQuery {
   const params = new URLSearchParams(window.location.search);
   const query = parseBoardQuery(params);
-  const page = Number(params.get("page"));
+  const page = Number(params.getAll("page").at(-1));
   return params.has("page") && Number.isFinite(page) && page >= 1
     ? query
     : { ...query, page: pageFromPath(window.location.pathname) };
@@ -31,9 +29,8 @@ export function isBoardPath(basePath: string): boolean {
 }
 
 /**
- * Next.js picks these up, so its router and hooks see the new address. The
- * current history state is passed on: until Next patches the history API, a
- * null state would erase the entry Back needs. Params that aren't the board's
+ * The current history state is passed on, or Back would lose the entry Next needs. Next
+ * ignores a write that carries it, so its hooks keep the old address. Params that aren't the board's
  * (utm_*, gclid) are kept for analytics.
  */
 export function writeBoardLocation(href: string, mode: "push" | "replace") {
@@ -52,6 +49,6 @@ export function writeBoardLocation(href: string, mode: "push" | "replace") {
 }
 
 /** A click the page may handle itself; a new-tab or download click stays the browser's. */
-export function isPlainClick(e: MouseEvent): boolean {
+export function isPlainClick(e: Pick<MouseEvent, "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">): boolean {
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 }

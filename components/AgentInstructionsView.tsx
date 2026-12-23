@@ -3,15 +3,17 @@
 import { Fragment, type ReactNode } from "react";
 
 import { track } from "@/lib/analytics-events";
-import type { AgentFileShare } from "@/lib/utils/agent-instructions";
+import { MODEL_LABEL } from "@/lib/model-labels";
+import type { AgentFileShare, MissedAgents } from "@/lib/utils/agent-instructions";
 import { GENERATOR_PATH, STARTER_ID } from "@/lib/utils/generator-path";
+import { guidePath } from "@/lib/utils/guide-path";
 import { SIZE_REPORT_PATH } from "@/lib/utils/report-path";
 
 import { CopySnippet } from "./CopySnippet";
 import { InfoRow } from "./InfoRow";
 import { IntentLink } from "./IntentLink";
 import { Panel, PanelHeading } from "./Panel";
-import type { StarterPage } from "./StarterLink";
+import { OpenStarterOnHash, type StarterPage } from "./StarterLink";
 
 /** An agent file with its link on the host resolved; null when the default branch is unknown. */
 type LinkedFile = { name: string; href: string | null; note: string | null };
@@ -23,6 +25,7 @@ export type Props = {
   absentMain: string[];
   others: LinkedFile[];
   absentOthers: string[];
+  missed: MissedAgents;
   share: AgentFileShare;
   examplesHref: string;
   examples: { href: string; label: string }[];
@@ -118,6 +121,23 @@ function OtherFiles({ others, absentOthers }: Pick<Props, "others" | "absentOthe
   );
 }
 
+const labels = (ids: string[]) => ids.map((id) => MODEL_LABEL[id]).join(", ");
+
+function Missed({ none, little }: MissedAgents) {
+  return (
+    <>
+      <Mark ok={false} />
+      {none.length > 0 && <>Nothing for {labels(none)}</>}
+      {none.length > 0 && little.length > 0 && "; "}
+      {little.length > 0 && <>Only a stub for {labels(little)}</>}
+      <span className="text-muted"> · </span>
+      <IntentLink href={guidePath("one-file-for-all-agents")} className="arrow-link">
+        One file for every agent →
+      </IntentLink>
+    </>
+  );
+}
+
 function HowCommon({ share, examplesHref }: Pick<Props, "share" | "examplesHref">) {
   const { has, total, language } = share;
   return (
@@ -143,6 +163,7 @@ export function AgentInstructionsView({
   absentMain,
   others,
   absentOthers,
+  missed,
   share,
   examplesHref,
   examples,
@@ -152,6 +173,7 @@ export function AgentInstructionsView({
 }: Props) {
   return (
     <Panel>
+      <OpenStarterOnHash />
       <PanelHeading>
         Does <span className="normal-case">{slug}</span> have agent instructions?
       </PanelHeading>
@@ -166,6 +188,11 @@ export function AgentInstructionsView({
         <InfoRow label="Agent-specific files">
           <OtherFiles others={others} absentOthers={absentOthers} />
         </InfoRow>
+        {missed.none.length + missed.little.length > 0 && (
+          <InfoRow label="Agents it doesn't reach">
+            <Missed {...missed} />
+          </InfoRow>
+        )}
         <InfoRow label="Repos that have one">
           <HowCommon share={share} examplesHref={examplesHref} />
         </InfoRow>

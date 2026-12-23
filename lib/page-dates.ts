@@ -42,8 +42,9 @@ const COPY = {
   agents: "2026-12-19",
   sizeReport: "2026-12-19",
   contribute: "2026-12-19",
-  languageHub: "2026-11-25",
-  guideHub: "2026-12-14",
+  languageHub: "2026-12-23",
+  topicHub: "2026-12-23",
+  guideHub: "2026-12-23",
   modelSetup: "2026-12-19",
 };
 
@@ -80,6 +81,8 @@ export function contributeModified(list = getContributeList()): string {
 
 // Its agents section shows the same rows as its board, so they date both.
 export const hubModified = (g: { rows: Dated[] }) => pageModified(COPY.languageHub, g.rows);
+
+export const topicModified = (t: { rows: Dated[] }) => pageModified(COPY.topicHub, t.rows);
 
 export const agentsModified = () => pageModified(COPY.agents, [], AGENT_DOCS_CHECKED);
 

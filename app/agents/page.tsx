@@ -20,7 +20,7 @@ import { AUTHOR_JSON_LD } from "@/lib/author";
 import { COMPARE_PAIRS } from "@/lib/compare-pairs";
 import { CENSUS_SUMMARY } from "@/lib/file-census";
 import { getInstructionFileCounts } from "@/lib/leaderboard-files";
-import { sourceLabel } from "@/lib/leaderboard-model-panel";
+import { distinctSourceLabels, sourceLabel } from "@/lib/leaderboard-model-panel";
 import { agentsModified } from "@/lib/page-dates";
 import { PAGE_COPY, staticPageMetadata } from "@/lib/page-meta";
 import { MODELS } from "@/lib/scoring/weights";
@@ -118,7 +118,15 @@ export default function AgentsPage() {
       </div>
 
       <div className="mt-3.5">
-        <OtherToolsTable tools={OTHER_TOOLS} />
+        <OtherToolsTable
+          tools={OTHER_TOOLS.map(({ name, guide, files, agentsMd, sources }) => ({
+            name,
+            guide,
+            files,
+            agentsMd,
+            sources: distinctSourceLabels(sources).map((label, i): [string, string] => [sources[i], label]),
+          }))}
+        />
       </div>
 
       <div className="mt-3.5">

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
-import { ContributeTable } from "@/components/ContributeTable";
+import { ContributeTable, contributeTableRows } from "@/components/ContributeTable";
+import { ContributeTableView } from "@/components/ContributeTableView";
 import { IntentLink } from "@/components/IntentLink";
-import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
+import { RepoListJsonLd, type RepoListPage } from "@/components/RepoListJsonLd";
 import { AI_POLICY } from "@/lib/ai-policy";
 import { CONTRIBUTE_LANGUAGE_TOP, LANGUAGE_AGENTS_MIN_REPOS } from "@/lib/constants/scoring";
-import { CONTRIBUTE_TITLE, type ContributeList, contributeDescription } from "@/lib/contribute";
+import { CONTRIBUTE_TITLE, type ContributeList, contributeDescription, hasPolicies } from "@/lib/contribute";
 import { getContributeList } from "@/lib/contribute-data";
 import { contributeModified } from "@/lib/page-dates";
 import { WEBSITE_JSON_LD } from "@/lib/site-json-ld";
@@ -17,7 +18,6 @@ import { CONTRIBUTE_PATH, contributeAnchor, contributeLanguageHref } from "@/lib
 import { GUIDE_PATH } from "@/lib/utils/guide-path";
 import { hubPath } from "@/lib/utils/language";
 import { pageTitle } from "@/lib/utils/page-title";
-import { repoPath } from "@/lib/utils/repo-path";
 import { AI_POLICY_REPORT_PATH } from "@/lib/utils/report-path";
 import { APP_URL, DEFAULT_OG_IMAGE, OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/version";
 
@@ -42,7 +42,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-function jsonLd(list: ContributeList): Record<string, unknown> {
+function jsonLd(list: ContributeList): RepoListPage {
   return {
     "@type": "CollectionPage",
     "@id": `${APP_URL}${CONTRIBUTE_PATH}#page`,
@@ -55,22 +55,17 @@ function jsonLd(list: ContributeList): Record<string, unknown> {
       "@type": "ItemList",
       name: "Open source projects ready for AI-assisted contributions",
       numberOfItems: list.top.length,
-      itemListElement: list.top.map((r, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: `${r.owner}/${r.name}`,
-        url: `${APP_URL}${repoPath(r)}`,
-      })),
     },
   };
 }
 
 export default function ContributePage() {
   const list = getContributeList();
+  const top = contributeTableRows(list.top);
 
   return (
     <>
-      <JsonLd data={jsonLd(list)} />
+      <RepoListJsonLd page={jsonLd(list)} rows={top} />
       <PageHeader
         crumbs={{ current: { name: "Contribute", path: CONTRIBUTE_PATH } }}
         title={CONTRIBUTE_TITLE}
@@ -107,8 +102,9 @@ export default function ContributePage() {
       <div className="mt-3.5">
         <Panel>
           <PanelHeading>Top {list.top.length} projects</PanelHeading>
-          <ContributeTable
-            rows={list.top}
+          <ContributeTableView
+            rows={top}
+            policy={hasPolicies(list.top)}
             caption={`Top ${list.top.length} projects to contribute to with AI agents`}
           />
         </Panel>

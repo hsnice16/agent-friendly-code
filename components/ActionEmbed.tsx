@@ -19,6 +19,11 @@ permissions:
   contents: read
   pull-requests: write
 
+# Two runs at once could each post a comment.
+concurrency:
+  group: agent-friendly-\${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   score-diff:
     runs-on: ubuntu-latest
@@ -26,23 +31,24 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: ${actionUses}
         with:
-          agents-badge-token: \${{ secrets.AGENTS_BADGE_TOKEN }}`;
+          comment: on-change`;
 
   return (
     <Panel tone={tone}>
       <PanelHeading tone={tone}>Check the score on every pull request</PanelHeading>
 
       <p className="m-0 mb-3 text-[13px] text-muted">
-        Add this file. Each pull request gets one comment on how the score changed and why.
+        Add this file. A pull request that changes a check gets one comment on how the score moved and why.
       </p>
 
       <CopySnippet text={yaml} highlight={highlight} event={{ name: "copy_install", tool: "action" }} />
 
       <p className="mt-3 text-[12.5px] text-muted">
-        Add <code className="text-ink-dim mr-0.5">AGENTS_BADGE_TOKEN</code> to the repo&apos;s secrets to turn the
-        comment on. Without it, the action does nothing.
+        No secret needed. Without <code className="text-ink-dim">comment: on-change</code>, every pull request gets a
+        comment.
       </p>
     </Panel>
   );

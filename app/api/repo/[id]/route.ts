@@ -8,9 +8,10 @@ const HEADERS = { "Cache-Control": BOARD_CACHE_CONTROL };
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id: idStr } = await ctx.params;
-  const id = Number(idStr);
+  // Digits only: `0x10`, ` 1` and `1e0` would each be another CDN key for one repo.
+  const id = /^[1-9]\d{0,9}$/.test(idStr) ? Number(idStr) : 0;
 
-  if (!Number.isInteger(id) || id <= 0) {
+  if (id === 0) {
     return NextResponse.json({ error: "bad id" }, { status: 400 });
   }
 

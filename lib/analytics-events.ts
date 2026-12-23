@@ -9,6 +9,8 @@ export type AnalyticsEvent =
   | { name: "copy_install"; tool: "skill" | "skill_hook" | "action" | "starter_agents_md" | "example_agents_md" }
   | { name: "package_lookup"; registry: string }
   | { name: "select_agent"; agent: string }
+  | { name: "copy_fixes"; agent: string }
+  | { name: "fix_list_click"; page: "repo" | "live_score" }
   // GA4's recommended name: its built-in "Search term" dimension reads `search_term`.
   | { name: "search"; search_term: string; results: number; board: string }
   | { name: "leaderboard_filter"; filter: "host" | "badge" | "sort"; option: string }
@@ -20,11 +22,20 @@ export type AnalyticsEvent =
   // Per sponsor, so each one's views and clicks can be reported back to them.
   | { name: "sponsor_impression"; sponsor: string; slot: number; placement: SponsorPlacement }
   | { name: "sponsor_click"; sponsor: string; slot: number; placement: SponsorPlacement }
+  | { name: "sponsor_hover"; slot: number; placement: SponsorPlacement; kind: "open"; sponsor?: never }
+  | { name: "sponsor_hover"; slot: number; placement: SponsorPlacement; kind: "sponsor"; sponsor: string }
   | { name: "advertise_click"; placement: SponsorPlacement; from: "heading" | "open_slot" }
   | { name: "advertise_form_start" }
   | { name: "advertise_checkout"; slot: number }
   // Dodo's return URL, so a hint at best: the webhook is what books the slot.
   | { name: "advertise_checkout_return"; outcome: "paid" | "pending" | "failed" }
+  // `house`: our own repo, filling the spot while none is sold.
+  | { name: "promoted_impression"; repo: string; house: boolean }
+  | { name: "promoted_click"; repo: string; house: boolean }
+  | { name: "promote_checkout" }
+  | { name: "theme_switch"; to: "light" | "dark" }
+  | { name: "promote_nudge_click"; page: "repo" | "live_score" | "board"; at: "hero" | "card" | "intro" | "tag" }
+  | { name: "promote_checkout_return"; outcome: "paid" | "pending" | "failed" }
   // Asking to hear when booking opens: demand measured before checkout is switched on.
   | { name: "advertise_interest" };
 

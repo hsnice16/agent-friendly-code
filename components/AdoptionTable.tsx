@@ -1,16 +1,14 @@
-import { type AdoptionPoint, monthlyPoints, SERIES_LABEL } from "@/lib/agents-md-adoption";
-import { formatDay, percent } from "@/lib/utils/format";
+"use client";
+
+import { percent } from "@/lib/utils/format";
 
 import { keepFileCase } from "./Panel";
 
-const COLUMNS: { label: string; value: (p: AdoptionPoint) => number }[] = [
-  { label: SERIES_LABEL.agentsMd, value: (p) => p.agentsMd },
-  { label: SERIES_LABEL.claudeMd, value: (p) => p.claudeMd },
-  { label: SERIES_LABEL.withFile, value: (p) => p.withFile },
-];
+/** One month: its day as shown, the repos tracked, then a count per column. */
+export type AdoptionRow = [day: string, repos: number, ...counts: number[]];
 
 /** The chart's accessible equivalent, a month at a time, newest first; every snapshot is in the CSV. */
-export function AdoptionTable({ points, csvHref }: { points: AdoptionPoint[]; csvHref: string }) {
+export function AdoptionTable({ columns, rows, csvHref }: { columns: string[]; rows: AdoptionRow[]; csvHref: string }) {
   return (
     <details className="mt-3 text-[13px] text-muted">
       <summary className="-my-2.5 cursor-pointer py-2.5 hover:text-ink">Numbers by month</summary>
@@ -30,29 +28,27 @@ export function AdoptionTable({ points, csvHref }: { points: AdoptionPoint[]; cs
               <th scope="col" className="text-right">
                 Repos
               </th>
-              {COLUMNS.map((c) => (
-                <th key={c.label} scope="col" className="text-right">
-                  {keepFileCase(c.label)}
+              {columns.map((c) => (
+                <th key={c} scope="col" className="text-right">
+                  {keepFileCase(c)}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody className="text-ink-dim">
-            {monthlyPoints(points)
-              .reverse()
-              .map((p) => (
-                <tr key={p.date}>
-                  <th scope="row" className="whitespace-nowrap font-normal">
-                    {formatDay(p.date)}
-                  </th>
-                  <td className="text-right">{p.repos}</td>
-                  {COLUMNS.map((c) => (
-                    <td key={c.label} className="whitespace-nowrap text-right">
-                      {c.value(p)} <span className="text-muted">({percent(c.value(p), p.repos)})</span>
-                    </td>
-                  ))}
-                </tr>
-              ))}
+            {rows.map(([day, repos, ...counts]) => (
+              <tr key={day}>
+                <th scope="row" className="whitespace-nowrap font-normal">
+                  {day}
+                </th>
+                <td className="text-right">{repos}</td>
+                {counts.map((n, i) => (
+                  <td key={columns[i]} className="whitespace-nowrap text-right">
+                    {n} <span className="text-muted">({percent(n, repos)})</span>
+                  </td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
       </section>

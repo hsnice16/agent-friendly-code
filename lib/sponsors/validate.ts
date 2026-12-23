@@ -5,8 +5,9 @@ export type SponsorFields = { slot: number; name: string; tagline: string; url: 
 export type FieldErrors = Partial<Record<keyof SponsorFields | "logo", string>>;
 
 // Control, format (zero-width, bidi, tag) and stacked combining characters let a name
-// render as something it isn't, hide text, or spill over its neighbours.
-const UNSAFE_TEXT = /[\p{Cc}\p{Cf}]|\p{M}{3}/u;
+// render as something it isn't, hide text, or spill over its neighbours. The Hangul
+// fillers count as letters but draw nothing, as do blank braille and the Khmer inherent vowels.
+const UNSAFE_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u2800\u115f\u1160\u3164\uffa0]|\u034f|\u17b4|\u17b5|\p{M}{3}/u;
 
 // `randomUUID()`, as the checkout route mints booking ids.
 export const BOOKING_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -23,6 +24,10 @@ function isIpLiteral(host: string): boolean {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith("[");
 }
 
+// Names that resolve only on the visitor's own network, or nowhere.
+const PRIVATE_NAME =
+  /\.(local|localhost|localdomain|internal|intranet|lan|home|corp|home\.arpa|test|invalid|example|onion)$/;
+
 /** The sponsor's link, normalised, or null when it isn't a public https page. */
 export function sponsorUrl(raw: string): URL | null {
   if (raw.length > URL_MAX) return null;
@@ -32,18 +37,42 @@ export function sponsorUrl(raw: string): URL | null {
   } catch {
     return null;
   }
-  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  const host = hostOf(url);
   if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
   if (
     !host.includes(".") ||
     host.split(".").some((l) => !l) ||
     isIpLiteral(host) ||
-    host.endsWith(".local") ||
-    host.endsWith(".localhost")
+    PRIVATE_NAME.test(host) ||
+    // Slots go live unreviewed, and a Cyrillic "раураl.com" looks like the real one.
+    isInternational(host)
   )
     return null;
-  if (host === APP_HOST || host.endsWith(`.${APP_HOST}`)) return null;
+  if (isAppHost(host)) return null;
   return url;
+}
+
+function hostOf(url: URL): string {
+  return url.hostname.toLowerCase().replace(/\.$/, "");
+}
+
+function isAppHost(host: string): boolean {
+  return host === APP_HOST || host.endsWith(`.${APP_HOST}`);
+}
+
+function isInternational(host: string): boolean {
+  return host.split(".").some((label) => label.startsWith("xn--"));
+}
+
+function linkError(raw: string): string {
+  try {
+    const host = hostOf(new URL(raw));
+    if (isAppHost(host)) return `Link to your own site, not ${APP_HOST}.`;
+    if (isInternational(host)) return "Use a domain in plain a–z letters.";
+  } catch {
+    // Not a URL at all.
+  }
+  return "Use a public https:// link.";
 }
 
 export function validateFields(input: SponsorFields): FieldErrors {
@@ -53,7 +82,7 @@ export function validateFields(input: SponsorFields): FieldErrors {
   if (name) errors.name = name;
   const tagline = text(input.tagline, TAGLINE_MAX, "tagline");
   if (tagline) errors.tagline = tagline;
-  if (!sponsorUrl(input.url)) errors.url = "Use a public https:// link.";
+  if (!sponsorUrl(input.url)) errors.url = linkError(input.url);
   return errors;
 }
 
@@ -81,6 +110,13 @@ export function logoDimensions(bytes: Uint8Array, type: LogoType): [number, numb
     while (i + 9 < bytes.length) {
       if (bytes[i] !== 0xff) return null;
       const marker = bytes[i + 1];
+      // Padding before a marker; read as one, it would jump past the real size to a forged one.
+      if (marker === 0xff) {
+        i++;
+        continue;
+      }
+      // These carry no length to skip by, and none belongs before the frame size.
+      if (marker <= 0x01 || (marker >= 0xd0 && marker <= 0xda)) return null;
       // SOF0–SOF15, less DHT (C4), JPG (C8) and DAC (CC), carry the frame size.
       if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [u16(i + 7), u16(i + 5)];
       i += 2 + u16(i + 2);
@@ -101,6 +137,20 @@ export function logoDimensions(bytes: Uint8Array, type: LogoType): [number, numb
 export function logoTooLarge(bytes: Uint8Array, type: LogoType): boolean {
   const size = logoDimensions(bytes, type);
   return !size || size[0] > LOGO_MAX_SIDE || size[1] > LOGO_MAX_SIDE;
+}
+
+/** A moving logo would play on every page, whatever the visitor's reduced-motion setting. */
+export function logoAnimated(bytes: Uint8Array, type: LogoType): boolean {
+  if (type === "image/webp") return String.fromCharCode(...bytes.subarray(12, 16)) === "VP8X" && (bytes[20] & 2) !== 0;
+  if (type !== "image/png") return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  // An animated PNG says so in an acTL chunk ahead of the image data.
+  for (let i = 8; i + 8 <= bytes.length; i += 12 + view.getUint32(i)) {
+    const chunk = String.fromCharCode(...bytes.subarray(i + 4, i + 8));
+    if (chunk === "acTL") return true;
+    if (chunk === "IDAT") return false;
+  }
+  return false;
 }
 
 export function logoError(size: number, declared: string): string | undefined {

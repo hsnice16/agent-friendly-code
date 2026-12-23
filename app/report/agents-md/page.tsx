@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
 import { ReportBar, ReportStat } from "@/components/ReportStat";
-import { SERIES_LABEL } from "@/lib/agents-md-adoption";
+import { monthlyPoints, SERIES_LABEL } from "@/lib/agents-md-adoption";
 import { ADOPTION, adoptionDatasetJsonLd } from "@/lib/agents-md-report";
 import { CENSUS_SUMMARY } from "@/lib/file-census";
 import { getAgentsMdExamples, getInstructionFileCounts, reposWithBoth } from "@/lib/leaderboard-files";
@@ -106,7 +106,13 @@ export default function AgentsMdReportPage() {
             The list grew from {first.repos} repos on {formatDay(first.date)} to {last.repos}, so a step can be new
             repos rather than new files; the same-repos figure above leaves those out.
           </p>
-          <AdoptionTable points={points} csvHref={REPORT_CSV_PATH} />
+          <AdoptionTable
+            csvHref={REPORT_CSV_PATH}
+            columns={[SERIES_LABEL.agentsMd, SERIES_LABEL.claudeMd, SERIES_LABEL.withFile]}
+            rows={monthlyPoints(points)
+              .reverse()
+              .map((p) => [formatDay(p.date), p.repos, p.agentsMd, p.claudeMd, p.withFile])}
+          />
         </Panel>
       </div>
 

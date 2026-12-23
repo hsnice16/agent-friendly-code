@@ -1,5 +1,9 @@
 "use client";
 
+import { ArrowDown } from "@phosphor-icons/react";
+import { Fragment } from "react";
+
+import { PROMOTE_PATH } from "@/lib/sponsors/config";
 import type { RepoRow } from "@/lib/types/db";
 import { compactStars, formatDate } from "@/lib/utils/format";
 import type { RepoAboutData } from "@/lib/utils/repo-about";
@@ -9,9 +13,11 @@ import { BadgeAdoptedTag } from "./BadgeAdoptedTag";
 import { HostPill } from "./HostPill";
 import { IntentLink } from "./IntentLink";
 import { OwnRepoTag } from "./OwnRepoTag";
+import { OwnScoreChange } from "./OwnScoreChange";
 import { Panel } from "./Panel";
 import { RepoAbout } from "./RepoAbout";
 import { ScoreDeltaPopover } from "./ScoreDeltaPopover";
+import { TrackedLink } from "./TrackedLink";
 
 export type HeroRepo = Pick<
   RepoRow,
@@ -35,16 +41,19 @@ export type HeroProps = {
   /** The hub to link, when the repo's language has one. */
   language?: { label: string; href: string };
   topicLinks?: Record<string, string>;
+  /** Some agent has a fix listed under `#fix-first`. */
+  hasFixes?: boolean;
 };
 
 // `commitSha` is the live-score path: there is no "last scored" when the page
 // render *is* the scoring, so the commit is the only honest freshness fact.
-export function RepoHeroView({ repo, about, commitSha, language, topicLinks }: HeroProps) {
+export function RepoHeroView({ repo, about, commitSha, language, topicLinks, hasFixes }: HeroProps) {
   const overall = repo.overall_score ?? 0;
   const overallTier = scoreTier(overall);
 
   const prev = repo.previous_overall_score;
-  const hasDelta = prev != null && repo.overall_score != null && repo.overall_score !== prev;
+  const hasDelta = prev != null && repo.overall_score != null && Math.abs(repo.overall_score - prev) >= 0.05;
+  const page = commitSha ? "live_score" : "repo";
 
   return (
     <Panel padding={false}>
@@ -65,10 +74,21 @@ export function RepoHeroView({ repo, about, commitSha, language, topicLinks }: H
             target="_blank"
             href={repo.url}
             rel="noopener noreferrer"
-            className="tap-target mt-1 block break-all text-sm text-muted hover:text-ink"
-            aria-label={`${repo.owner}/${repo.name} on ${repo.host} (new tab)`}
+            className="tap-target mt-1 block wrap-anywhere text-sm text-muted hover:text-ink"
           >
-            {repo.url}
+            {/* Breaks after a slash before mid-name. */}
+            {repo.url.split("/").map((part, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed string's parts never reorder.
+              <Fragment key={i}>
+                {i > 0 && (
+                  <>
+                    /<wbr />
+                  </>
+                )}
+                {part}
+              </Fragment>
+            ))}
+            <span className="sr-only"> (new tab)</span>
           </a>
 
           <RepoAbout about={about} topicLinks={topicLinks} />
@@ -140,7 +160,31 @@ export function RepoHeroView({ repo, about, commitSha, language, topicLinks }: H
               scoredAt={repo.last_scored_at ? formatDate(repo.last_scored_at, { time: true }) : null}
             />
           )}
+          <OwnScoreChange
+            host={repo.host}
+            owner={repo.owner}
+            name={repo.name}
+            score={overall}
+            board={commitSha ? undefined : true}
+            hidden={hasDelta}
+          />
           <div className="mt-2 text-[12.5px] eyebrow text-muted">Overall</div>
+          {hasFixes && (
+            <IntentLink href="#fix-first" event={{ name: "fix_list_click", page }} className="btn-primary btn-sm mt-3">
+              See what to fix
+              <ArrowDown size={14} weight="bold" aria-hidden="true" />
+            </IntentLink>
+          )}
+          {/* Up here: most visitors never scroll to the card below. */}
+          <TrackedLink
+            rel="nofollow"
+            href={`${PROMOTE_PATH}?repo=${encodeURIComponent(repo.url)}`}
+            prefetch={false}
+            event={{ name: "promote_nudge_click", page, at: "hero" }}
+            className="tap-target mt-2.5 block promo-text text-[12.5px] font-semibold hover:opacity-80"
+          >
+            Promote this repo →
+          </TrackedLink>
         </div>
       </div>
     </Panel>

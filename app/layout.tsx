@@ -9,8 +9,10 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SponsorMarquee, SponsorRail } from "@/components/SponsorSlots";
+import { ThemeScript } from "@/components/ThemeScript";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ANALYTICS_ON } from "@/lib/analytics-consent";
-import { footerDirectoryRows } from "@/lib/footer-directory";
+import { THEME_COLOR } from "@/lib/theme";
 import { checkSubPath } from "@/lib/utils/check-path";
 import { BRAND_SUFFIX } from "@/lib/utils/page-title";
 import { APP_DESCRIPTION, APP_NAME, APP_URL, OG_DEFAULTS, REPO_URL, TWITTER_DEFAULTS } from "@/lib/version";
@@ -50,8 +52,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
   ],
   colorScheme: "light dark",
 };
@@ -68,11 +70,12 @@ const FOOTER_LINKS_PRIMARY = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The board's pending mark is set on <html> before hydration (BoardPendingScript).
+    // The board's pending mark and the chosen theme are set on <html> before hydration.
     // data-scroll-behavior lets Next pause globals.css's smooth scroll on navigation: left
     // gliding, its reset to the top is unfinished when checked, and the h1 lands under the header.
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
+        <ThemeScript />
         <BoardPendingScript />
         {/* Not metadata.alternates: a page's own `alternates.canonical` replaces the whole object. */}
         <link rel="alternate" type="application/atom+xml" title={`${APP_NAME} changelog`} href="/changelog.xml" />
@@ -93,13 +96,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </main>
           {/* After <main> so keyboard users reach the content first; it is positioned, not flowed. */}
           <SponsorRail />
-          <SiteFooter
-            directory={footerDirectoryRows()}
-            primary={FOOTER_LINKS_PRIMARY}
-            year={new Date().getFullYear()}
-          />
+          <SiteFooter primary={FOOTER_LINKS_PRIMARY} year={new Date().getFullYear()} />
         </div>
 
+        <ThemeToggle />
         <BackToTop />
       </body>
     </html>

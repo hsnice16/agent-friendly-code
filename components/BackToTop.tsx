@@ -31,6 +31,7 @@ export function BackToTop() {
       type="button"
       aria-hidden={!visible}
       aria-label="Back to top"
+      data-back-to-top={visible ? "shown" : undefined}
       tabIndex={visible ? 0 : -1}
       onClick={() => {
         window.scrollTo({ top: 0 });

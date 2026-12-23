@@ -95,6 +95,16 @@ describe("reconcileSeeds", () => {
     assert.deepEqual(reconcileSeeds(seeds, 0), { renamed: [], pruned: [] });
   });
 
+  test("the last real score change outlives the rescores that repeat it", () => {
+    score("honojs", "hono", 40);
+    score("honojs", "hono", 60);
+    score("honojs", "hono", 60);
+    assert.equal(getRepoByHostOwnerName("github", "honojs", "hono")?.previous_overall_score, 40);
+
+    score("honojs", "hono", 55);
+    assert.equal(getRepoByHostOwnerName("github", "honojs", "hono")?.previous_overall_score, 60);
+  });
+
   test("a row scored under the new name wins; the leftover old row is pruned and aliased", () => {
     score("facebook", "react");
     const kept = score("react", "react");

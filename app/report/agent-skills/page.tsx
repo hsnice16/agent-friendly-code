@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 import { CiteThis } from "@/components/CiteThis";
-import { ExternalLink } from "@/components/ExternalLink";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
-import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
 import { ReportStat } from "@/components/ReportStat";
+import { type SkillsRepoLink, SkillsRepoList, SkillsTableView } from "@/components/SkillsReportViews";
+import { StatList } from "@/components/StatList";
 import { agentsReading } from "@/lib/agent-reads";
 import { getAgentSkillsReport } from "@/lib/agent-skills-data";
 import {
@@ -91,16 +91,7 @@ function jsonLd(r: AgentSkillsReport) {
   };
 }
 
-function RepoLink({ r, className }: { r: SkillRepo; className: string }) {
-  const label = `${r.owner}/${r.name}`;
-  return r.board ? (
-    <IntentLink href={repoPath(r.board)} className={className}>
-      {label}
-    </IntentLink>
-  ) : (
-    <span>{label}</span>
-  );
-}
+const repoLink = (r: SkillRepo): SkillsRepoLink => [`${r.owner}/${r.name}`, r.board ? repoPath(r.board) : null];
 
 export default function AgentSkillsReportPage() {
   const r = getAgentSkillsReport();
@@ -153,52 +144,18 @@ export default function AgentSkillsReportPage() {
       <div className="mt-3.5">
         <Panel>
           <PanelHeading>Repos with the most skills</PanelHeading>
-          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users can only scroll a focusable region */}
-          <section className="table-wrap" tabIndex={0} aria-label="Repos with the most agent skills">
-            <table className="data-table min-w-[480px] text-[14px]">
-              <caption className="sr-only">
-                Popular repos by number of SKILL.md files under .agents/skills and .claude/skills
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Repo</th>
-                  <th scope="col" className="text-right normal-case">
-                    .agents/skills
-                  </th>
-                  <th scope="col" className="text-right normal-case">
-                    .claude/skills
-                  </th>
-                  <th scope="col" className="text-right">
-                    Stars
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {top.map((s) => (
-                  <tr key={`${s.host}/${s.owner}/${s.name}`}>
-                    <th scope="row" className="font-medium">
-                      <RepoLink r={s} className={`${LINK} cover-link`} />
-                    </th>
-                    <td className="text-right tabular-nums">
-                      {s.agentsDirUrl ? <ExternalLink href={s.agentsDirUrl}>{s.agents}</ExternalLink> : s.agents || "—"}
-                    </td>
-                    <td className="text-right tabular-nums">{s.claude || "—"}</td>
-                    <td className="text-right tabular-nums text-ink-dim">{compactStars(s.stars, false)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+          <SkillsTableView
+            rows={top.map((s) => ({
+              repo: repoLink(s),
+              agents: s.agents,
+              agentsDirUrl: s.agentsDirUrl,
+              claude: s.claude,
+              stars: compactStars(s.stars, false),
+            }))}
+          />
           {rest.length > 0 && (
             <p className={`${PROSE} mt-4 text-[14px]`}>
-              Also shipping skills ({rest.length}):{" "}
-              {rest.map((s, i) => (
-                <span key={`${s.host}/${s.owner}/${s.name}`}>
-                  {i > 0 && ", "}
-                  <RepoLink r={s} className="prose-link" />
-                </span>
-              ))}
-              .
+              Also shipping skills ({rest.length}): <SkillsRepoList repos={rest.map((s) => ({ repo: repoLink(s) }))} />.
             </p>
           )}
           <p className="mt-3 mb-0 text-[13px] text-muted">
@@ -220,16 +177,12 @@ export default function AgentSkillsReportPage() {
               to {last.count} of {last.repos} ({percent(last.count, last.repos)}) on {formatDay(last.date)}, from every
               daily rescore. The list grew too, so a step can be a new repo.
             </p>
-            <ul className="link-list">
-              {r.trend.map((p) => (
-                <li key={p.date} className="flex items-baseline justify-between gap-3 link-row">
-                  <span>{formatDay(p.date)}</span>
-                  <span className="tabular-nums">
-                    {p.count} of {p.repos} ({percent(p.count, p.repos)})
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <StatList
+              items={r.trend.map((p) => ({
+                label: formatDay(p.date),
+                value: `${p.count} of ${p.repos} (${percent(p.count, p.repos)})`,
+              }))}
+            />
           </Panel>
         </div>
       )}
@@ -241,12 +194,9 @@ export default function AgentSkillsReportPage() {
             <p className={PROSE}>
               {r.elsewhereOnly.length} more repos keep SKILL.md files only outside those two directories, mostly skills
               they publish for their users rather than for agents working on the repo:{" "}
-              {r.elsewhereOnly.slice(0, ELSEWHERE_NAMED).map((s, i) => (
-                <span key={`${s.host}/${s.owner}/${s.name}`}>
-                  {i > 0 && ", "}
-                  <RepoLink r={s} className="prose-link" /> ({s.other})
-                </span>
-              ))}
+              <SkillsRepoList
+                repos={r.elsewhereOnly.slice(0, ELSEWHERE_NAMED).map((s) => ({ repo: repoLink(s), count: s.other }))}
+              />
               . They aren&apos;t counted above.
             </p>
           </Panel>

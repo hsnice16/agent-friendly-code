@@ -63,7 +63,8 @@ export function parseBoardQuery(params: URLSearchParams): BoardQuery {
   const host = params.get("host");
   const sort = params.get("sort");
   const dir = params.get("dir");
-  const page = Number(params.get("page"));
+  // The last `page`, as next.config's redirect reads it, so a repeated one can't disagree.
+  const page = Number(params.getAll("page").at(-1));
   return {
     q: cleanQuery(params.get("q")),
     host: isHost(host) ? host : "all",
@@ -155,9 +156,13 @@ function cmp(a: number | null, b: number | null): number {
 export function sortRows(rows: BoardRow[], sort: SortKey, dir: SortDir): BoardRow[] {
   const sign = dir === "asc" ? 1 : -1;
   return [...rows].sort((a, b) => {
-    const primary = sort === "stars" ? cmp(a.stars, b.stars) : cmp(a.score, b.score);
+    if (sort === "score") {
+      const best = -cmp(a.score, b.score) || -cmp(a.stars, b.stars) || a.id - b.id;
+      return dir === "asc" ? -best : best;
+    }
+    const primary = cmp(a.stars, b.stars);
     if (primary !== 0) return sign * primary;
-    const secondary = sort === "stars" ? -cmp(a.score, b.score) : -cmp(a.stars, b.stars);
+    const secondary = -cmp(a.score, b.score);
     if (secondary !== 0) return secondary;
     return a.id - b.id;
   });
@@ -175,6 +180,8 @@ export type BoardView = {
   totalPages: number;
   total: number;
 };
+
+export type ShownPage = Omit<BoardView, "total">;
 
 // A row's place on the uncut board, which a sorted or filtered cut must still
 // show: medals belong to the real top three, not whoever lists first.

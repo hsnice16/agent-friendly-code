@@ -1,8 +1,20 @@
 @import "tailwindcss";
 
+/* `dark:` follows the theme switch first, then the system setting. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 /* ---------- design tokens ----------
    Light values in @theme; dark ones override the same properties below, so
-   no utility needs a `dark:` variant. */
+   no colour utility needs a `dark:` variant. */
 @theme {
   --color-bg: #ffffff;
   --color-surface: #fafafa;
@@ -19,11 +31,18 @@
 
   /* Small text in these clears 4.5:1 (WCAG AA) on surface-2; ok, warn and
      bad also on their own /15 tint over surface (info and tip don't). */
-  --color-ok: #137336;
+  --color-ok: #126f34;
   --color-warn: #a14a08;
-  --color-bad: #c01f1f;
+  --color-bad: #b91c1c;
   --color-info: #2563eb;
   --color-tip: #0f766e;
+  /* Paid placements: hues apart from ok / warn / bad, so they don't read as a score.
+     slot-*: info and tip half-mixed with muted. */
+  --color-slot-from: #4867ab;
+  --color-slot-to: #3d706c;
+  --color-promo-soft: #7453ac;
+  --color-promo-from: #7c3aed;
+  --color-promo-to: #be185d;
 
   /* Brand colours, the same in both themes: a recoloured logo stops being recognisable. */
   --color-linkedin: #0a66c2;
@@ -55,8 +74,10 @@
   }
 }
 
+/* Dark tokens twice: once for the system setting, once for the theme switch
+   (`data-theme` on <html>, see lib/theme.ts). tests/theme.test.ts keeps them equal. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --color-bg: #0a0a0a;
     --color-surface: #131313;
     --color-surface-2: #0f0f0f;
@@ -76,11 +97,73 @@
     --color-bad: #db7676;
     --color-info: #b8cbed;
     --color-tip: #6cc9bb;
+    --color-promo-soft: #a7a0c4;
+    --color-promo-from: #c4b5fd;
+    --color-promo-to: #f9a8d4;
+    --color-slot-from: #a1aabb;
+    --color-slot-to: #7ba9a2;
   }
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0a0a0a;
+  --color-surface: #131313;
+  --color-surface-2: #0f0f0f;
+  --color-surface-hover: #202020;
+  --color-line: #262626;
+  --color-line-strong: #333333;
+  --color-ink: #ededed;
+  --color-ink-soft: #d2d2d2;
+  --color-ink-dim: #b8b8b8;
+  --color-muted: #8a8a8a;
+  --color-accent: #ededed;
+  --color-accent-ink: #0a0a0a;
+
+  --color-ok: #7ac796;
+  --color-warn: #d9b864;
+  --color-bad: #db7676;
+  --color-info: #b8cbed;
+  --color-tip: #6cc9bb;
+  --color-promo-soft: #a7a0c4;
+  --color-promo-from: #c4b5fd;
+  --color-promo-to: #f9a8d4;
+  --color-slot-from: #a1aabb;
+  --color-slot-to: #7ba9a2;
 }
 
 /* ---------- shared patterns ----------
    When one belongs here: the Tailwind line in AGENTS.md. */
+/* Text links to promotions: the promo gradient. */
+@utility promo-text {
+  background-image: linear-gradient(to right, var(--color-promo-from), var(--color-promo-to));
+  background-clip: text;
+  color: transparent;
+}
+
+/* Icon, text, button. On phones the icon sits top-left and the text wraps
+   under it, newspaper style, so a few short lines don't leave it floating mid-card. */
+@utility nudge-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+
+  @media (width < 40rem) {
+    display: flow-root;
+
+    & > .glyph {
+      float: left;
+      margin: calc(var(--spacing) * 0.5) calc(var(--spacing) * 3) calc(var(--spacing) * 1) 0;
+    }
+
+    & > :last-child {
+      display: flex;
+      clear: both;
+      margin-top: calc(var(--spacing) * 3);
+    }
+  }
+}
+
 @utility glyph {
   display: flex;
   flex-shrink: 0;
@@ -251,16 +334,6 @@
   color: var(--color-ink);
 }
 
-/* The repo-name column of the long repo tables (examples, contribute, AI policy). */
-@utility repo-cell {
-  min-width: 7rem;
-  overflow-wrap: break-word;
-
-  @media (width >= 40rem) {
-    min-width: 9rem;
-  }
-}
-
 @utility tile {
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-line);
@@ -332,13 +405,15 @@
 }
 
 /* The rules under a hovered row and under the row above it would cut through
-   the highlight, so both fade, in lists and tables alike. */
+   the highlight, so both fade, in lists and tables alike. A board row under a
+   hovered Promoted chip has no highlight (`board-cells`), so it keeps them. */
 @media (hover: hover) {
   .link-row:has(+ .link-row:hover),
   .data-table tbody > tr:has(.cover-link):hover > *,
   .data-table tbody > tr:has(+ tr:has(.cover-link):hover) > *,
-  [data-board-rows] > tr:hover > td,
-  [data-board-rows] > tr:has(+ tr:hover) > td {
+  [data-board-rows] > tr:hover:not(:has([data-promo-tag]:hover)) > td,
+  /* Not `:has()` inside `:has()`: that is invalid and would drop the whole rule. */
+  [data-board-rows] > tr:has(+ tr:hover):not(:has(+ tr [data-promo-tag]:hover)) > td {
     border-bottom-color: transparent;
   }
 
@@ -738,35 +813,44 @@
 
 @utility dir-row {
   display: grid;
-  gap: calc(var(--spacing) * 1);
+  grid-template-columns: 96px 1fr;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 4);
 
-  @media (width >= 40rem) {
-    grid-template-columns: 96px 1fr;
-    gap: calc(var(--spacing) * 4);
+  @media (width < 40rem) {
+    grid-template-columns: 80px 1fr;
+    column-gap: calc(var(--spacing) * 2);
   }
 }
 
+/* Each link's divider is its left border, and a line's first one falls in the clipped
+   strip, so a divider only ever sits between two links on the same line. */
 @utility dir-list {
-  margin: 0;
+  --dir-gap: calc(var(--spacing) * 3);
+  margin: 0 0 0 calc(var(--dir-gap) * -1);
   display: flex;
   list-style-type: none;
   flex-wrap: wrap;
-  /* 22px lines plus this gap make a 44px row for tap-target links on phones. */
-  row-gap: 22px;
+  row-gap: calc(var(--spacing) * 1);
   padding: 0;
+  /* Open on the other sides, and half the strip kept, for focus rings and tap areas. */
+  clip-path: inset(-24px -24px -24px calc(var(--dir-gap) / 2));
 
-  @media (width >= 40rem) {
-    row-gap: calc(var(--spacing) * 1);
+  & > * {
+    margin-right: var(--dir-gap);
+    border-left: 1px solid var(--color-line);
+    padding-left: calc(var(--dir-gap) - 1px);
   }
 
-  & > :not(:last-child) {
-    --tw-divide-x-reverse: 0;
-    border-inline-style: var(--tw-border-style);
-    border-inline-start-width: calc(1px * var(--tw-divide-x-reverse));
-    border-inline-end-width: calc(1px * calc(1 - var(--tw-divide-x-reverse)));
-    border-color: var(--color-line);
-    margin-right: calc(var(--spacing) * 3);
-    padding-right: calc(var(--spacing) * 3);
+  /* Phones get one link per row and its hub: forty wrapped links read as a wall.
+     Hidden, not left out, so crawlers still follow every one. */
+  @media (width < 40rem) {
+    --dir-gap: calc(var(--spacing) * 2.5);
+    row-gap: calc(var(--spacing) * 4.5);
+
+    & > :not([data-phone], :last-child) {
+      display: none;
+    }
   }
 }
 
@@ -789,13 +873,14 @@
   color: var(--color-accent-ink);
 
   @media (hover: hover) {
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
       border-color: var(--color-ink-soft);
       background-color: var(--color-ink-soft);
     }
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled="true"] {
     cursor: not-allowed;
     opacity: 0.5;
   }
@@ -849,7 +934,9 @@
     }
   }
 
-  :is(.btn-primary, .btn-secondary):active:not(:disabled) {
+  /* Not on a cover link: a scaled box contains its own ::before, so the cover would
+     shrink to the button mid-press and the release would miss the link. */
+  :is(.btn-primary, .btn-secondary):active:not(:disabled, .cover-link) {
     scale: 0.97;
   }
 }
@@ -930,8 +1017,15 @@
     color: var(--color-muted);
   }
 
+  & tfoot > tr > * {
+    border-top: 1px solid var(--color-line);
+  }
+
   & tbody > tr > * {
     border-bottom: 1px solid var(--color-line);
+  }
+
+  & :is(tbody, tfoot) > tr > * {
     padding: 13px calc(var(--spacing) * 2);
   }
 
@@ -958,7 +1052,7 @@
 
   @media (width >= 40rem) {
     & thead th,
-    & tbody > tr > * {
+    & :is(tbody, tfoot) > tr > * {
       padding-inline: 18px;
     }
   }
@@ -970,20 +1064,6 @@
   @media (width < 40rem) {
     display: none;
   }
-}
-
-@utility num-cell {
-  white-space: nowrap;
-  text-align: right;
-  --tw-numeric-spacing: tabular-nums;
-  font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,)
-    var(--tw-numeric-fraction,);
-  color: var(--color-ink-dim);
-}
-
-@utility mono-cell {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
 }
 
 /* A new-tab link with its icon-out arrow; the tone stays a class. */
@@ -999,6 +1079,13 @@
 
 /* LeaderboardTable's rows tbody. */
 @utility board-cells {
+  @media (hover: hover) {
+    /* Not while over the Promoted chip: it goes to /promote, not the row's repo. */
+    & > tr:hover:not(:has([data-promo-tag]:hover)) > td {
+      background-color: var(--color-surface-hover);
+    }
+  }
+
   & > tr {
     position: relative;
     cursor: pointer;
@@ -1019,7 +1106,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* num-cell wide-only */
+  /* whitespace-nowrap text-right tabular-nums text-ink-dim wide-only */
   & > tr > td:nth-child(3) {
     white-space: nowrap;
     text-align: right;
@@ -1057,20 +1144,17 @@
 /* AgentsMdExampleTableView's table. The Language column is optional, so Score is
    matched as the last cell. */
 @utility example-cells {
-  /* repo-cell */
   & tbody td:nth-child(1) {
     min-width: 7rem;
     overflow-wrap: break-word;
   }
 
-  /* mono-cell whitespace-nowrap */
   & tbody td:nth-child(2) {
     font-family: var(--font-mono);
     font-size: 12.5px;
     white-space: nowrap;
   }
 
-  /* num-cell, and num-cell wide-only */
   & tbody td:is(:nth-child(3), :nth-child(4)) {
     white-space: nowrap;
     text-align: right;
@@ -1103,6 +1187,102 @@
     & tbody td:nth-child(4),
     & tbody td:nth-child(5),
     & tbody td:last-child {
+      display: none;
+    }
+  }
+}
+
+/* ContributeTableView's table: `with-language` when the optional third column
+   shows, which moves the ones after it along. */
+@utility contribute-cells {
+  /* text-right tabular-nums text-muted */
+  & tbody td:nth-child(1) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  & tbody td:nth-child(2) {
+    min-width: 7rem;
+    overflow-wrap: break-word;
+  }
+
+  /* Language and AI policy: whitespace-nowrap text-ink-dim */
+  &.with-language tbody td:is(:nth-child(3), :nth-child(9)),
+  &:not(.with-language) tbody td:nth-child(8) {
+    white-space: nowrap;
+    color: var(--color-ink-dim);
+  }
+
+  /* Stars */
+  &.with-language tbody td:nth-child(4),
+  &:not(.with-language) tbody td:nth-child(3) {
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-dim);
+  }
+
+  /* Score: text-right */
+  &.with-language tbody td:nth-child(5),
+  &:not(.with-language) tbody td:nth-child(4) {
+    text-align: right;
+  }
+
+  /* The marks: text-center, a tick in font-bold */
+  &.with-language tbody td:is(:nth-child(6), :nth-child(7), :nth-child(8)),
+  &:not(.with-language) tbody td:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
+    text-align: center;
+
+    & > .text-ok {
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  @media (width >= 40rem) {
+    & tbody td:nth-child(2) {
+      min-width: 9rem;
+    }
+  }
+
+  /* wide-only */
+  @media (width < 40rem) {
+    &.with-language tbody td:is(:nth-child(3), :nth-child(4), :nth-child(n + 7)),
+    &:not(.with-language) tbody td:is(:nth-child(3), :nth-child(n + 6)) {
+      display: none;
+    }
+  }
+}
+
+/* AiPolicyTableView's tables. */
+@utility policy-cells {
+  & tbody th {
+    min-width: 7rem;
+    overflow-wrap: break-word;
+    font-weight: var(--font-weight-normal);
+  }
+
+  & tbody td:nth-child(3) {
+    min-width: 12rem;
+    color: var(--color-ink-dim);
+  }
+
+  & tbody td:nth-child(4) {
+    min-width: 9.5rem;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  @media (width >= 40rem) {
+    & tbody th {
+      min-width: 9rem;
+    }
+  }
+
+  /* The stance, which the heading above the table names. */
+  @media (width < 40rem) {
+    & tbody td:nth-child(2) {
       display: none;
     }
   }
@@ -1197,7 +1377,10 @@
 
 /* HostPill's colours and spacing, on every board row beside `chip eyebrow`. */
 @utility host-pill {
-  margin-left: calc(var(--spacing) * 2);
+  @media (width >= 40rem) {
+    margin-left: calc(var(--spacing) * 1);
+  }
+
   border-color: var(--color-line);
   background-color: var(--color-surface-2);
   /* `middle` centres on the x-height, an uppercase chip ~2px below the repo name. */
@@ -1225,6 +1408,14 @@
 
 :root {
   color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 html {
@@ -1268,6 +1459,7 @@ textarea,
     color 150ms ease-out,
     background-color 150ms ease-out,
     border-color 150ms ease-out,
+    box-shadow 150ms ease-out,
     opacity 150ms ease-out,
     scale 120ms ease-out,
     translate 150ms ease-out;
@@ -1408,6 +1600,14 @@ select:focus:not(:focus-visible) {
     transition: none !important;
   }
 
+  /* Follows the reader's own scroll. */
+  @supports (animation-timeline: scroll()) {
+    .table-wrap {
+      animation: afc-table-edges linear both !important;
+      animation-timeline: scroll(self inline) !important;
+    }
+  }
+
   /* The placeholder fallback isn't motion; it must survive the reset above. */
   :root[data-board-pending] [data-board] [data-board-rows] td > *,
   :root[data-board-pending] [data-board] [data-board-pager] {
@@ -1468,7 +1668,6 @@ select:focus:not(:focus-visible) {
     linear-gradient(135deg, rgb(var(--brand) / 0.16), rgb(var(--brand) / 0.03) 70%),
     var(--color-surface);
   box-shadow: 0 6px 18px -10px rgb(var(--brand) / 0.55);
-  transition: box-shadow 150ms, translate 150ms;
 
   @media (hover: hover) {
     &:hover {
@@ -1512,8 +1711,14 @@ select:focus:not(:focus-visible) {
   animation: afc-sponsor-marquee 45s linear infinite;
 
   &:hover,
-  &:focus-within {
+  &:focus-within,
+  &[data-paused] {
     animation-play-state: paused;
+  }
+
+  /* Paused mid-scroll, a tabbed-to pill can sit off-screen; stopped, the strip scrolls it into view. */
+  &:has(:focus-visible) {
+    animation: none;
   }
 }
 
@@ -1526,4 +1731,53 @@ select:focus:not(:focus-visible) {
 
 @utility sponsor-marquee-mask {
   mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+/* Below xl the bottom-left corner is the content's edge, so the theme switch tops the
+   right-hand column of floating buttons (back to top once shown, then a repo page's
+   section menu and its action, 3rem apart). Unlayered, so it beats the button's
+   utilities. Below the open section menu. */
+@media (width < 80rem) {
+  .theme-fab {
+    left: auto;
+    right: calc(var(--spacing) * 6);
+    bottom: calc(var(--spacing) * 6);
+    z-index: 20;
+  }
+
+  html:has([data-back-to-top]) .theme-fab {
+    translate: 0 -3rem;
+  }
+
+  html:has([data-fab-stack]) .theme-fab {
+    translate: 0 -6rem;
+  }
+
+  html:has([data-fab-stack] > :nth-child(3)) .theme-fab {
+    translate: 0 -9rem;
+  }
+}
+
+/* The theme switch's circle (ThemeToggle): no default crossfade, the clip-path
+   animation is the whole effect. Shrinking, the old theme is the one on top. */
+html.theme-sweep::view-transition-old(root),
+html.theme-sweep::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-sweep-in::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* Hidden until the script's animation starts, or a late start flashes it whole. */
+html.theme-sweep:not(.theme-sweep-in)::view-transition-new(root) {
+  clip-path: circle(0);
+}
+
+/* Colour transitions would fade inside the circle; it should already be the new theme. */
+html.theme-sweep *,
+html.theme-sweep *::before,
+html.theme-sweep *::after {
+  transition: none !important;
 }

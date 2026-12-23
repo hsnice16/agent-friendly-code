@@ -3,19 +3,17 @@
 // cheaply. Repo contents are untrusted: only API JSON and size-capped blobs
 // are read, nothing is checked out.
 
+import "./load-env";
+
 import { writeFileSync } from "node:fs";
 
 import { USER_AGENT } from "../lib/constants/hosts";
 import { type BoardRepo, readBoardRepos } from "../lib/db-snapshot";
 import { type CensusRepo, summarizeCensus } from "../lib/file-census-summary";
 
-try {
-  process.loadEnvFile();
-} catch {}
-
 const token = process.env.GITHUB_TOKEN;
 if (!token) {
-  console.error("GITHUB_TOKEN is required: ~400 tree reads exceed the 60/hr anonymous limit.");
+  console.error("GITHUB_TOKEN is required: one tree read per GitHub repo exceeds the 60/hr anonymous limit.");
   process.exit(1);
 }
 

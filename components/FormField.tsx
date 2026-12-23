@@ -33,7 +33,7 @@ export function Field({
 
 export function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={`${id}-error`} className="m-0 mt-1 text-[12.5px] text-bad">
+    <p id={`${id}-error`} role="alert" className="m-0 mt-1 text-[12.5px] text-bad">
       {message}
     </p>
   ) : null;

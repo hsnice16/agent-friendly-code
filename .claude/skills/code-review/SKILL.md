@@ -32,14 +32,14 @@ Run through this checklist on any diff. Flag violations with the specific line a
 ## React Server Components
 
 - **Default to server components.** Only add `"use client"` when you need state, effects, browser APIs, or event handlers, or for a markup-heavy `*View` fed trimmed data (AGENTS.md → Conventions). For a `*View`, flag props passed untrimmed and any value other than a component that a server file imports from a `"use client"` module; server-only imports already fail `tests/client-boundary.test.ts`. Flag check labels, fix text or agent labels passed as props: views read `lib/signal-text.ts` and `lib/model-labels.ts`.
-- **Fetch data in pages**, pass props down. Components don't fetch, except the sponsor slots (AGENTS.md → I/O boundary).
+- **Fetch data in pages**, pass props down. Components don't fetch, except where AGENTS.md → I/O boundary allows.
 - **Use `<Link>` from `next/link`** for internal navigation, not `<a href>`; a link in a list or table is an `IntentLink`.
 - **Query params over client state** where possible; the boards are the exception (AGENTS.md → Conventions).
 
 ## Components
 
 - If you're writing the same markup 2–3 times, extract a component into `components/`.
-- Components are presentational — no data fetching, no side effects, except `localStorage` as AGENTS.md → Browser storage allows.
+- Components are presentational — no data fetching beyond what AGENTS.md → I/O boundary allows, no side effects except browser storage as AGENTS.md → Conventions allows.
 - Props are typed explicitly; avoid `any`.
 
 ## Icons
@@ -55,8 +55,8 @@ Only `@phosphor-icons/react`, or an `icon-*` mask utility in `globals.css` built
 ## Security
 
 - Parameterised SQL only.
-- `dangerouslySetInnerHTML` only in `components/JsonLd.tsx` (server-built JSON-LD, `<` escaped) and the constant pre-paint script in `components/BoardPendingScript.tsx`. Reject any other use.
-- External links include `rel="noopener noreferrer"`.
+- `dangerouslySetInnerHTML` only in `components/JsonLd.tsx` (server-built JSON-LD, `<` escaped) and the constant pre-paint scripts in `components/BoardPendingScript.tsx` and `components/ThemeScript.tsx`. Reject any other use.
+- External links include `rel="noopener noreferrer"`. A commented exception, such as the footer's own-site link, is fine.
 - Never execute code from a cloned repo.
 
 ## Response format when reviewing

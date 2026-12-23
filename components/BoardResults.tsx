@@ -2,10 +2,13 @@
 
 import { type MouseEvent, memo, type ReactNode } from "react";
 
-import type { BoardQuery, BoardView } from "@/lib/board";
+import type { BoardQuery, ShownPage } from "@/lib/board";
+import type { SortKey } from "@/lib/constants/sort";
 import type { ModelId } from "@/lib/scoring/weights";
+import type { PublicPromotion } from "@/lib/sponsors/promoted";
 import { leaderboardHref } from "@/lib/utils/leaderboard-href";
 
+import type { FilterChange } from "./BoardFilters";
 import { BoardNotice } from "./BoardNotice";
 import { LeaderboardTable } from "./LeaderboardTable";
 import { Pagination } from "./Pagination";
@@ -14,7 +17,7 @@ type Props = {
   model: ModelId | "overall";
   /** The query the rows were cut for. */
   query: BoardQuery;
-  view: Omit<BoardView, "total">;
+  view: ShownPage;
   activeLabel: string;
   summary: ReactNode;
   busy: boolean;
@@ -23,6 +26,8 @@ type Props = {
   onClearSearch: () => void;
   onClearBadge: () => void;
   onPageClick: (page: number, e: MouseEvent) => void;
+  promoted: { on: ModelId | "overall"; house: PublicPromotion[] };
+  onFilter: (change: FilterChange) => void;
 };
 
 /**
@@ -42,7 +47,15 @@ export const BoardResults = memo(function BoardResults({
   onClearSearch,
   onClearBadge,
   onPageClick,
+  promoted,
+  onFilter,
 }: Props) {
+  // A first click puts the most first; a second turns it round.
+  function onSort(sort: SortKey) {
+    const dir = query.sort === sort && query.dir === "desc" ? "asc" : "desc";
+    onFilter({ patch: { sort, dir }, filter: "sort", option: `${sort}-${dir}` });
+  }
+
   return (
     <>
       <LeaderboardTable
@@ -61,6 +74,8 @@ export const BoardResults = memo(function BoardResults({
         busy={busy}
         loading={loading}
         notice={notice && <BoardNotice reason={notice} />}
+        promoted={promoted}
+        sorting={{ sort: query.sort, dir: query.dir, onSort }}
       />
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

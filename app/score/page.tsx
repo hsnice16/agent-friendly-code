@@ -74,7 +74,7 @@ export default function ScoreIndexPage() {
       </PageHeader>
 
       <RecentScores
-        past={examples.map((r) => ({ id: r.id, host: r.host, owner: r.owner, name: r.name, score: r.score ?? 0 }))}
+        past={examples.map((r) => ({ host: r.host, owner: r.owner, name: r.name, score: r.score ?? 0, board: true }))}
       />
 
       <div className="mt-3.5">

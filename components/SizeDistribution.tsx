@@ -1,3 +1,5 @@
+"use client";
+
 import type { Quantiles, SizeBucket } from "@/lib/agents-md-size";
 import { percent } from "@/lib/utils/format";
 

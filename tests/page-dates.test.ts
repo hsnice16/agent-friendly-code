@@ -21,7 +21,6 @@ import { APP_URL } from "../lib/version";
 after(() => db.close());
 
 const at = (iso: string) => ({ content_changed_at: Date.parse(iso) / 1000 });
-const day = (iso: string) => iso.slice(0, 10);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 function save(name: string, pass: number, overall = 50) {
@@ -90,18 +89,20 @@ describe("page dates", () => {
   it("a check page moves with the rows it lists, not with the rest of the board", () => {
     const copy = `${CHECK_CONTENT.tests.updated}T00:00:00.000Z`;
     assert.equal(checkModified("tests"), copy);
-    const boardCopy = modelBoardModified(MODELS[0].id);
 
     // A partial pass is in neither "passes" nor "fails", so the page shows no row of it.
     save("partial", 0.5);
     assert.equal(checkModified("tests"), copy);
 
-    const before = new Date().toISOString();
+    const before = Math.floor(Date.now() / 1000);
     save("passing", 1);
-    const listed = checkModified("tests");
-    assert.ok(listed > copy);
-    assert.ok(day(listed) >= day(before) && day(listed) <= day(new Date().toISOString()));
-    assert.equal(modelBoardModified(MODELS[0].id), listed > boardCopy ? listed : boardCopy);
+    const row = db.prepare("SELECT content_changed_at AS at FROM repo WHERE name = 'passing'").get() as { at: number };
+    assert.ok(row.at >= before);
+    // Set by hand: a copy date typed in a time zone ahead of UTC can be later than now.
+    const changed = "2040-01-01T00:00:00.000Z";
+    db.prepare("UPDATE repo SET content_changed_at = ? WHERE name = 'passing'").run(Date.parse(changed) / 1000);
+    assert.equal(checkModified("tests"), changed);
+    assert.equal(modelBoardModified(MODELS[0].id), changed);
   });
 
   it("the skills check page never predates the census it shows", () => {

@@ -9,8 +9,8 @@ import { Panel, PanelHeading } from "./Panel";
 
 type Share = { file: string; signalId: string; count: number };
 
-/** A language hub's per-agent standings: which agent its repos are best set up for. */
-export function LanguageAgentsSection({
+/** A language hub's or topic page's per-agent standings: which agent its repos are best set up for. */
+export function HubAgentsSection({
   label,
   repos,
   standings,
@@ -35,7 +35,7 @@ export function LanguageAgentsSection({
             </>
           )}
           . That measures setup weighted by what each agent&apos;s docs say it reads, not which agent writes better{" "}
-          {label}.
+          {label} code.
         </p>
         <AgentStandingsTable standings={standings} label={label} />
         <p className="mt-3 mb-0 text-[13px] text-muted">

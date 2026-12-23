@@ -7,11 +7,11 @@ import { repoPath } from "@/lib/utils/repo-path";
 
 import { AgentsMdExampleTable } from "./AgentsMdExampleTable";
 import { CodeText } from "./CodeText";
-import { ExternalLink } from "./ExternalLink";
+import { DotLinks } from "./DotLinks";
 import { GeneratorCallout } from "./GeneratorCallout";
 import { IntentLink } from "./IntentLink";
-import { LINK } from "./link-class";
 import { Panel, PanelHeading } from "./Panel";
+import { SourceLinks } from "./SourceLinks";
 
 const LIST = "m-0 ml-5 list-disc text-[14.5px] leading-relaxed text-ink-dim";
 
@@ -66,30 +66,18 @@ export function AgentsMdFrameworkGuide({
       {languages.length > 0 && (
         <p className="mt-5 mb-0 text-[13px] text-muted">
           By language:{" "}
-          {languages.map((l, i) => (
-            <span key={l.href}>
-              {i > 0 && " · "}
-              <IntentLink href={l.href} className={LINK}>
-                {l.label} AGENTS.md examples
-              </IntentLink>
-            </span>
-          ))}
+          <DotLinks links={languages.map((l) => ({ href: l.href, label: `${l.label} AGENTS.md examples` }))} />
         </p>
       )}
 
       <p className={`${languages.length > 0 ? "mt-2" : "mt-5"} mb-0 text-[13px] text-muted`}>
         More examples:{" "}
-        {others.map((o) => (
-          <span key={o.slug}>
-            <IntentLink href={frameworkExamplesPath(o.slug)} className={LINK}>
-              {o.label}
-            </IntentLink>
-            {" · "}
-          </span>
-        ))}
-        <IntentLink href={checkSubPath("agents_md", "examples")} className={LINK}>
-          all examples
-        </IntentLink>
+        <DotLinks
+          links={[
+            ...others.map((o) => ({ href: frameworkExamplesPath(o.slug), label: o.label })),
+            { href: checkSubPath("agents_md", "examples"), label: "all examples" },
+          ]}
+        />
       </p>
     </>
   );
@@ -140,16 +128,8 @@ export function AgentsMdGuidePanels({ guide, related = [] }: { guide: AgentsMdGu
       </div>
 
       <p className="mt-3 mb-0 text-[13px] text-muted">
-        From the official docs:{" "}
-        {distinctSourceLabels(guide.sources).map((label, i) => (
-          <span key={guide.sources[i]}>
-            {i > 0 && " · "}
-            <ExternalLink href={guide.sources[i]} title={guide.sources[i]}>
-              {label}
-            </ExternalLink>
-          </span>
-        ))}
-        . The rest of the file is the same for any project:{" "}
+        From the official docs: <SourceLinks urls={guide.sources} labels={distinctSourceLabels(guide.sources)} />. The
+        rest of the file is the same for any project:{" "}
         <IntentLink href={checkPath("agents_md")} className="prose-link">
           what goes in an AGENTS.md
         </IntentLink>

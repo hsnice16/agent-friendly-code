@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CodeText } from "@/components/CodeText";
-import { ExternalLink } from "@/components/ExternalLink";
 import { FaqSection } from "@/components/FaqSection";
 import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
@@ -11,6 +10,7 @@ import { LINK } from "@/components/link-class";
 import { PAGE_LEAD, PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
+import { SourceLinks } from "@/components/SourceLinks";
 import { type ReadsRow, ReadsTableView, type SetupCard, SetupsView } from "@/components/VsClaudeMdViews";
 import { AGENT_READS, type AgentsMdUse, OTHER_TOOLS } from "@/lib/agent-reads";
 import { AUTHOR_JSON_LD } from "@/lib/author";
@@ -209,7 +209,7 @@ export default async function AgentsMdVsClaudeMdPage({ params }: { params: Promi
             {Object.entries(VS_AGENTS_MD).map(([id, c], i) => (
               <span key={id}>
                 {i > 0 && ", "}
-                <IntentLink href={checkSubPath(id, "vs-agents-md")} className={LINK}>
+                <IntentLink href={checkSubPath(id, "vs-agents-md")} className="prose-link">
                   {c.name} vs AGENTS.md
                 </IntentLink>
               </span>
@@ -225,15 +225,7 @@ export default async function AgentsMdVsClaudeMdPage({ params }: { params: Promi
       <GeneratorCallout page="vs" className="mt-3.5" />
 
       <p className="mt-5 mb-0 text-[13px] text-muted">
-        From the docs:{" "}
-        {distinctSourceLabels(VS_CLAUDE_MD_SOURCES).map((label, i) => (
-          <span key={VS_CLAUDE_MD_SOURCES[i]}>
-            {i > 0 && " · "}
-            <ExternalLink href={VS_CLAUDE_MD_SOURCES[i]} title={VS_CLAUDE_MD_SOURCES[i]}>
-              {label}
-            </ExternalLink>
-          </span>
-        ))}
+        From the docs: <SourceLinks urls={VS_CLAUDE_MD_SOURCES} labels={distinctSourceLabels(VS_CLAUDE_MD_SOURCES)} />
       </p>
     </>
   );

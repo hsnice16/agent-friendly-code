@@ -14,10 +14,14 @@ export type LogoType = (typeof LOGO_TYPES)[number];
 // Long enough to finish Dodo checkout; a slot held past it is free again.
 export const HOLD_SECONDS = 20 * 60;
 
+export const PROMOTE_PRICE_USD = 10;
+export const PROMOTE_DAYS = 30;
+
 export const ADVERTISE_PATH = "/advertise";
+export const PROMOTE_PATH = "/promote";
 export const REFUNDS_ANCHOR = "refunds";
 
-/** Sponsors change without a deploy; a few minutes stale is fine for a logo row. */
-export const SPONSORS_CACHE_CONTROL = "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
+/** Sponsors and promotions change without a deploy; a few minutes stale is fine. */
+export const SPONSORS_CACHE_CONTROL = "public, max-age=60, s-maxage=300, stale-while-revalidate=300";
 /** A day at most: an ended slot's logo must go with it (privacy policy). */
 export const LOGO_CACHE_CONTROL = "public, max-age=86400, s-maxage=86400";

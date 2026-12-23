@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 
-import { CodeText } from "@/components/CodeText";
-import { ExternalLink } from "@/components/ExternalLink";
 import { FaqSection } from "@/components/FaqSection";
 import { IntentLink } from "@/components/IntentLink";
 import { LiveScoreNudge } from "@/components/LiveScoreNudge";
+import { AgentWeightsView, ChecksView } from "@/components/MethodologyViews";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { weightsChangedText } from "@/lib/changelog";
@@ -13,9 +12,10 @@ import { introLabel } from "@/lib/model-labels";
 import { staticPageMetadata } from "@/lib/page-meta";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
-import { checkPath } from "@/lib/utils/check-path";
 import { APP_NAME } from "@/lib/version";
 import { METHODOLOGY_FAQ } from "./faq";
+
+const WEIGHT_IDS = Object.keys(MODELS[0].weights);
 
 export const metadata: Metadata = staticPageMetadata("/methodology");
 
@@ -43,9 +43,10 @@ export default function MethodologyPage() {
         </PanelHeading>
 
         <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
-          Scores come from <strong className="text-ink">file checks</strong>: whether a file exists, and how long it is.
-          No agent is run. Each agent&apos;s weights follow <strong className="text-ink">its own docs</strong> (Sources,
-          under each agent) but aren&apos;t yet measured against real runs; that is v1.0.0 on the{" "}
+          Scores come from <strong className="text-ink">file checks</strong>: whether a file exists, how long it is and,
+          for some, what it contains. No agent is run. Each agent&apos;s weights follow{" "}
+          <strong className="text-ink">its own docs</strong> (Sources, under each agent) but aren&apos;t yet measured
+          against real runs; that is v1.0.0 on the{" "}
           <IntentLink href="/roadmap" className="prose-link">
             roadmap
           </IntentLink>
@@ -89,30 +90,14 @@ improvement     = closing a gap unlocks  (1 - pass) × weight / Σweight × 100 
             <code className="font-mono text-[12.5px] text-ink">README.MD</code> both count as a README.
           </p>
 
-          <ul className="m-0 list-none p-0">
-            {SIGNALS.map((s) => (
-              <li
-                key={s.id}
-                className="flex flex-col gap-2 py-3 link-row sm:grid sm:grid-cols-[160px_1fr] sm:items-start sm:gap-5"
-              >
-                <div className="text-[14.5px]">
-                  <IntentLink href={checkPath(s.id)} className="font-medium ink-link cover-link">
-                    {s.label}
-                  </IntentLink>
-                  <div className="mt-0.5 font-mono text-[11.5px] text-muted">{s.id}</div>
-                </div>
-
-                <div className="min-w-0 [overflow-wrap:anywhere]">
-                  <div className="text-sm text-ink-dim">
-                    <CodeText text={s.description} />
-                  </div>
-                  <div className="mt-1.5 text-[13px] text-muted">
-                    <strong className="text-ink-dim">Improve:</strong> <CodeText text={s.improveSuggestion} />
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ChecksView
+            checks={SIGNALS.map((s) => ({
+              id: s.id,
+              label: s.label,
+              description: s.description,
+              fix: s.improveSuggestion,
+            }))}
+          />
         </Panel>
       </div>
 
@@ -128,40 +113,18 @@ improvement     = closing a gap unlocks  (1 - pass) × weight / Σweight × 100 
             ))}
           </nav>
 
-          <ul className="m-0 list-none p-0">
-            {MODELS.map((m) => (
-              <li key={m.id} id={`model-${m.id}`} className="scroll-mt-20 border-b border-line py-3 last:border-b-0">
-                <div className="text-[15px] font-medium">{introLabel(m.id)}</div>
-                <div className="mt-1 text-[13.5px] text-ink-dim">
-                  <CodeText text={m.rationale} />
-                </div>
-
-                {m.sources.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[12.5px] text-muted">
-                    <span>Sources:</span>
-
-                    {m.sources.map((url) => (
-                      <ExternalLink key={url} href={url} title={url}>
-                        {sourceLabel(url)}
-                      </ExternalLink>
-                    ))}
-                  </div>
-                )}
-
-                <details className="mt-2 text-[13px] text-muted">
-                  {/* The padding makes a 44px tap target; the margin gives the space back. */}
-                  <summary className="-my-2.5 cursor-pointer py-2.5 hover:text-ink">Weights</summary>
-
-                  <pre className="mt-2 overflow-x-auto rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-xs leading-relaxed">
-                    {Object.entries(m.weights)
-                      .sort(([, a], [, b]) => b - a)
-                      .map(([k, v]) => `${k.padEnd(16)} ${v.toFixed(2)}`)
-                      .join("\n")}
-                  </pre>
-                </details>
-              </li>
-            ))}
-          </ul>
+          <AgentWeightsView
+            checks={WEIGHT_IDS}
+            agents={MODELS.map((m) => ({
+              id: m.id,
+              label: introLabel(m.id),
+              rationale: m.rationale,
+              sources: m.sources.map((url): [string, string] => [url, sourceLabel(url)]),
+              weights: Object.entries(m.weights)
+                .sort(([, a], [, b]) => b - a)
+                .map(([id, weight]): [number, number] => [WEIGHT_IDS.indexOf(id), weight]),
+            }))}
+          />
         </Panel>
       </div>
 

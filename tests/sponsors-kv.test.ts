@@ -70,6 +70,12 @@ describe("sponsor store over Upstash REST", () => {
     );
   });
 
+  it("dates a counter that expired between the two calls", async () => {
+    upstash(() => ({ result: 1 }));
+    await sponsorKv().incr("rate", 3600);
+    assert.deepEqual(sent.at(-1)?.command, ["EXPIRE", "rate", 3600]);
+  });
+
   it("skips DEL with no keys, which Redis rejects", async () => {
     upstash(() => ({ result: 0 }));
     await sponsorKv().del();
@@ -81,5 +87,31 @@ describe("sponsor store over Upstash REST", () => {
     await assert.rejects(sponsorKv().get("k"), /WRONGTYPE/);
     upstash(() => ({}), 500);
     await assert.rejects(sponsorKv().get("k"), /500/);
+  });
+
+  it("keeps test-mode records apart, so a preview sharing the store can't book a real slot", async () => {
+    process.env.DODO_PAYMENTS_API_KEY = "dodo_test_x";
+    try {
+      upstash(() => ({ result: null }));
+      const kv = sponsorKv();
+      await kv.get("k");
+      await kv.mget(["x", "y"]);
+      await kv.del("x", "y");
+      await kv.set("k", "v");
+      await kv.incr("rate", 60);
+      assert.deepEqual(
+        sent.map((s) => s.command),
+        [
+          ["GET", "test:k"],
+          ["MGET", "test:x", "test:y"],
+          ["DEL", "test:x", "test:y"],
+          ["SET", "test:k", "v"],
+          ["SET", "test:rate", "0", "EX", 60, "NX"],
+          ["INCR", "test:rate"],
+        ],
+      );
+    } finally {
+      delete process.env.DODO_PAYMENTS_API_KEY;
+    }
   });
 });

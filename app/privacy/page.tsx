@@ -29,7 +29,9 @@ export default function PrivacyPage() {
       >
         <p className="mt-2 text-[13px] text-muted">Last updated: {LAST_UPDATED}.</p>
         <p className="mt-1 text-[13px] text-muted">
-          Changed on {LAST_UPDATED}: what we keep when you buy a sponsor slot, and the services that handle it.
+          Changed on {LAST_UPDATED}: we no longer keep a sponsor&apos;s email, we keep the checkout-limit hash for up to
+          a day (was an hour), we count hovers on sponsor slots, repo promotions are sold, and your theme choice,
+          previous scores, last submitted repo and sponsor form text are kept in your browser.
         </p>
       </PageHeader>
 
@@ -52,9 +54,11 @@ export default function PrivacyPage() {
               <strong className="text-ink">Analytics.</strong> We use Google Analytics 4, which does not log or store IP
               addresses, to measure aggregate traffic patterns — page views, leaderboard searches (the words searched
               and how many repos matched), filter and sort changes, Live Score submissions and results, package lookups,
-              clicks on the share, badge, copy, agent, &ldquo;Score your repo&rdquo; buttons and the AGENTS.md generator
-              and starter-draft buttons, referrers, approximate location, device and browser type, and time on page.
-              This data is not used to identify individual visitors.
+              clicks on the share, badge, copy, agent, theme switch, Promote, Advertise, &ldquo;Score your repo&rdquo;,
+              skill, Action, AGENTS.md generator, starter-draft, &ldquo;See what to fix&rdquo; and booking-notice
+              buttons, starting the sponsor form, starting or returning from a checkout, referrers, approximate
+              location, device and browser type, and time on page. This data is not used to identify individual
+              visitors.
             </li>
             <li className="mt-2">
               <strong className="text-ink">Heatmaps and session recordings.</strong> We use Microsoft Clarity to see
@@ -65,8 +69,8 @@ export default function PrivacyPage() {
             <li className="mt-2">
               <strong className="text-ink">Server logs.</strong> Our hosting provider (Vercel) may record standard
               request metadata — IP address, user-agent, timestamps — and keep it briefly, for operational and security
-              purposes. Opening a sponsor checkout also stores a keyed hash of your network address (never the address
-              itself) for up to an hour, to limit how many slots one visitor can hold.
+              purposes. Opening a sponsor or promotion checkout also stores a keyed hash of your network address (never
+              the address itself) for up to a day, to limit how many checkouts one visitor can open.
             </li>
             <li className="mt-2">
               <strong className="text-ink">Public repository data.</strong> Scores and signals shown on the Service are
@@ -76,22 +80,24 @@ export default function PrivacyPage() {
             <li className="mt-2">
               <strong className="text-ink">Live Score.</strong> A repository URL you submit is sent from our server to
               GitHub to read that repository&apos;s public file list, its basic details, and the few files the checks
-              read. The result is cached on our servers for up to one hour and is not added to our database. The page
-              address, which includes the repository name, is recorded as a page view in analytics.
+              read. The result is cached on our servers, refreshed after an hour, and is not added to our database. The
+              page address, which includes the repository name, is recorded as a page view in analytics.
             </li>
             <li className="mt-2">
-              <strong className="text-ink">Browser storage.</strong> The repositories you scored, with their scores, the
-              last release notice you were shown, and your analytics choice are kept in your browser&apos;s
-              localStorage. They are never sent to us, and clearing site data for this site removes them.
+              <strong className="text-ink">Browser storage.</strong> The repositories you scored, with their latest and
+              previous scores, the last release notice you were shown, your theme choice and your analytics choice are
+              kept in your browser&apos;s localStorage, and the last repository you submitted and the text of a sponsor
+              form you sent to checkout in its sessionStorage, which ends with the tab. They are never sent to us, and
+              clearing site data for this site removes them.
             </li>
           </ul>
 
           <p className="mt-3 text-[14.5px] leading-relaxed text-ink-dim">
             We do <strong className="text-ink mr-0.5">not</strong> ask for, or store, your name, email address, payment
             details, account credentials, or any content you submit — beyond a repository URL sent to Live Score and
-            leaderboard search terms, as described above, what a sponsor gives us (see &ldquo;Sponsors&rdquo; below),
-            and information you optionally include in GitHub issues filed via links from this Service (which are
-            governed by GitHub&apos;s own privacy policy).
+            leaderboard search terms, as described above, what a sponsor or promoter gives us (see
+            &ldquo;Sponsors&rdquo; below), and information you optionally include in GitHub issues filed via links from
+            this Service (which are governed by GitHub&apos;s own privacy policy).
           </p>
         </Panel>
       </div>
@@ -142,13 +148,15 @@ export default function PrivacyPage() {
               receive your IP address and user-agent when the image loads.
             </li>
             <li className="mt-1">
-              Dodo Payments (sponsor checkout, merchant of record) —{" "}
+              Dodo Payments (sponsor and promotion checkout, merchant of record) —{" "}
               <ExternalLink href="https://dodopayments.com/privacy-policy">
                 dodopayments.com/privacy-policy
               </ExternalLink>
               .
             </li>
-            <li className="mt-1">Upstash (stores sponsor slots) — upstash.com.</li>
+            <li className="mt-1">
+              Upstash (stores sponsor slots, promotions and the checkout-limit hash above) — upstash.com.
+            </li>
           </ul>
         </Panel>
       </div>
@@ -158,11 +166,15 @@ export default function PrivacyPage() {
           <PanelHeading>Sponsors</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
             If you buy a sponsor slot, we store what you submit to show it (name, tagline, link and logo) and, from Dodo
-            Payments, your payment id and email, so a refund can take the slot down. Card details go only to Dodo
-            Payments; we never see them. Slot details are deleted within a day of the slot ending, and those from a
-            checkout never paid within two days. Views and clicks of sponsor slots are counted in Google Analytics, like
-            other clicks on the site, under the consent you chose. Sponsor links add <code>?ref={APP_HOST}</code> so the
-            sponsor can count visits from here; nothing that identifies you is sent to them.
+            Payments, your payment id, so a refund can take the slot down. Card details go only to Dodo Payments; we
+            never see them. Slot details are deleted within a day of the slot ending, and those from a checkout that
+            never went live within two days. Views, hovers and clicks of sponsor slots are counted in Google Analytics,
+            like other clicks on the site, under the consent you chose. Sponsor links add <code>?ref={APP_HOST}</code>{" "}
+            so the sponsor can count visits from here; nothing that identifies you is sent to them.
+          </p>
+          <p className="mt-3 text-[14.5px] leading-relaxed text-ink-dim">
+            If you promote a repo, we store the repo, its public description, scores, ranks and star count, and your
+            payment id, on the same deletion schedule. Views and clicks of promoted repos are counted the same way.
           </p>
         </Panel>
       </div>
@@ -189,9 +201,9 @@ export default function PrivacyPage() {
           <PanelHeading>Data retention</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
             Google Analytics keeps event data for 14 months. Microsoft Clarity keeps session recordings for 30 days, and
-            heatmaps and a sample of recordings for up to 9 months. Sponsor details are kept as &ldquo;Sponsors&rdquo;
-            above describes; a payment refunded because no slot was free leaves only its payment id, for 30 days. We do
-            not maintain a separate database of visitor information.
+            heatmaps and a sample of recordings for up to 9 months. Sponsor and promotion details are kept as
+            &ldquo;Sponsors&rdquo; above describes; once a slot or promotion is refunded or disputed, only its payment
+            id is kept, for 30 days. We do not maintain a separate database of visitor information.
           </p>
         </Panel>
       </div>

@@ -10,6 +10,28 @@ type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    label: "0.10.0",
+    date: "2026-12-23",
+    title: "Promoted repos and a dark mode switch",
+    weightChange: "Claude Code now counts agent skills",
+    highlights: [
+      "Promote a repo at `/promote`: $10 pins a public repo to the top of the leaderboards for 30 days, tagged Promoted, with its real rank and score. Rankings and scores never change. A repo off the board must be on GitHub.",
+      "Each agent's score counts only the instruction files and skill folders its docs say it reads: no CLAUDE.md credit for Codex, Kimi Code CLI or Gemini CLI; Claude Code is graded on CLAUDE.md, its imports and `.claude/skills/`, and now weighs skills (0.4).",
+      "A light/dark switch on every page; the site follows your system setting until you use it.",
+      "66 more repos on the leaderboard, from the most-starred projects of the past 18 months.",
+      "`/llms-full.txt` has the full text of every guide and check in one file, and Claude, ChatGPT and Perplexity can open Live Score links.",
+      '"Add to your repo" (badge and Action) sits right after the agent scores on repo and Live Score pages.',
+      "Package pages: scoped npm names such as `@types/node` work, a GitHub repo not on the board links to its Live Score, and a registry that doesn't answer is reported as such (`/api/package/<registry>/<name>` returns 503).",
+      "An `.aider.conf.yml` that lists `lint-cmd` or `test-cmd` as a YAML block list gets full credit, and `/api/repo/<id>` accepts plain digits only.",
+      "Sponsor checkout no longer keeps the buyer's email.",
+      'Live Score reads the latest commit, so a pushed fix shows within seconds. It shows the change since your earlier check, your last repo waits on the home page, and "Copy fixes" turns an agent\'s fix list into a prompt for it.',
+      "Three guides: AGENTS.md in Antigravity, AGENTS.md in OpenCode, and Claude Code rules vs CLAUDE.md vs skills vs hooks. The CLAUDE.md guide covers length limits and how to shorten one.",
+      "Topic pages show which agent their repos are best set up for and link real AGENTS.md files from that topic.",
+      "The Stars and Score headers sort the boards. Repo pages name the agents an instructions file doesn't reach and keep the last real score change.",
+      "The GitHub Action needs no secret, can stay quiet when no check changed, and reports to the job summary on pull requests from forks.",
+    ],
+  },
+  {
     label: "0.9.7",
     date: "2026-12-15",
     title: "Sponsor slots and Grok Build",

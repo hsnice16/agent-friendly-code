@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
-import Link from "next/link";
 import type { MouseEvent } from "react";
+
+import { IntentLink } from "./IntentLink";
 
 type Props = {
   page: number;
@@ -23,7 +24,7 @@ export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageC
   const canNext = page < totalPages;
 
   const Prev = canPrev ? (
-    <Link
+    <IntentLink
       rel="prev"
       scroll={!onPageClick}
       href={hrefFor(page - 1)}
@@ -32,7 +33,7 @@ export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageC
     >
       <ArrowLeft size={iconSize} aria-hidden="true" />
       <span>Prev</span>
-    </Link>
+    </IntentLink>
   ) : (
     <span aria-disabled="true" className={`${BASE} ${DISABLED}`}>
       <ArrowLeft size={iconSize} aria-hidden="true" />
@@ -41,7 +42,7 @@ export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageC
   );
 
   const Next = canNext ? (
-    <Link
+    <IntentLink
       rel="next"
       scroll={!onPageClick}
       href={hrefFor(page + 1)}
@@ -50,7 +51,7 @@ export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageC
     >
       <span>Next</span>
       <ArrowRight size={iconSize} aria-hidden="true" />
-    </Link>
+    </IntentLink>
   ) : (
     <span aria-disabled="true" className={`${BASE} ${DISABLED}`}>
       <span>Next</span>

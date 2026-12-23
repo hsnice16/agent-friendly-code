@@ -1,3 +1,5 @@
+"use client";
+
 type ExternalLinkTone = "dim" | "ink";
 
 const TONE_CLASS: Record<ExternalLinkTone, string> = {

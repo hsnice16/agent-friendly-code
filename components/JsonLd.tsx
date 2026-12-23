@@ -1,3 +1,5 @@
+"use client";
+
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script

@@ -75,7 +75,7 @@ Print a single consolidated report:
 Post-change check — <N> files touched
 
 Docs sync
-  ✓ tasks/0.10.0/README.md — owed-changelog bullet added
+  ✓ tasks/0.11.0/README.md — owed-changelog bullet added
   ✓ N/A — README.md (no product-facing change)
   ✗ tasks/0.2.0/01-tests.md — status still "planned" but harness already committed; flip to in_progress
 

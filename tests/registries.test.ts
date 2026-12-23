@@ -9,8 +9,8 @@ function serve(body: unknown): void {
   globalThis.fetch = (async () => Response.json(body)) as unknown as typeof fetch;
 }
 
-const slug = (p: { host: string; owner: string; name: string } | "missing" | null) =>
-  p && p !== "missing" ? `${p.host}/${p.owner}/${p.name}` : p;
+const slug = (p: { host: string; owner: string; name: string } | "missing" | "unavailable" | null) =>
+  p && typeof p !== "string" ? `${p.host}/${p.owner}/${p.name}` : p;
 
 describe("normalizeToRepoUrl", () => {
   test("reads the URL forms package manifests use", () => {
@@ -58,13 +58,21 @@ describe("resolvePackageToRepo", () => {
     assert.equal(slug(await resolvePackageToRepo("pypi", "p")), "gitlab/g/sub/p");
   });
 
+  test("PyPI: a sponsors link is not the repo", async () => {
+    const Funding = "https://github.com/sponsors/a";
+    serve({ info: { project_urls: { Funding, Repo: "https://github.com/a/b" } } });
+    assert.equal(slug(await resolvePackageToRepo("pypi", "b")), "github/a/b");
+    serve({ info: { project_urls: { Funding } } });
+    assert.equal(await resolvePackageToRepo("pypi", "b"), null);
+  });
+
   test("only a 404 says the package doesn't exist", async () => {
     globalThis.fetch = (async () => new Response("Not Found", { status: 404 })) as unknown as typeof fetch;
     for (const registry of ["npm", "pypi", "cargo"] as const) {
       assert.equal(await resolvePackageToRepo(registry, "no-such-pkg"), "missing", registry);
     }
     globalThis.fetch = (async () => new Response("", { status: 503 })) as unknown as typeof fetch;
-    assert.equal(await resolvePackageToRepo("npm", "x"), null);
+    assert.equal(await resolvePackageToRepo("npm", "x"), "unavailable");
   });
 
   test("a malformed body resolves to nothing instead of throwing", async () => {

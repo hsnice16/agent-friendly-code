@@ -2,19 +2,23 @@
 
 import { CaretDown, MagnifyingGlass } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState, useTransition } from "react";
 
 import { track } from "@/lib/analytics-events";
 import { REGISTRIES, type Registry } from "@/lib/clients/registries";
+import { useEarlyInput } from "@/lib/use-early-input";
 import { packagePath } from "@/lib/utils/package-path";
 
 export function PackageLookupForm() {
   const router = useRouter();
   const [registry, setRegistry] = useState<Registry>("npm");
   const [name, setName] = useState("");
+  const [pending, startTransition] = useTransition();
+  const input = useRef<HTMLInputElement>(null);
+  useEarlyInput(input, setName);
 
   const trimmed = name.trim();
-  const canSubmit = trimmed.length > 0;
+  const canSubmit = trimmed.length > 0 && !pending;
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -22,7 +26,7 @@ export function PackageLookupForm() {
       return;
     }
     track({ name: "package_lookup", registry });
-    router.push(packagePath(registry, trimmed));
+    startTransition(() => router.push(packagePath(registry, trimmed)));
   };
 
   return (
@@ -55,6 +59,7 @@ export function PackageLookupForm() {
         Package name
       </label>
       <input
+        ref={input}
         type="text"
         value={name}
         id="package-name"
@@ -67,7 +72,7 @@ export function PackageLookupForm() {
 
       <button type="submit" disabled={!canSubmit} className="btn-primary w-full sm:w-auto">
         <MagnifyingGlass size={15} weight="bold" aria-hidden="true" />
-        Look up
+        {pending ? "Looking up…" : "Look up"}
       </button>
     </form>
   );

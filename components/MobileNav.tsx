@@ -1,8 +1,8 @@
 "use client";
 
 import { List, X } from "@phosphor-icons/react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { IntentLink } from "./IntentLink";
 import { VersionPill } from "./VersionPill";
 
 type NavLink = { href: string; label: string };
@@ -31,12 +31,22 @@ export function MobileNav({ links }: { links: NavLink[] }) {
       }
     };
 
+    // Tabbing past the last link would otherwise leave the menu open over the page.
+    const onFocusOut = (e: FocusEvent) => {
+      // Null in Safari when a button or link is pressed: closing then would undo the press.
+      const to = e.relatedTarget as Node | null;
+      if (to && !wrapRef.current?.contains(to)) setOpen(false);
+    };
+    const wrap = wrapRef.current;
+
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
+    wrap?.addEventListener("focusout", onFocusOut);
 
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
+      wrap?.removeEventListener("focusout", onFocusOut);
     };
   }, [open]);
 
@@ -71,7 +81,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
         }`}
       >
         {links.map((l, i) => (
-          <Link
+          <IntentLink
             key={l.href}
             href={l.href}
             onClick={() => setOpen(false)}
@@ -79,7 +89,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
             className="block px-3.5 py-2.5 text-[13px] text-ink-dim hover:bg-surface-hover hover:text-ink"
           >
             {l.label}
-          </Link>
+          </IntentLink>
         ))}
 
         <div aria-hidden="true" className="border-t border-line" />

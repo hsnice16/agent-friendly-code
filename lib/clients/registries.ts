@@ -43,38 +43,42 @@ function pypiRepo(info: Record<string, unknown>): ParsedRepo | null {
 
 class PackageMissing extends Error {}
 
-async function getJson(url: string): Promise<Record<string, unknown> | null> {
+async function getJson(url: string): Promise<Record<string, unknown>> {
   const res = await fetch(url, {
     headers: { "User-Agent": USER_AGENT },
     signal: AbortSignal.timeout(REGISTRY_TIMEOUT_MS),
   });
   // Only a 404 says the package doesn't exist; a 5xx or rate limit says nothing about it.
   if (res.status === 404) throw new PackageMissing();
-  return res.ok ? obj(await res.json()) : null;
+  if (!res.ok) throw new Error(`registry answered ${res.status}`);
+  return obj(await res.json());
 }
 
-/** `"missing"` when the registry has no such package; null when it lists no repo we can read, or didn't answer. */
-export async function resolvePackageToRepo(registry: Registry, name: string): Promise<ParsedRepo | "missing" | null> {
+/** `"missing"`: no such package. `"unavailable"`: the registry didn't answer. Null: it lists no repo we can read. */
+export async function resolvePackageToRepo(
+  registry: Registry,
+  name: string,
+): Promise<ParsedRepo | "missing" | "unavailable" | null> {
   try {
     const pkg = encodeURIComponent(name);
 
     if (registry === "npm") {
       // The latest version's manifest: the full document carries every version and can run to megabytes.
       const j = await getJson(`https://registry.npmjs.org/${pkg}/latest`);
-      return j && normalizeToRepoUrl(str(j.repository) ?? obj(j.repository).url);
+      return normalizeToRepoUrl(str(j.repository) ?? obj(j.repository).url);
     }
 
     if (registry === "pypi") {
       const j = await getJson(`https://pypi.org/pypi/${pkg}/json`);
-      return j && pypiRepo(obj(j.info));
+      return pypiRepo(obj(j.info));
     }
 
     if (registry === "cargo") {
       const j = await getJson(`https://crates.io/api/v1/crates/${pkg}`);
-      return j && normalizeToRepoUrl(obj(j.crate).repository);
+      return normalizeToRepoUrl(obj(j.crate).repository);
     }
   } catch (e) {
-    if (e instanceof PackageMissing) return "missing";
+    return e instanceof PackageMissing ? "missing" : "unavailable";
   }
 
   return null;

@@ -115,7 +115,9 @@ export function SelectMenu({ label, options, value, onChange }: Props) {
         aria-haspopup="listbox"
         aria-controls={`${id}-list`}
         onKeyDown={onTriggerKey}
-        onClick={() => (open ? setOpen(false) : openMenu())}
+        // Safari doesn't focus a pressed button, so the list's blur would close it and the click reopen it.
+        onMouseDown={(e) => open && e.preventDefault()}
+        onClick={() => (open ? close() : openMenu())}
         className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink-dim hover:bg-surface-hover hover:text-ink"
       >
         <span className="whitespace-nowrap">{current.shortLabel ?? current.label}</span>
@@ -152,7 +154,7 @@ export function SelectMenu({ label, options, value, onChange }: Props) {
               aria-selected={selected}
               onClick={() => select(o.value)}
               onMouseEnter={() => setActive(i)}
-              className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-[13px] ${
+              className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-[13px] max-sm:min-h-[44px] ${
                 open && i === active ? "bg-surface-hover text-ink" : selected ? "text-ink" : "text-ink-dim"
               }`}
             >

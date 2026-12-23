@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { CodeText } from "@/components/CodeText";
 import { CompareGrid, type CompareGridRow } from "@/components/CompareGrid";
 import { CopySnippet } from "@/components/CopySnippet";
-import { ExternalLink } from "@/components/ExternalLink";
 import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,6 +11,7 @@ import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
+import { SourceLinks } from "@/components/SourceLinks";
 import { agentsReading, agentsUsingAgentsMd } from "@/lib/agent-reads";
 import { AUTHOR_JSON_LD } from "@/lib/author";
 import { VS_AGENTS_MD } from "@/lib/check-content/vs-agents-md";
@@ -159,22 +159,14 @@ export default async function VsAgentsMdPage({ params }: { params: Params }) {
           <p className="m-0 mb-1.5 text-[12.5px] font-medium text-muted">
             {c.agent} · <code className="text-ink-dim">{c.snippet.caption}</code>
           </p>
-          <CopySnippet text={c.snippet.text} wrap={c.snippet.wrap} />
+          <CopySnippet text={c.snippet.text} label={c.snippet.caption} wrap={c.snippet.wrap} />
         </Panel>
       </div>
 
       <GeneratorCallout page="vs" className="mt-3.5" />
 
       <p className="mt-5 mb-0 text-[13px] text-muted">
-        From the docs:{" "}
-        {distinctSourceLabels(c.sources).map((label, i) => (
-          <span key={c.sources[i]}>
-            {i > 0 && " · "}
-            <ExternalLink href={c.sources[i]} title={c.sources[i]}>
-              {label}
-            </ExternalLink>
-          </span>
-        ))}
+        From the docs: <SourceLinks urls={c.sources} labels={distinctSourceLabels(c.sources)} />
       </p>
       <p className="mt-2 mb-0 text-[13px] text-muted">
         <IntentLink href={checkPath(id)} className={LINK}>

@@ -3,7 +3,8 @@
 import Link from "next/link";
 
 import type { DirectoryRow } from "@/lib/footer-directory";
-import { ADVERTISE_PATH } from "@/lib/sponsors/config";
+import { FOOTER_ROWS } from "@/lib/footer-rows";
+import { ADVERTISE_PATH, PROMOTE_PATH } from "@/lib/sponsors/config";
 import { PACKAGE_PATH } from "@/lib/utils/package-path";
 import { REPO_URL } from "@/lib/version";
 
@@ -11,8 +12,7 @@ import { PeerlistBadge } from "./PeerlistBadge";
 import { ProductHuntBadge } from "./ProductHuntBadge";
 import { SkillsShBadge } from "./SkillsShBadge";
 
-// Client for payload size (AGENTS.md → Conventions). The rows are built on the server
-// (`footerDirectoryRows`), where the signal registry lives; the year is the build's.
+// Client for payload size (AGENTS.md → Conventions). The year is the build's.
 
 type Item = { label: string; href: string };
 
@@ -27,6 +27,7 @@ const FOOTER_LINKS_LEGAL = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: ADVERTISE_PATH, label: "Advertise & pricing" },
+  { href: PROMOTE_PATH, label: "Promote a repo" },
 ];
 
 // On the row, not each link: one class string instead of one per link.
@@ -46,14 +47,14 @@ function FooterDirectoryView({ rows }: { rows: DirectoryRow[] }) {
     // tap-target from the nav, not on each of the ~60 links: every class string ships in every page's HTML.
     <nav
       aria-label="Directory"
-      className="mb-8 flex flex-col gap-4 border-b border-line pb-8 [&_a]:tap-target [&_a]:hover:text-ink-soft"
+      className="mb-8 flex flex-col gap-4 max-sm:gap-4.5 border-b border-line pb-8 [&_a]:tap-target [&_a]:hover:text-ink-soft"
     >
       {rows.map((r) => (
         <div key={r.label} className="dir-row">
           <span className="font-semibold text-ink-dim">{r.label}</span>
           <ul className="dir-list">
             {[...r.items, r.all].map((i) => (
-              <li key={i.href}>
+              <li key={i.href} data-phone={i.href === r.phone || undefined}>
                 <Link href={i.href} prefetch={false}>
                   {i.label}
                 </Link>
@@ -66,10 +67,10 @@ function FooterDirectoryView({ rows }: { rows: DirectoryRow[] }) {
   );
 }
 
-export function SiteFooter({ directory, primary, year }: { directory: DirectoryRow[]; primary: Item[]; year: number }) {
+export function SiteFooter({ primary, year }: { primary: Item[]; year: number }) {
   return (
     <footer className="mt-12 border-t border-line pt-8 text-[13px] leading-[1.7] text-muted">
-      <FooterDirectoryView rows={directory} />
+      <FooterDirectoryView rows={FOOTER_ROWS} />
 
       <p className="m-0">
         Scores come from checking files in each repo. No agent is actually run. What each agent looks for comes from its
@@ -79,23 +80,24 @@ export function SiteFooter({ directory, primary, year }: { directory: DirectoryR
       <SkillsShBadge className="mt-5" />
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <PeerlistBadge />
         <ProductHuntBadge />
+        {/* Last: when its image fails it goes invisible, and the gap falls at the row's end. */}
+        <PeerlistBadge />
       </div>
 
       <div
         className={`mt-12 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8 ${FOOTER_LINKS_CLASS}`}
       >
-        {/* Each separator trails its item, so a wrapped line never starts with one. */}
+        {/* Each separator trails its item, so a wrapped line never starts with one; phones wrap most, so they get none. */}
         <div className="order-2 flex flex-col gap-y-[24px] text-[12px] sm:order-1 sm:gap-y-1.5">
-          <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-[24px] sm:gap-y-1">
+          <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-[24px] sm:gap-x-1.5 sm:gap-y-1">
             <span>
               © {year}{" "}
               <a target="_blank" rel="noopener noreferrer" href="https://github.com/hsnice16" className="tap-target">
                 Himanshu Singh
                 <span className="sr-only"> (new tab)</span>
               </a>
-              <span aria-hidden="true"> ·</span>
+              <Dot />
             </span>
 
             {/* No noreferrer: tula is the author's own site, and its analytics should see this referral. */}
@@ -108,7 +110,7 @@ export function SiteFooter({ directory, primary, year }: { directory: DirectoryR
             </span>
           </p>
 
-          <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-[24px] sm:gap-y-1">
+          <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-[24px] sm:gap-x-1.5 sm:gap-y-1">
             <span>
               <a
                 target="_blank"
@@ -119,13 +121,13 @@ export function SiteFooter({ directory, primary, year }: { directory: DirectoryR
                 MIT
                 <span className="sr-only"> (new tab)</span>
               </a>
-              <span aria-hidden="true"> ·</span>
+              <Dot />
             </span>
 
             {FOOTER_LINKS_LEGAL.map((l, i) => (
               <span key={l.href}>
                 <FooterLink href={l.href}>{l.label}</FooterLink>
-                {i < FOOTER_LINKS_LEGAL.length - 1 && <span aria-hidden="true"> ·</span>}
+                {i < FOOTER_LINKS_LEGAL.length - 1 && <Dot />}
               </span>
             ))}
           </p>
@@ -150,5 +152,14 @@ export function SiteFooter({ directory, primary, year }: { directory: DirectoryR
         </nav>
       </div>
     </footer>
+  );
+}
+
+function Dot() {
+  return (
+    <span aria-hidden="true" className="max-sm:hidden">
+      {" "}
+      ·
+    </span>
   );
 }

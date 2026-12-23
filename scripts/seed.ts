@@ -1,3 +1,5 @@
+import "./load-env";
+
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -61,4 +63,7 @@ async function main() {
   console.log(`\nrun \`bun run dev\` and open http://localhost:3000`);
 }
 
-void main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

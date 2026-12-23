@@ -153,6 +153,7 @@ export default function SkillPage() {
           </p>
           <CopySnippet
             text={CLAUDE_HOOK_SNIPPET}
+            label="Claude Code hook"
             highlight="info"
             event={{ name: "copy_install", tool: "skill_hook" }}
           />
@@ -162,6 +163,7 @@ export default function SkillPage() {
           </p>
           <CopySnippet
             text={CODEX_HOOK_SNIPPET}
+            label="Codex CLI hook"
             highlight="info"
             event={{ name: "copy_install", tool: "skill_hook" }}
           />

@@ -2,7 +2,7 @@
 
 **Status**: released
 
-Each agent's weights, rationale and read list re-checked against its docs and source on 2026-10-24. Cut as a patch so [0.10.0](../0.10.0/README.md) stays the maintainer opt-out and registry release.
+Each agent's weights, rationale and read list re-checked against its docs and source on 2026-10-24. Cut as a patch to keep the maintainer opt-out and registry release, now [0.11.0](../0.11.0/README.md), a minor of its own.
 
 ## Shipped
 

@@ -5,7 +5,6 @@ import { repoPath } from "@/lib/utils/repo-path";
 import { CopySnippet } from "./CopySnippet";
 import { ExternalLink } from "./ExternalLink";
 import { IntentLink } from "./IntentLink";
-import { LINK } from "./link-class";
 import { Panel, PanelHeading } from "./Panel";
 
 export function BestAgentsMdExample({ best, language }: { best: BestExample; language: string }) {
@@ -18,7 +17,7 @@ export function BestAgentsMdExample({ best, language }: { best: BestExample; lan
         A real {language} {row.file} to start from
       </PanelHeading>
       <p className="m-0 mb-3 text-[14.5px] leading-relaxed text-ink-dim">
-        <IntentLink href={repoPath(row)} className={LINK}>
+        <IntentLink href={repoPath(row)} className="prose-link">
           {row.owner}/{row.name}
         </IntentLink>{" "}
         <span className="text-muted">

@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUp } from "@phosphor-icons/react";
 import type { GeneratorCtaPage } from "@/lib/analytics-events";
 import { GENERATOR_PATH } from "@/lib/utils/generator-path";
 
-import { OpenStarterOnHash, StarterLink, type StarterPage } from "./StarterLink";
+import { StarterLink, type StarterPage } from "./StarterLink";
 import { TrackedLink } from "./TrackedLink";
 
 const BUTTON = "group btn-primary btn-sm shrink-0 max-sm:w-full";
@@ -23,7 +23,7 @@ export function GeneratorCallout({
   starterOn?: StarterPage;
 }) {
   return (
-    <aside className={`callout flex flex-wrap items-center gap-x-4 gap-y-3 ${className}`}>
+    <aside className={`callout nudge-card ${className}`}>
       <span aria-hidden="true" className="glyph size-10 bg-tip/10 text-tip">
         <span className="icon-file-text" />
       </span>
@@ -38,13 +38,10 @@ export function GeneratorCallout({
         </p>
       </div>
       {starterOn ? (
-        <>
-          <OpenStarterOnHash />
-          <StarterLink className={BUTTON}>
-            Show the draft
-            <ArrowUp size={14} weight="bold" aria-hidden="true" className={`${ICON} group-hover:-translate-y-0.5`} />
-          </StarterLink>
-        </>
+        <StarterLink className={BUTTON}>
+          Show the draft
+          <ArrowUp size={14} weight="bold" aria-hidden="true" className={`${ICON} group-hover:-translate-y-0.5`} />
+        </StarterLink>
       ) : (
         <TrackedLink
           href={GENERATOR_PATH}

@@ -20,3 +20,12 @@ export function makeFixture(files: FixtureFiles): string {
 export function removeFixture(root: string): void {
   rmSync(root, { recursive: true, force: true });
 }
+
+// CPU time, not wall-clock: the parallel suite stalls a file's process without
+// charging it, so a wall-clock bound flakes.
+export function cpuMs(fn: () => void): number {
+  const start = process.cpuUsage();
+  fn();
+  const { user, system } = process.cpuUsage(start);
+  return (user + system) / 1000;
+}

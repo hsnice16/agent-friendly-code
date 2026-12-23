@@ -40,6 +40,7 @@ export function AgentInstructions({
       absentMain={data.absentMain}
       others={data.others.map(link)}
       absentOthers={data.absentOthers}
+      missed={data.missed}
       share={data.share}
       examplesHref={checkSubPath("agents_md", "examples")}
       examples={examples}

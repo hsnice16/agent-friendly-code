@@ -1,12 +1,10 @@
 // Board repos record their badge at rescore time; a repo off the board can
 // embed one too, and GitHub code search is the only place that shows it.
 
+import "./load-env";
+
 import { type CodeSearchHit, selfBadgeRepos } from "../lib/badge-adoption";
 import { USER_AGENT } from "../lib/constants/hosts";
-
-try {
-  process.loadEnvFile();
-} catch {}
 
 const token = process.env.GITHUB_TOKEN;
 if (!token) {

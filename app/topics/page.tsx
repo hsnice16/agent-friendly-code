@@ -27,9 +27,12 @@ export default function TopicsPage() {
       />
 
       {topics.length > 0 ? (
-        <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2 md:grid-cols-3">
+        <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 md:grid-cols-3">
           {topics.map((t) => (
-            <li key={t.slug} className="relative flex items-baseline justify-between gap-2 tile">
+            <li
+              key={t.slug}
+              className="relative flex flex-col gap-0.5 tile sm:flex-row sm:items-baseline sm:justify-between sm:gap-2"
+            >
               <IntentLink href={topicPath(t.slug)} className="font-medium ink-link cover-link">
                 {t.label}
               </IntentLink>

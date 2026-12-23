@@ -1,0 +1,23 @@
+# The `ignore` package is read by lib/scoring/: bump it in both siblings in the same change
+# (AGENTS.md → Sibling repos).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  # `bun`, not `npm`: Dependabot's npm updater rewrites only package-lock.json, and
+  # CI installs from bun.lock with --frozen-lockfile.
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    # Gives the registry time to pull a compromised release before it ships.
+    cooldown:
+      default-days: 7
+    groups:
+      dev:
+        dependency-type: development

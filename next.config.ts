@@ -53,8 +53,11 @@ const config: NextConfig = {
     "/*": ["./tasks/**", "./tests/**", "./scripts/**", "./*.md", "./public/**", "./.claude/**", "./.next/cache/**"],
   },
   poweredByHeader: false,
+  // No page uses next/image; left on, the optimizer is a public endpoint that spends CPU.
+  images: { unoptimized: true },
   // `next dev` only: Dodo's test checkout returns to the page through a tunnel address.
-  allowedDevOrigins: ["*.trycloudflare.com"],
+  // Named, not a wildcard: anyone can open a tunnel on the same domain.
+  allowedDevOrigins: process.env.DEV_TUNNEL_HOST ? [process.env.DEV_TUNNEL_HOST] : [],
 
   // Previews, and the alias's API and OG routes, still answer on *.vercel.app;
   // noindex drops them without a crawler fetching the canonical. Anchored regex
@@ -74,9 +77,14 @@ const config: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: CSP }] : []),
         ],
+      },
+      // Uploaded bytes. Here, after the site-wide rule: that one overwrites a CSP the route sets itself.
+      {
+        source: "/api/sponsors/logo/:id",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; sandbox" }],
       },
     ];
   },

@@ -1,12 +1,24 @@
-import type { OtherTool } from "@/lib/agent-reads";
-import { distinctSourceLabels } from "@/lib/leaderboard-model-panel";
+"use client";
+
+import { guidePath } from "@/lib/utils/guide-path";
 
 import { ExternalLink } from "./ExternalLink";
+import { IntentLink } from "./IntentLink";
+import { LINK } from "./link-class";
 import { Panel, PanelHeading } from "./Panel";
 
 const CODE = "font-mono text-[13px] text-ink";
 
-export function OtherToolsTable({ tools }: { tools: OtherTool[] }) {
+export type OtherToolRow = {
+  name: string;
+  guide?: string;
+  files: string[];
+  agentsMd: string;
+  /** Labels are resolved on the server, where `distinctSourceLabels` sits beside MODELS. */
+  sources: [url: string, label: string][];
+};
+
+export function OtherToolsTable({ tools }: { tools: OtherToolRow[] }) {
   return (
     <Panel>
       <PanelHeading>Other tools, not on our board</PanelHeading>
@@ -26,7 +38,13 @@ export function OtherToolsTable({ tools }: { tools: OtherTool[] }) {
             {tools.map((t) => (
               <tr key={t.name} className="align-top">
                 <th scope="row" className="font-medium">
-                  {t.name}
+                  {t.guide ? (
+                    <IntentLink href={guidePath(t.guide)} className={`${LINK} cover-link`}>
+                      {t.name}
+                    </IntentLink>
+                  ) : (
+                    t.name
+                  )}
                 </th>
                 <td>
                   <ul className="m-0 list-none p-0">
@@ -39,10 +57,10 @@ export function OtherToolsTable({ tools }: { tools: OtherTool[] }) {
                 </td>
                 <td className="text-ink-dim">{t.agentsMd}</td>
                 <td className="min-w-[11rem] text-[12.5px] [overflow-wrap:anywhere]">
-                  <ul className="m-0 list-none p-0">
-                    {distinctSourceLabels(t.sources).map((label, i) => (
-                      <li key={t.sources[i]}>
-                        <ExternalLink href={t.sources[i]} title={t.sources[i]}>
+                  <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                    {t.sources.map(([url, label]) => (
+                      <li key={url}>
+                        <ExternalLink href={url} title={url}>
                           {label}
                         </ExternalLink>
                       </li>

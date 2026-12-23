@@ -43,5 +43,20 @@ describe("matchesDirectory", () => {
     assert.equal(matchesDirectory({ id: "ci", pass: 1, matchedPath: ".gitlab-ci.yml" }), false);
     assert.equal(matchesDirectory({ id: "pre_commit", pass: 1, matchedPath: ".husky" }), true);
     assert.equal(matchesDirectory({ id: "readme", pass: 1, matchedPath: "README.md" }), false);
+    assert.equal(matchesDirectory({ id: "license", pass: 1, matchedPath: "LICENSES" }), true);
+    assert.equal(matchesDirectory({ id: "license", pass: 1, matchedPath: "LICENSE" }), false);
+    assert.equal(matchesDirectory({ id: "linter", pass: 1, matchedPath: ".github/linters" }), true);
+    assert.equal(matchesDirectory({ id: "type_config", pass: 1, matchedPath: "App.xcodeproj" }), true);
+    assert.equal(matchesDirectory({ id: "ci", pass: 0.9, matchedPath: ".forgejo/workflows" }), true);
+    assert.equal(matchesDirectory({ id: "ci", pass: 0.9, matchedPath: ".woodpecker.yml" }), false);
+  });
+
+  it("tells a test folder from a test file, which both pass in full", () => {
+    for (const matchedPath of ["Tests", "src/__tests__", "app/src/androidTest", "App.Tests", "testsuite", "specs"]) {
+      assert.equal(matchesDirectory({ id: "tests", pass: 1, matchedPath }), true, matchedPath);
+    }
+    for (const matchedPath of ["src/a.test.ts", "pkg/a_test.go", "t/basic.t", "tests.py", "FooTest.php"]) {
+      assert.equal(matchesDirectory({ id: "tests", pass: 1, matchedPath }), false, matchedPath);
+    }
   });
 });

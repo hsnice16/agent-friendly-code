@@ -3,6 +3,8 @@
 // derives from it: rank.db stores no file contents and no commit. Repo
 // contents are untrusted: they are read as text and nothing is executed.
 
+import "./load-env";
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -17,10 +19,6 @@ import { USER_AGENT } from "../lib/constants/hosts";
 import { type InstructionFileRow, readInstructionFiles } from "../lib/db-snapshot";
 import { MAX_READ_BYTES } from "../lib/scoring/signals/helpers";
 import { fileLength, hasAgentFile } from "../lib/utils/agent-instructions";
-
-try {
-  process.loadEnvFile();
-} catch {}
 
 const token = process.env.GITHUB_TOKEN;
 if (!token) {

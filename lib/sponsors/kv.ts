@@ -1,4 +1,4 @@
-// data/rank.db is read-only on Vercel, so sponsors, written at request time, live here.
+// data/rank.db is read-only on Vercel, so sponsors and promotions, written at request time, live here.
 
 export type SetOptions = { nx?: boolean; ex?: number };
 
@@ -11,6 +11,9 @@ export interface Kv {
   expire(key: string, seconds: number): Promise<void>;
   /** Adds one and returns the count; the key expires `seconds` after its first count. */
   incr(key: string, seconds: number): Promise<number>;
+  sadd(key: string, member: string): Promise<void>;
+  srem(key: string, member: string): Promise<void>;
+  smembers(key: string): Promise<string[]>;
 }
 
 type Command = (string | number)[];
@@ -20,6 +23,12 @@ class RestKv implements Kv {
     private readonly url: string,
     private readonly token: string,
   ) {}
+
+  // A preview or local server sharing production's store must not show a test-card booking
+  // there. Only for a test key: with none set, paid slots must still show.
+  private key(key: string): string {
+    return process.env.DODO_PAYMENTS_API_KEY?.startsWith("dodo_test_") ? `test:${key}` : key;
+  }
 
   private async run<T>(command: Command): Promise<T> {
     const res = await fetch(this.url, {
@@ -36,32 +45,47 @@ class RestKv implements Kv {
   }
 
   get(key: string) {
-    return this.run<string | null>(["GET", key]);
+    return this.run<string | null>(["GET", this.key(key)]);
   }
 
   mget(keys: string[]) {
-    return this.run<(string | null)[]>(["MGET", ...keys]);
+    return this.run<(string | null)[]>(["MGET", ...keys.map((k) => this.key(k))]);
   }
 
   async set(key: string, value: string, opts: SetOptions = {}) {
-    const cmd: Command = ["SET", key, value];
+    const cmd: Command = ["SET", this.key(key), value];
     if (opts.nx) cmd.push("NX");
     if (opts.ex) cmd.push("EX", opts.ex);
     return (await this.run<string | null>(cmd)) === "OK";
   }
 
   async del(...keys: string[]) {
-    if (keys.length) await this.run(["DEL", ...keys]);
+    if (keys.length) await this.run(["DEL", ...keys.map((k) => this.key(k))]);
   }
 
   async expire(key: string, seconds: number) {
-    await this.run(["EXPIRE", key, seconds]);
+    await this.run(["EXPIRE", this.key(key), seconds]);
   }
 
   async incr(key: string, seconds: number) {
     // Created with its expiry first, so a failure between the calls can't leave a counter that never resets.
-    await this.run(["SET", key, "0", "EX", seconds, "NX"]);
-    return this.run<number>(["INCR", key]);
+    await this.run(["SET", this.key(key), "0", "EX", seconds, "NX"]);
+    const count = await this.run<number>(["INCR", this.key(key)]);
+    // A key that expired between the two calls is recreated without an expiry.
+    if (count === 1) await this.expire(key, seconds);
+    return count;
+  }
+
+  async sadd(key: string, member: string) {
+    await this.run(["SADD", this.key(key), member]);
+  }
+
+  async srem(key: string, member: string) {
+    await this.run(["SREM", this.key(key), member]);
+  }
+
+  smembers(key: string) {
+    return this.run<string[]>(["SMEMBERS", this.key(key)]);
   }
 }
 
@@ -112,6 +136,21 @@ class MemoryKv implements Kv {
     const n = Number(entry?.value ?? 0) + 1;
     this.data.set(key, { value: String(n), expires: entry?.expires ?? Date.now() + seconds * 1000 });
     return n;
+  }
+
+  // A set is stored as a JSON array, so it shares the string map.
+  async smembers(key: string) {
+    return JSON.parse(this.live(key)?.value ?? "[]") as string[];
+  }
+
+  async sadd(key: string, member: string) {
+    const members = new Set(await this.smembers(key)).add(member);
+    this.data.set(key, { value: JSON.stringify([...members]), expires: null });
+  }
+
+  async srem(key: string, member: string) {
+    const members = (await this.smembers(key)).filter((m) => m !== member);
+    this.data.set(key, { value: JSON.stringify(members), expires: null });
   }
 }
 

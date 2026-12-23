@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isRegistry, REGISTRIES } from "@/lib/clients/registries";
-import { LIVE_CACHE_CONTROL } from "@/lib/constants/cache";
+import { LIVE_CACHE_CONTROL, RETRY_CACHE_CONTROL } from "@/lib/constants/cache";
 import { lookupPackage } from "@/lib/package-lookup";
 import { badgePath } from "@/lib/utils/badge";
 import { APP_URL } from "@/lib/version";
@@ -36,6 +36,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ registry: stri
       },
       { headers: HEADERS },
     );
+  }
+
+  if (result.status === "unavailable") {
+    return NextResponse.json(result, { status: 503, headers: { "Cache-Control": RETRY_CACHE_CONTROL } });
   }
 
   return NextResponse.json(result, { headers: HEADERS, status: result.status === "not_found" ? 404 : 200 });

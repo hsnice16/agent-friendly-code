@@ -2,6 +2,8 @@
 // by a mirror. None of that errors during scoring; the score just describes the
 // wrong thing.
 
+import "./load-env";
+
 import { writeFileSync } from "node:fs";
 
 import { type ParsedRepo, parseRepoUrl } from "../lib/clients/github";
@@ -19,10 +21,6 @@ import {
   partitionAccepted,
 } from "../lib/seeds";
 import { SEEDS } from "./seed-list";
-
-try {
-  process.loadEnvFile();
-} catch {}
 
 const UA = { "User-Agent": USER_AGENT };
 const FETCH_TIMEOUT_MS = 15_000;

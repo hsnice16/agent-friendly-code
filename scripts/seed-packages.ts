@@ -1,3 +1,5 @@
+import "./load-env";
+
 import type { Registry } from "../lib/clients/registries";
 import { lookupPackage } from "../lib/package-lookup";
 

@@ -16,22 +16,30 @@ import { track } from "@/lib/analytics-events";
 import {
   type BoardQuery,
   type BoardRow,
-  type BoardView,
   boardRows,
   cleanQuery,
   DEFAULT_QUERY,
   isRecut,
+  type ShownPage,
   viewBoard,
 } from "@/lib/board";
 import { isPlainClick, readBoardLocation, writeBoardLocation } from "@/lib/board-location";
 import type { ModelId } from "@/lib/scoring/weights";
+import type { PublicPromotion } from "@/lib/sponsors/promoted";
 import { prefetchBoardData, useBoardData } from "@/lib/use-board-data";
 import { leaderboardHref } from "@/lib/utils/leaderboard-href";
 import { BoardAgentPills } from "./BoardAgentPills";
 import { BoardFilters, type FilterChange } from "./BoardFilters";
 import { BoardResults } from "./BoardResults";
 import { SearchBar } from "./SearchBar";
-import { SEARCH_SETTLE_MS, useBoardPopState, useResultAnnouncement, useSearchTracking } from "./use-board-feedback";
+import {
+  SEARCH_SETTLE_MS,
+  useBoardAddress,
+  useResultAnnouncement,
+  useSearchTracking,
+  useStableHandlers,
+  withEarlySearch,
+} from "./use-board-feedback";
 
 type BoardId = ModelId | "overall";
 
@@ -46,15 +54,15 @@ type Props = {
   /** How many repos are tracked; sits beside the pager. */
   summary: ReactNode;
   afterToolbar?: ReactNode;
+  /** `house` is prerendered at the head of the rows, so one sold promotion swaps in without a shift. */
+  promoted: { on: BoardId; house: PublicPromotion[] };
 };
 
 // Set when a page link is followed to another prerendered page; the board
 // there scrolls itself into view on mount instead of the page landing on its hero.
 let scrollToBoardOnMount = false;
 
-type ShownPage = Omit<BoardView, "total">;
-
-export function BoardClient({ model, agents, activeLabel, intro, server, summary, afterToolbar }: Props) {
+export function BoardClient({ model, agents, activeLabel, intro, server, summary, afterToolbar, promoted }: Props) {
   // Starts as the prerendered page so hydration matches; the address is read
   // in the first layout effect, before anything is painted.
   const [query, setQuery] = useState<BoardQuery>({ ...DEFAULT_QUERY, page: server.page });
@@ -70,9 +78,8 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
   const lastView = useRef<ShownPage>(server);
 
   const { status, data: arrived } = useBoardData();
-  // The store's update is synchronous, and the payload often lands mid-keystroke
-  // (it is fetched when a control is reached for); deriving and rendering the
-  // rows from it at low priority keeps that keystroke responsive.
+  // The payload often lands mid-keystroke; deriving the rows at low priority
+  // keeps that keystroke responsive.
   const data = useDeferredValue(arrived);
 
   const needsData = isRecut(query) || query.page !== server.page;
@@ -112,7 +119,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
   // Once per mount: the server wrapper keys this component by board and page.
   // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useLayoutEffect(() => {
-    const read = readBoardLocation();
+    const read = withEarlySearch(readBoardLocation());
     const recut = isRecut(read) || read.page !== server.page;
     // An equal query keeps its identity, or hydration is followed by a render of every row.
     setQuery((prev) => (leaderboardHref({ model, ...prev }) === leaderboardHref({ model, ...read }) ? prev : read));
@@ -131,8 +138,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     }
   }, []);
 
-  // BoardPendingScript sets this before hydration; from here on it follows
-  // React's state, and it can't outlive the board.
+  // BoardPendingScript sets this before hydration; from here on it follows React's state.
   useLayoutEffect(() => {
     if (!synced) return;
     document.documentElement.toggleAttribute("data-board-pending", pending);
@@ -143,7 +149,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     if (needsData) prefetchBoardData();
   }, [needsData]);
 
-  useBoardPopState(model, (read) => {
+  useBoardAddress(model, (read) => {
     clearTimeout(searchTimer.current);
     setQuery(read);
     setInput(read.q);
@@ -174,8 +180,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     writeBoardLocation(leaderboardHref({ model, ...next }), mode);
   }
 
-  // A change made before a search settled carries that search with it, into
-  // the address and into GA.
+  // A change made before a search settled carries that search into the address and GA.
   function settleSearch(q: string) {
     clearTimeout(searchTimer.current);
     searchTimer.current = undefined;
@@ -209,11 +214,11 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
   }
 
   function clearBadge() {
-    apply({ ...query, badge: false, page: 1 });
+    apply({ ...query, q: cleanQuery(input), badge: false, page: 1 });
   }
 
   function onFilter({ patch, filter, option }: FilterChange) {
-    apply({ ...query, ...patch, page: 1 });
+    apply({ ...query, q: cleanQuery(input), ...patch, page: 1 });
     track({ name: "leaderboard_filter", filter, option });
   }
 
@@ -241,24 +246,12 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     scrollToBoard();
   }
 
-  // Stable for BoardResults' memo; they call whichever handlers the latest render made.
-  const handlers = useRef({ clearSearch, clearBadge, onPageClick });
-  useLayoutEffect(() => {
-    handlers.current = { clearSearch, clearBadge, onPageClick };
-  });
-  const stable = useMemo(
-    () => ({
-      clearSearch: () => handlers.current.clearSearch(),
-      clearBadge: () => handlers.current.clearBadge(),
-      onPageClick: (page: number, e: MouseEvent) => handlers.current.onPageClick(page, e),
-    }),
-    [],
-  );
+  const stable = useStableHandlers({ clearSearch, clearBadge, onPageClick, onFilter });
 
   const searching = input.trim() !== "" && needsData && !computed && !notice;
 
   return (
-    <div>
+    <div data-board-client>
       <BoardAgentPills agents={agents} selected={model} query={query} />
 
       {intro}
@@ -266,8 +259,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the handlers only start a download; the controls inside stay the interactive elements */}
       <div
         ref={toolbarRef}
-        // The board data is fetched as soon as someone reaches for a control,
-        // so a choice made a moment later is answered from memory.
+        // Fetched when a control is reached for, so the choice is answered from memory.
         onPointerEnter={prefetchBoardData}
         onPointerDown={prefetchBoardData}
         onFocus={prefetchBoardData}
@@ -284,6 +276,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
 
       <BoardResults
         model={model}
+        promoted={promoted}
         query={query}
         view={view}
         activeLabel={activeLabel}
@@ -294,6 +287,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
         onClearSearch={stable.clearSearch}
         onClearBadge={stable.clearBadge}
         onPageClick={stable.onPageClick}
+        onFilter={stable.onFilter}
       />
     </div>
   );

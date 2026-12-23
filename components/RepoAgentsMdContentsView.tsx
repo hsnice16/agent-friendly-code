@@ -40,7 +40,7 @@ export function RepoAgentsMdContentsView({ contents: c }: { contents: RepoAgents
           </>
         )}
         , against {c.files} files on the board.{" "}
-        <IntentLink href={c.reportHref} className="dim-link">
+        <IntentLink href={c.reportHref} className="prose-link">
           What&apos;s in an AGENTS.md
         </IntentLink>
       </p>

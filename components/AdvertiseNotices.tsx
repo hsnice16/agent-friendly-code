@@ -37,7 +37,7 @@ export function CheckoutReturn({ paid }: { paid: boolean }) {
   );
 }
 
-function PaymentTerms() {
+export function PaymentTerms() {
   return (
     <p className="m-0 mt-1.5 text-[12.5px] text-muted">
       Payments are handled by Dodo Payments, our merchant of record. By paying you agree to the{" "}
@@ -78,15 +78,20 @@ function BookingSoon() {
   );
 }
 
+// Not `disabled` while sending: that would drop keyboard focus to the page.
 export function PayButton({ open, ready, sending }: { open: boolean; ready: boolean; sending: boolean }) {
   return (
     <div>
-      <button type="submit" className="btn-primary text-balance" disabled={!ready}>
-        {!open
-          ? "Booking opens soon"
-          : sending
-            ? "Opening checkout…"
-            : `Continue to payment · $${SPONSOR_PRICE_USD} for ${SLOT_DAYS} days`}
+      <button type="submit" className="btn-primary text-balance" disabled={!ready && !sending} aria-disabled={sending}>
+        {!open ? (
+          "Booking opens soon"
+        ) : sending ? (
+          "Opening checkout…"
+        ) : (
+          <>
+            Continue to payment<span className="max-sm:hidden"> ·</span> ${SPONSOR_PRICE_USD} for {SLOT_DAYS} days
+          </>
+        )}
       </button>
       {open ? (
         <p className="m-0 mt-2 text-[12.5px] text-muted">

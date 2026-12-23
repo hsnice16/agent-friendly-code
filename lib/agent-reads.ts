@@ -120,12 +120,15 @@ export type OtherTool = {
   /** The FAQ answer to "Does <name> read AGENTS.md?". */
   answer: string;
   sources: string[];
+  /** Slug of our guide to its files. */
+  guide?: string;
 };
 
 // Searched-for tools we don't score yet. Same bar as AGENT_READS: the docs state every line.
 export const OTHER_TOOLS: OtherTool[] = [
   {
     name: "GitHub Copilot",
+    guide: "copilot-instructions",
     files: [
       ".github/copilot-instructions.md",
       ".github/instructions/*.instructions.md",
@@ -148,6 +151,7 @@ export const OTHER_TOOLS: OtherTool[] = [
   },
   {
     name: "Google Antigravity",
+    guide: "antigravity-agents-md",
     files: ["AGENTS.md", "GEMINI.md", ".agents/AGENTS.md", ".agents/GEMINI.md", ".agents/rules/*.md"],
     agentsMd: "Yes, with GEMINI.md",
     answer:
@@ -156,6 +160,7 @@ export const OTHER_TOOLS: OtherTool[] = [
   },
   {
     name: "OpenCode",
+    guide: "opencode-agents-md",
     files: ["AGENTS.md", "CLAUDE.md", "opencode.json", ".agents/skills/", ".claude/skills/"],
     agentsMd: "Yes, CLAUDE.md as fallback",
     answer:
@@ -164,6 +169,7 @@ export const OTHER_TOOLS: OtherTool[] = [
   },
   {
     name: "Devin Desktop (formerly Windsurf)",
+    guide: "devin-desktop-rules",
     files: [".devin/rules/*.md", ".devin/global_rules.md", "AGENTS.md", ".windsurf/rules/*.md", ".windsurfrules"],
     agentsMd: "Yes, always on",
     answer:

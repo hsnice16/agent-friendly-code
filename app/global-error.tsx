@@ -1,9 +1,15 @@
 "use client";
 
+import { useLayoutEffect } from "react";
+
+import { restoreTheme } from "@/lib/theme";
+
 import "./globals.css";
 
 // Shown only when the root layout itself throws, so it renders its own document.
 export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  useLayoutEffect(restoreTheme, []);
+
   return (
     <html lang="en">
       <body>

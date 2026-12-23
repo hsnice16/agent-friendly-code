@@ -55,7 +55,7 @@ jobs:
 
       # badge_embedded is here despite not being a score: adoption leaves every
       # overall_score identical, so a scores-only diff reads the run as a no-op
-      # and discards the flag with the runner, every run, forever. language,
+      # and discards the flag with the runner. language,
       # description and topics are here for the same reason. url is what makes
       # a pruned or renamed seed count as a change.
       - name: Snapshot pre-rescore state
@@ -133,7 +133,7 @@ jobs:
       # none. Mirrors lib/db-leaks.ts; -q keeps a match out of the public log.
       - name: Re-check the artifact for leaks
         run: |
-          if LC_ALL=C grep -aqE '/Users/|/home/|/var/folders/|/private/var/|/tmp/afc-|[A-Za-z]:[\\/]Users[\\/]|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|glpat-[A-Za-z0-9_-]{20}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|npm_[A-Za-z0-9]{36}|[rs]k_live_[A-Za-z0-9]{24,}|sk-(ant|proj)-[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' /tmp/rescore/rank.db /tmp/rescore/agents-md-adoption.json /tmp/rescore/agent-file-history.json; then
+          if LC_ALL=C grep -aqE '/Users/|/home/runner/|/var/folders/|/private/var/|/tmp/afc-|[A-Za-z]:[\\/]Users[\\/]|gh[pousr]_[A-Za-z0-9]{36}|ghs_[A-Za-z0-9._-]{36}|https?://[A-Za-z0-9._-]+:[A-Za-z0-9._%-]{8,}@|github_pat_[A-Za-z0-9_]{22,}|glpat-[A-Za-z0-9_-]{20}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|npm_[A-Za-z0-9]{36}|[rs]k_live_[A-Za-z0-9]{24,}|sk-(ant|proj)-[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|dodo_(live|test)_[A-Za-z0-9_-]{16,}|whsec_[A-Za-z0-9+/=]{24,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' /tmp/rescore/rank.db /tmp/rescore/agents-md-adoption.json /tmp/rescore/agent-file-history.json; then
             echo "::error::A leak pattern is in the rescore artifact; run bun run check-db-leaks on it."
             exit 1
           fi

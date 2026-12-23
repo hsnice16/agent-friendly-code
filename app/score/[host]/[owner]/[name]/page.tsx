@@ -11,7 +11,7 @@ import { LiveScoreUnavailable } from "@/components/LiveScoreUnavailable";
 import { ModelSuggestionsSwitch } from "@/components/ModelSuggestionsSwitch";
 import { Panel } from "@/components/Panel";
 import { PerModelScores } from "@/components/PerModelScores";
-import { RecordScore } from "@/components/RecordScore";
+import { PromoteNudge } from "@/components/PromoteNudge";
 import { RepoAddOns } from "@/components/RepoAddOns";
 import { RepoHero } from "@/components/RepoHero";
 import { Section, SectionRail } from "@/components/RepoSections";
@@ -23,7 +23,7 @@ import { SignalRows } from "@/components/SignalRows";
 import { TrackEvent } from "@/components/TrackEvent";
 import { ALTERNATIVES_LIMIT, STRENGTHS_GAPS_VISIBLE_LIMIT } from "@/lib/constants/scoring";
 import { getRepoByHostOwnerName, listLeaderboardOverall } from "@/lib/db";
-import { cachedLiveScore, type LiveTarget, parseLiveTarget } from "@/lib/live-score/cached";
+import { type LiveTarget, latestLiveScore, parseLiveTarget } from "@/lib/live-score/cached";
 import { TooLargeError } from "@/lib/live-score/hosts";
 import { SUPPORTED_HOSTS } from "@/lib/live-score/supported";
 import { topImprovements } from "@/lib/scoring/scorer";
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const missing =
     SUPPORTED_HOSTS.includes(parsed.host) &&
     !getRepoByHostOwnerName(host, owner, name) &&
-    (await cachedLiveScore(parsed).catch(() => true)) === null;
+    (await latestLiveScore(parsed).catch(() => true)) === null;
   const title = missing ? "Couldn't score this repo" : `${owner}/${name} — Live Score`;
   const description = `How ready ${owner}/${name} is for AI coding agents, scored from its latest commit.`;
   const path = liveScorePath({ host, owner, name });
@@ -123,9 +123,9 @@ export default async function LiveScorePage({
 
   if (!SUPPORTED_HOSTS.includes(parsed.host)) return <Unsupported host={host} />;
 
-  let score: Awaited<ReturnType<typeof cachedLiveScore>>;
+  let score: Awaited<ReturnType<typeof latestLiveScore>>;
   try {
-    score = await cachedLiveScore(parsed);
+    score = await latestLiveScore(parsed);
   } catch (err) {
     if (err instanceof TooLargeError) {
       return <LiveScoreUnavailable outcome="too_large" reason="Too big to score here." />;
@@ -177,17 +177,16 @@ export default async function LiveScorePage({
     { id: "has-missing", label: "What it has and misses" },
     { id: "fix-first", label: "What to fix first" },
     { id: "agent-scores", label: "Score for each agent" },
+    { id: "embed-badge", label: "Add to your repo" },
     instructions && { id: "agent-instructions", label: "Agent instructions" },
     { id: "all-checks", label: "All checks" },
     { id: "similar", label: "Similar repos" },
-    { id: "embed-badge", label: "Add to your repo" },
   ].filter((x): x is NavSection => Boolean(x));
 
   return (
     <>
       <Breadcrumbs parents={[{ name: "Live Score", path: "/score" }]} current={{ name: slug, path }} />
 
-      <RecordScore host={host} owner={owner} name={name} score={score.overall} />
       <TrackEvent
         event={{
           name: "live_score_result",
@@ -198,7 +197,7 @@ export default async function LiveScorePage({
       />
 
       <div className="relative">
-        <RepoHero repo={repo} commitSha={score.sha} />
+        <RepoHero repo={repo} commitSha={score.sha} hasFixes={agents.some((a) => a.suggestions.length > 0)} />
 
         <Section id="overview">
           <RepoSummary summary={summarizeScore(score.modelScores, signals)} />
@@ -231,11 +230,29 @@ export default async function LiveScorePage({
         </Section>
 
         <Section id="fix-first">
-          <ModelSuggestionsSwitch {...suggestionSwitchProps(agents)} initial={isModelId(model) ? model : undefined} />
+          <ModelSuggestionsSwitch
+            {...suggestionSwitchProps(agents)}
+            slug={slug}
+            recheckPath={path}
+            initial={isModelId(model) ? model : undefined}
+          />
         </Section>
 
         <Section id="agent-scores">
           <PerModelScores modelScores={score.modelScores} signals={signals} />
+        </Section>
+
+        <Section id="embed-badge">
+          <RepoAddOns
+            appUrl={APP_URL}
+            host={host}
+            owner={owner}
+            name={name}
+            repoPagePath={path}
+            score={score.overall}
+            page="live_score"
+          />
+          <PromoteNudge url={parsed.canonicalUrl} page="live_score" />
         </Section>
 
         {instructions && (
@@ -270,18 +287,6 @@ export default async function LiveScorePage({
             language={score.language}
             alternatives={alternatives}
             note={similarNote(repo, alternatives)}
-          />
-        </Section>
-
-        <Section id="embed-badge">
-          <RepoAddOns
-            appUrl={APP_URL}
-            host={host}
-            owner={owner}
-            name={name}
-            repoPagePath={path}
-            score={score.overall}
-            page="live_score"
           />
         </Section>
 

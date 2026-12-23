@@ -1,15 +1,23 @@
 import type { SignalResult } from "@/lib/scoring/signals";
 
+import type { RepoIdentity } from "./repo-path";
+
 type RepoLocation = { url: string; host: string; default_branch: string | null };
 
-// Signals don't record whether a match is a directory; these are the ones
-// that can match one, and the hosts route trees and blobs differently.
+// Signals don't record whether a match is a directory, and the hosts route trees
+// and blobs differently. These are the directories each signal can match.
+const DIRECTORY_MATCHES: Record<string, RegExp> = {
+  // Every folder name lib/scoring/signals/tests.ts accepts ends this way; a test file ends in its extension.
+  tests: /(tests?|specs?|testsuite|__tests__)$/i,
+  ci: /(^|\/)(workflows|\.woodpecker|\.builds|\.?zuul\.d|\.tekton)$/i,
+  linter: /(^|\/)\.github\/linters$/i,
+  license: /^LICENSES$/,
+  pre_commit: /^\.husky$/i,
+  type_config: /\.xcodeproj$/i,
+};
+
 export function matchesDirectory(signal: Pick<SignalResult, "id" | "pass" | "matchedPath">): boolean {
-  return (
-    (signal.id === "tests" && signal.pass >= 1) ||
-    (signal.id === "ci" && signal.matchedPath === ".github/workflows") ||
-    (signal.id === "pre_commit" && signal.matchedPath === ".husky")
-  );
+  return DIRECTORY_MATCHES[signal.id]?.test(signal.matchedPath ?? "") ?? false;
 }
 
 const segments = (s: string) => s.split("/").map(encodeURIComponent).join("/");
@@ -51,4 +59,16 @@ export function repoFileAtCommitUrl(
   if (repo.host === "bitbucket") return `${base}/src/${ref}${line ? `#lines-${line}` : ""}`;
   // GitHub renders Markdown and drops the line anchor unless shown as plain text.
   return `${base}/blob/${ref}${line ? `?plain=1${anchor}` : ""}`;
+}
+
+const githubBase = (r: { owner: string; name: string }) => `https://github.com/${r.owner}/${r.name}/`;
+
+/** The URL without the part its table row's owner and name give, so a client view's props don't repeat it. */
+export function shortenRepoUrl(repo: RepoIdentity, url: string): string {
+  const base = githubBase(repo);
+  return url.startsWith(base) ? url.slice(base.length) : url;
+}
+
+export function restoreRepoUrl(repo: RepoIdentity, url: string): string {
+  return url.startsWith("https://") ? url : githubBase(repo) + url;
 }

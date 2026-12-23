@@ -62,7 +62,8 @@ function SectionLinks({
               onClick={onPick}
               aria-current={current ? "location" : undefined}
               data-section={s.id}
-              className={`nav-link border-transparent ${current ? "font-medium text-ink" : "text-muted"}`}
+              // The phone menu (the one with onPick) needs 44px tap rows; the desktop rail stays dense.
+              className={`nav-link border-transparent ${onPick ? "py-3" : ""} ${current ? "font-medium text-ink" : "text-muted"}`}
             >
               {s.label}
             </a>
@@ -222,7 +223,7 @@ export function FloatingSectionMenu({ sections, action }: SectionMenuProps) {
   if (!beforeFooter) return null;
 
   return (
-    <div ref={rootRef} className="fixed bottom-[4.5rem] right-6 z-30 flex flex-col items-end gap-2">
+    <div ref={rootRef} data-fab-stack className="fixed bottom-[4.5rem] right-6 z-30 flex flex-col items-end gap-2">
       {action}
       {/* Anchored just above the toggle, so when open it covers `action` instead of pushing it up the screen. */}
       <nav

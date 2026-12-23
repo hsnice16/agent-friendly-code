@@ -12,7 +12,7 @@ import { readme } from "../../lib/scoring/signals/readme";
 import { tests } from "../../lib/scoring/signals/tests";
 import { typeConfig } from "../../lib/scoring/signals/type-config";
 import type { Signal } from "../../lib/scoring/signals/types";
-import { makeFixture, removeFixture } from "../_helpers";
+import { cpuMs, makeFixture, removeFixture } from "../_helpers";
 
 let fixture = "";
 afterEach(() => {
@@ -154,9 +154,8 @@ describe("linter configs across languages", () => {
   });
 
   test("stays linear on a long run of spaces after a plugin id", () => {
-    const t = performance.now();
-    run(linter, { "build.gradle": `id${" ".repeat(1 << 20)}` });
-    assert.ok(performance.now() - t < 2000);
+    const ms = cpuMs(() => run(linter, { "build.gradle": `id${" ".repeat(1 << 20)}` }));
+    assert.ok(ms < 2000, `${ms.toFixed(0)}ms`);
   });
 });
 

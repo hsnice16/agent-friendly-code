@@ -55,7 +55,7 @@ describe("notFoundPage", () => {
     assert.equal(await res.text(), "<html>Live Score</html>");
   });
 
-  it("falls back to a bare, uncached 404 when the fetch fails", async () => {
+  it("falls back to a plain, uncached page that links to Live Score when the fetch fails", async () => {
     stubFetch(async () => {
       throw new TypeError("fetch failed");
     });
@@ -63,6 +63,7 @@ describe("notFoundPage", () => {
 
     assert.equal(res.status, 404);
     assert.equal(res.headers.get("Cache-Control"), null);
+    assert.match(await res.text(), /href="\/score"/);
   });
 
   it("does not pass on an error page or a non-HTML body", async () => {
@@ -74,7 +75,7 @@ describe("notFoundPage", () => {
       const res = await notFoundPage();
 
       assert.equal(res.status, 404);
-      assert.equal(await res.text(), "Not found");
+      assert.match(await res.text(), /<title>Not found<\/title>/);
     }
   });
 });

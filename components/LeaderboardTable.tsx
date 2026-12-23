@@ -2,15 +2,15 @@ import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 import type { BoardRow } from "@/lib/board";
 import { HOST_LABELS, type Host } from "@/lib/constants/hosts";
-import { compactStars } from "@/lib/utils/format";
-import { sanitizeDescription } from "@/lib/utils/repo-about";
+import type { SortDir, SortKey } from "@/lib/constants/sort";
+import type { ModelId } from "@/lib/scoring/weights";
+import type { PublicPromotion } from "@/lib/sponsors/promoted";
 import { repoPath } from "@/lib/utils/repo-path";
 import { BadgeAdoptedTag } from "./BadgeAdoptedTag";
-import { HostPill } from "./HostPill";
-import { IntentLink } from "./IntentLink";
+import { BoardRowCells } from "./BoardRowCells";
 import { Medal } from "./Medal";
-import { OwnRepoTag } from "./OwnRepoTag";
-import { ScoreCell } from "./ScoreCell";
+import { PromotedRows } from "./PromotedRepos";
+import { SortHeader } from "./SortHeader";
 
 /** What a row shows; both a database row and a browser board row fit it. */
 type TableRow = Omit<BoardRow, "id" | "description"> & { description?: string | null; rank?: number };
@@ -36,12 +36,16 @@ type Props = {
   loading?: boolean;
   /** Replaces the rows, e.g. when the board data failed to load. */
   notice?: ReactNode;
+  /** Promoted repos head the rows, but not on a filtered cut, where they'd read as matches. */
+  promoted?: { on: ModelId | "overall"; house: PublicPromotion[] };
+  /** Makes the Stars and Score headers sort; the hubs' tables leave it out. */
+  sorting?: { sort: SortKey; dir: SortDir; onSort: (sort: SortKey) => void };
 };
 
 // On the body, not each row: the board's HTML repeats a row's classes per row.
 // Not on the notice row, whose cell keeps its own padding.
 const ROW_CELLS =
-  "board-cells *:[&>td]:border-b *:[&>td]:border-line *:[&>td]:px-3 *:[&>td]:py-[13px] *:[&>td]:text-[15px] *:hover:[&>td]:bg-surface-hover *:last:[&>td]:border-b-0 sm:*:[&>td]:px-[18px]";
+  "board-cells *:[&>td]:border-b *:[&>td]:border-line *:[&>td]:px-3 *:[&>td]:py-[13px] *:[&>td]:text-[15px] *:last:[&>td]:border-b-0 sm:*:[&>td]:px-[18px]";
 
 export function LeaderboardTable({
   q,
@@ -59,12 +63,16 @@ export function LeaderboardTable({
   busy = false,
   loading = false,
   notice,
+  promoted,
+  sorting,
 }: Props) {
   const inPlace = (fn?: () => void) =>
     fn
       ? (e: MouseEvent) => {
           e.preventDefault();
           fn();
+          // The link goes with the empty state. Keyboard only (`detail` 0): on a phone it would open the keyboard.
+          if (e.detail === 0) document.getElementById("repo-search")?.focus();
         }
       : undefined;
   const clearSearch = inPlace(onClearSearch);
@@ -91,12 +99,8 @@ export function LeaderboardTable({
             <th scope="col" className="text-left">
               Repo
             </th>
-            <th scope="col" className="hidden text-right sm:table-cell">
-              Stars
-            </th>
-            <th scope="col" className="text-right">
-              Score
-            </th>
+            <SortHeader label="Stars" sortKey="stars" sorting={sorting} className="hidden sm:table-cell" />
+            <SortHeader label="Score" sortKey="score" sorting={sorting} />
             <th scope="col" className="hidden w-[90px] text-left sm:table-cell">
               <span className="sr-only">External link</span>
             </th>
@@ -142,53 +146,32 @@ export function LeaderboardTable({
               </td>
             </tr>
           ) : (
-            rows.map((r, i) => {
-              const rank = r.rank ?? startIdx + i + 1;
-              const description = sanitizeDescription(r.description);
-              return (
-                <tr
-                  // biome-ignore lint/suspicious/noArrayIndexKey: stable position keeps ScoreBar mounted so width transitions animate across re-renders
-                  key={i}
-                >
-                  <td>
-                    <Medal rank={rank} />
-                  </td>
-                  <td>
-                    <IntentLink
+            <>
+              {promoted && !q && !badge && host === "all" && (
+                <PromotedRows model={promoted.on} house={promoted.house} />
+              )}
+              {rows.map((r, i) => {
+                const rank = r.rank ?? startIdx + i + 1;
+                return (
+                  <tr
+                    // biome-ignore lint/suspicious/noArrayIndexKey: stable position keeps ScoreBar mounted so width transitions animate across re-renders
+                    key={i}
+                  >
+                    <td>
+                      <Medal rank={rank} />
+                    </td>
+                    <BoardRowCells
+                      repo={r}
                       href={repoPath(r)}
-                      aria-label={`View ${r.owner}/${r.name} details`}
-                      className="ink-link cover-link"
+                      label={`View ${r.owner}/${r.name} details`}
+                      score={r.score}
                     >
-                      {r.owner}/<wbr />
-                      {r.name}
-                    </IntentLink>
-                    <OwnRepoTag repo={r} />
-                    <HostPill host={r.host} />
-                    {r.badge_embedded ? <BadgeAdoptedTag /> : null}
-                    {/* No title tooltip: the row's link overlay covers it, and the repo page has the full text. */}
-                    {description && <p className="row-desc">{description}</p>}
-                  </td>
-                  <td>
-                    <span>{compactStars(r.stars)}</span>
-                  </td>
-                  <td>
-                    <ScoreCell score={r.score} />
-                  </td>
-                  {/* Below `sm` the table would scroll sideways; the repo page links the host anyway. */}
-                  <td>
-                    <a
-                      href={r.url}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                      aria-label={`Open ${r.owner}/${r.name} on ${r.host} (new tab)`}
-                      className="dim-link"
-                    >
-                      open <span aria-hidden="true" className="icon-out" />
-                    </a>
-                  </td>
-                </tr>
-              );
-            })
+                      {r.badge_embedded ? <BadgeAdoptedTag /> : null}
+                    </BoardRowCells>
+                  </tr>
+                );
+              })}
+            </>
           )}
         </tbody>
       </table>

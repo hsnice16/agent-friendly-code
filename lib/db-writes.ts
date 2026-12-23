@@ -36,7 +36,9 @@ export function saveScoredRepo(args: {
            default_branch         = excluded.default_branch,
            stars                  = excluded.stars,
            last_scored_at         = excluded.last_scored_at,
-           previous_overall_score = repo.overall_score,
+           -- Kept until the score moves again: the board is rescored daily, so the last run is nearly always a repeat.
+           previous_overall_score = CASE
+             WHEN repo.overall_score IS excluded.overall_score THEN repo.previous_overall_score ELSE repo.overall_score END,
            overall_score          = excluded.overall_score,
            language               = COALESCE(excluded.language, repo.language),
            badge_embedded         = excluded.badge_embedded,

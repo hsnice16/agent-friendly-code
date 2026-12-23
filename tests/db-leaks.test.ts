@@ -38,6 +38,17 @@ describe("findLeaks", () => {
     assert.deepEqual(labels, ["Google API key", "npm token", "Stripe key"]);
   });
 
+  test("flags stateless installation tokens and credentials in a URL", () => {
+    const labels = findLeaks(
+      bytes(`ghs_123456_${"a".repeat(20)}.${"b".repeat(20)} https://x-access-token:${"c".repeat(12)}@github.com`),
+    ).map((l) => l.label);
+    assert.deepEqual(labels, ["GitHub token", "credentials in a URL"]);
+  });
+
+  test("passes a repo's own home folder", () => {
+    assert.deepEqual(findLeaks(bytes("src/home/Home.test.tsx")), []);
+  });
+
   test("passes prefixes that are only words", () => {
     assert.deepEqual(findLeaks(bytes("npm_config_cache sk_live_short AIzaShort")), []);
   });
@@ -60,7 +71,9 @@ describe("scheduled-rescore grep", () => {
   test("flags every leak findLeaks flags, and nothing it passes", () => {
     const samples = [
       "/Users/x",
-      "/home/x",
+      "/home/runner/x",
+      `ghs_123456_${"a".repeat(20)}.${"b".repeat(20)}`,
+      `https://x-access-token:${"a".repeat(12)}@github.com`,
       "/var/folders/x",
       "/private/var/x",
       "/tmp/afc-x",
@@ -74,6 +87,8 @@ describe("scheduled-rescore grep", () => {
       `sk_live_${"f".repeat(24)}`,
       `sk-ant-${"g".repeat(20)}`,
       `xoxb-${"h".repeat(10)}`,
+      `dodo_live_${"i".repeat(16)}`,
+      `whsec_${"j".repeat(24)}`,
       `-----BEGIN RSA PRIVATE ${"KEY"}-----`,
       "AGENTS.md https://github.com/task-runner/task-runner",
       "npm_config_cache sk_live_short AIzaShort",

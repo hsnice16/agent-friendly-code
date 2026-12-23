@@ -5,7 +5,16 @@ import type { RepoHost } from "../clients/github";
 import { createResolver, entryKind, MAX_READ_BYTES } from "../scoring/signals/helpers";
 import { childDirs } from "../scoring/signals/nearby";
 import { CONTENT_CANDIDATES, MAX_NEAR_FETCHES, NEAR_CONTENT_CANDIDATES } from "./content-files";
-import { assertNotRateLimited, blobUrl, hostToken, listTree, rawUrl, requestHeaders, type TreeEntry } from "./hosts";
+import {
+  assertNotRateLimited,
+  blobUrl,
+  hostToken,
+  listTree,
+  rawUrl,
+  requestHeaders,
+  TooLargeError,
+  type TreeEntry,
+} from "./hosts";
 import { pooled, readCapped, timedFetch } from "./http";
 
 // A tree can hold up to MAX_ENTRIES links, and each request or blob lookup is a
@@ -175,6 +184,24 @@ export async function materialize(
 
   mkdirSync(dest, { recursive: true });
 
+  let symlinks: TreeEntry[];
+  try {
+    symlinks = writePlaceholders(entries, dest);
+  } catch (err) {
+    // Git allows names the filesystem doesn't, and two that decode to one path. Refused like an oversized tree, so the answer
+    // is cached: any other throw re-lists the tree, hundreds of API calls, on every request.
+    if (UNWRITABLE.has((err as NodeJS.ErrnoException).code ?? "")) throw new TooLargeError(host);
+    throw err;
+  }
+
+  const placeholders = await linkTargets(host, owner, name, ref, dest, symlinks, headers, deadline);
+  await fetchContent(host, owner, name, ref, dest, headers, placeholders, deadline);
+}
+
+const UNWRITABLE = new Set(["ENAMETOOLONG", "EEXIST", "EISDIR", "ENOTDIR"]);
+
+/** Creates every path empty, and returns the symlinks still to resolve. */
+function writePlaceholders(entries: TreeEntry[], dest: string): TreeEntry[] {
   const symlinks: TreeEntry[] = [];
 
   for (const entry of entries) {
@@ -194,6 +221,5 @@ export async function materialize(
     if (entry.kind === "symlink") symlinks.push(entry);
   }
 
-  const placeholders = await linkTargets(host, owner, name, ref, dest, symlinks, headers, deadline);
-  await fetchContent(host, owner, name, ref, dest, headers, placeholders, deadline);
+  return symlinks;
 }

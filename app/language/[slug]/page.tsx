@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { CommonGapsPanel } from "@/components/CommonGapsPanel";
+import { HubAgentsSection } from "@/components/HubAgentsSection";
+import { HubFilesPanel } from "@/components/HubFilesPanel";
 import { HubLeaderboardTable } from "@/components/HubLeaderboardTable";
 import { IntentLink } from "@/components/IntentLink";
-import { LanguageAgentsSection } from "@/components/LanguageAgentsSection";
 import { LeaderClause } from "@/components/LeaderClause";
 import { PAGE_LEAD, PageHeader } from "@/components/PageHeader";
 import { fileShares } from "@/lib/agent-files";
@@ -13,7 +14,7 @@ import { getAgentLanguages, getFilePresence } from "@/lib/agent-scores-data";
 import { frameworkLinksForLanguage } from "@/lib/agents-md-example-links";
 import { examplesByLanguage } from "@/lib/agents-md-examples";
 import { getHub, getLanguageGroups, type Hub } from "@/lib/language-hubs";
-import { getAgentsMdExamples } from "@/lib/leaderboard-files";
+import { examplesAmong, getAgentsMdExamples } from "@/lib/leaderboard-files";
 import { leaderSentence } from "@/lib/leaderboard-meta";
 import { languageExamplesPath } from "@/lib/utils/check-path";
 import { HUB_AGENTS_ID, hubPath, hubTitle, isHub } from "@/lib/utils/language";
@@ -121,12 +122,13 @@ export default async function LanguageHubPage({ params }: { params: Promise<Para
         startIdx={0}
         totalPages={1}
         rows={hub.rows}
+        listName={hubTitle(hub.label)}
         clearSearchHref={path}
         activeLabel={`${hub.label} repos, overall`}
       />
 
       {agents && (
-        <LanguageAgentsSection
+        <HubAgentsSection
           label={hub.label}
           repos={agents.rows.length}
           standings={agentStandings(agents.rows)}
@@ -136,6 +138,8 @@ export default async function LanguageHubPage({ params }: { params: Promise<Para
           )}
         />
       )}
+
+      {!examples && <HubFilesPanel label={hub.label} rows={examplesAmong(hub.rows)} showLanguage={false} />}
     </>
   );
 }

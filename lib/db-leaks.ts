@@ -4,9 +4,11 @@
 const PATTERNS: { label: string; re: RegExp }[] = [
   {
     label: "local path",
-    re: /\/Users\/|\/home\/|\/var\/folders\/|\/private\/var\/|\/tmp\/afc-|[A-Za-z]:[\\/]Users[\\/]/g,
+    // `/home/` alone would match a repo's own src/home/ folder and stop the daily rescore.
+    re: /\/Users\/|\/home\/runner\/|\/var\/folders\/|\/private\/var\/|\/tmp\/afc-|[A-Za-z]:[\\/]Users[\\/]/g,
   },
-  { label: "GitHub token", re: /gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}/g },
+  { label: "GitHub token", re: /gh[pousr]_[A-Za-z0-9]{36}|ghs_[A-Za-z0-9._-]{36}|github_pat_[A-Za-z0-9_]{22,}/g },
+  { label: "credentials in a URL", re: /https?:\/\/[A-Za-z0-9._-]+:[A-Za-z0-9._%-]{8,}@/g },
   { label: "GitLab token", re: /glpat-[A-Za-z0-9_-]{20}/g },
   { label: "AWS key", re: /AKIA[0-9A-Z]{16}/g },
   { label: "Google API key", re: /AIza[0-9A-Za-z_-]{35}/g },
@@ -15,6 +17,8 @@ const PATTERNS: { label: string; re: RegExp }[] = [
   // A bare `sk-` prefix would match slugs like `task-…`.
   { label: "API key", re: /sk-(?:ant|proj)-[A-Za-z0-9_-]{20,}/g },
   { label: "Slack token", re: /xox[abprs]-[A-Za-z0-9-]{10,}/g },
+  { label: "Dodo key", re: /dodo_(?:live|test)_[A-Za-z0-9_-]{16,}/g },
+  { label: "webhook secret", re: /whsec_[A-Za-z0-9+/=]{24,}/g },
   { label: "private key", re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g },
 ];
 

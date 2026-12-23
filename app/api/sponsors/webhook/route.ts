@@ -1,5 +1,13 @@
-import { type DodoEvent, dodoConfig, refundPayment, verifyWebhook } from "@/lib/sponsors/dodo";
-import { markRefunded, unmarkRefunded } from "@/lib/sponsors/slots";
+import { PROMOTE_PRICE_USD, SPONSOR_PRICE_USD } from "@/lib/sponsors/config";
+import {
+  autoRefundable,
+  type DodoEvent,
+  dodoConfig,
+  paymentBought,
+  refundPayment,
+  verifyWebhook,
+} from "@/lib/sponsors/dodo";
+import { claimRefund, markRefunded } from "@/lib/sponsors/slots";
 import { handlePaymentEvent } from "@/lib/sponsors/webhook";
 
 export const dynamic = "force-dynamic";
@@ -25,18 +33,29 @@ export async function POST(req: Request) {
 
   try {
     const paymentId = event.data?.payment_id;
-    if ((await handlePaymentEvent(event)) === "refund" && paymentId && (await markRefunded(paymentId))) {
-      try {
-        await refundPayment(cfg, paymentId, "No sponsor slot was free when the payment arrived.");
-      } catch (err) {
-        await unmarkRefunded(paymentId);
-        throw err;
+    const paidFor = (id: string, kind: "sponsor" | "promote") => {
+      const product = kind === "sponsor" ? cfg.productId : cfg.promoteProductId;
+      const usd = kind === "sponsor" ? SPONSOR_PRICE_USD : PROMOTE_PRICE_USD;
+      return product ? paymentBought(cfg, id, product, usd) : Promise.resolve(false);
+    };
+    if ((await handlePaymentEvent(event, paidFor)) === "refund" && paymentId) {
+      if (!(await autoRefundable(cfg, paymentId))) {
+        console.error(`sponsor: nothing to show for old payment ${paymentId}; not refunded, check it by hand`);
+        return new Response(null, { status: 204 });
       }
-      console.error(`sponsor: no slot free for payment ${paymentId}; refunded`);
+      // Another attempt holds the claim and may yet fail; a 204 here would end Dodo's retries.
+      if (!(await claimRefund(paymentId))) return new Response("Refund in progress", { status: 500 });
+      // Marked refunded only once Dodo has it: a failure leaves just the short claim, so a retry tries again.
+      await refundPayment(cfg, paymentId, "Nothing could be shown for this payment.");
+      await markRefunded(paymentId);
+      console.error(`sponsor: nothing to show for payment ${paymentId}; refund requested`);
     }
   } catch (err) {
     // A 5xx makes Dodo retry, which the handler tolerates.
-    console.error("sponsor webhook failed", err);
+    console.error(
+      `sponsor webhook failed: ${event.type} ${event.data?.payment_id}; the buyer may be owed a refund`,
+      err,
+    );
     return new Response("Retry", { status: 500 });
   }
   return new Response(null, { status: 204 });

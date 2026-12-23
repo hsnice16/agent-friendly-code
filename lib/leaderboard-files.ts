@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import { type AgentsMdExamples, buildAgentsMdExamples } from "./agents-md-examples";
+import { type AgentsMdExamples, buildAgentsMdExamples, type ExampleRow } from "./agents-md-examples";
 import { getCheckStats, getModelPassCounts } from "./check-stats";
 import { listLeaderboardOverall, listSignalFiles } from "./db";
 import { buildModelPanel, type ModelPanel } from "./leaderboard-model-panel";
@@ -10,6 +10,12 @@ import { hasAgentFile, OTHER_FILES, rootInstructionFile } from "./utils/agent-in
 export const getAgentsMdExamples = cache(
   (): AgentsMdExamples => buildAgentsMdExamples(listLeaderboardOverall(), listSignalFiles("agents_md")),
 );
+
+/** The instructions files among these repos, most-starred first. */
+export function examplesAmong(repos: { id: number }[]): ExampleRow[] {
+  const ids = new Set(repos.map((r) => r.id));
+  return getAgentsMdExamples().rows.filter((r) => ids.has(r.id));
+}
 
 function reposWithFile(name: "AGENTS.md" | "CLAUDE.md"): number {
   return getAgentsMdExamples()

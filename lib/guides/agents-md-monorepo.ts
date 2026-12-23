@@ -9,7 +9,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
     "Yes, AGENTS.md can be nested. How Claude Code, Codex, Grok Build, Copilot, Gemini CLI and others resolve per-package files, and what goes at the root.",
   lead: "Put one AGENTS.md at the repo root for what every package shares, and one in each package for its own commands and rules. Most agents read the file nearest the code they touch, but each finds nested files differently, and a few never look below the root.",
   published: "2026-11-16",
-  updated: "2026-12-19",
+  updated: "2026-12-23",
   about: ["AGENTS.md", "CLAUDE.md", "Monorepo", "AI coding agents"],
   sections: [
     {
@@ -91,7 +91,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
             ],
             [
               "OpenCode",
-              "AGENTS.md found by walking up from the current directory; CLAUDE.md if there is no AGENTS.md ([docs](https://opencode.ai/docs/instructions/#claudemd-fallback)).",
+              "AGENTS.md found by walking up from the current directory; CLAUDE.md in a folder that has no AGENTS.md ([docs](https://opencode.ai/docs/instructions/#claudemd-fallback)).",
               "Read: reading a file or listing a directory loads any AGENTS.md between it and the workspace, nearest first ([docs](https://opencode.ai/docs/instructions/#discovery)).",
             ],
             [

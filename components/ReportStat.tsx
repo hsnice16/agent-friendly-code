@@ -1,3 +1,5 @@
+"use client";
+
 import { percent } from "@/lib/utils/format";
 
 import { keepFileCase, Panel } from "./Panel";

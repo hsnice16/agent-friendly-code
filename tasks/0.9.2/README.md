@@ -2,7 +2,7 @@
 
 **Status**: released
 
-Work shipped since 0.9.1, cut as a patch so [0.10.0](../0.10.0/README.md) stays the maintainer opt-out and registry release.
+Work shipped since 0.9.1, cut as a patch to keep the maintainer opt-out and registry release, now [0.11.0](../0.11.0/README.md), a minor of its own.
 
 ## Shipped
 

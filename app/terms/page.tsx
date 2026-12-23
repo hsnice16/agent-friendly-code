@@ -7,7 +7,15 @@ import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { legalDate, TERMS_UPDATED } from "@/lib/constants/legal";
 import { staticPageMetadata } from "@/lib/page-meta";
-import { ADVERTISE_PATH, REFUNDS_ANCHOR, SLOT_DAYS, SPONSOR_PRICE_USD } from "@/lib/sponsors/config";
+import {
+  ADVERTISE_PATH,
+  PROMOTE_DAYS,
+  PROMOTE_PATH,
+  PROMOTE_PRICE_USD,
+  REFUNDS_ANCHOR,
+  SLOT_DAYS,
+  SPONSOR_PRICE_USD,
+} from "@/lib/sponsors/config";
 import { APP_NAME, CONTACT_EMAIL, REPO_URL } from "@/lib/version";
 
 const LAST_UPDATED = legalDate(TERMS_UPDATED);
@@ -39,10 +47,10 @@ export default function TermsPage() {
           <PanelHeading>What we offer</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
             The Service is a free, public service that scores and ranks publicly accessible source-code repositories on
-            GitHub, GitLab, and Bitbucket by static &ldquo;agent-friendliness&rdquo; signals — file-existence and
-            content-length checks against the files on each repository&apos;s default branch. The Service is an
-            informational tool, provided as-is, on an as-available basis. The only paid product is a sponsor slot,
-            described under &ldquo;Sponsors and payments&rdquo; below.
+            GitHub, GitLab, and Bitbucket by static &ldquo;agent-friendliness&rdquo; signals — checks for certain files,
+            their length and some of their contents, run against the files on each repository&apos;s default branch. The
+            Service is an informational tool, provided as-is, on an as-available basis. The paid products are a sponsor
+            slot and a repo promotion, described under &ldquo;Sponsors and payments&rdquo; below.
           </p>
           <p className="mt-3 text-[14.5px] leading-relaxed text-ink-dim">
             The scoring is a directional signal derived from static heuristics. It is{" "}
@@ -73,8 +81,8 @@ export default function TermsPage() {
         <Panel>
           <PanelHeading>Public scoring data</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
-            Scores and signal results are computed by shallow-cloning the head of public repositories and running
-            heuristics over the working tree. If you maintain a repository that appears here and believe its score is
+            Scores and signal results are computed by reading the latest commit of public repositories and running
+            heuristics over its files. If you maintain a repository that appears here and believe its score is
             inaccurate, open an issue on the <ExternalLink href={`${REPO_URL}/issues`}>source repository</ExternalLink>{" "}
             and we will revisit it.
           </p>
@@ -98,18 +106,24 @@ export default function TermsPage() {
         <Panel>
           <PanelHeading>Sponsors and payments</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
-            A sponsor slot costs ${SPONSOR_PRICE_USD} (US dollars, plus any sales tax or VAT worked out at checkout),
-            paid once, and shows for {SLOT_DAYS} days; it does not renew and is never charged again. Slots are sold at{" "}
+            A sponsor slot costs ${SPONSOR_PRICE_USD} (US dollars, plus any sales tax, GST or VAT added at checkout),
+            paid once, and shows for {SLOT_DAYS} days; a repo promotion costs ${PROMOTE_PRICE_USD} on the same terms and
+            shows for {PROMOTE_DAYS} days. Neither renews or is charged again. Slots are sold at{" "}
             <IntentLink href={ADVERTISE_PATH} className="prose-link">
               {ADVERTISE_PATH}
+            </IntentLink>{" "}
+            and promotions at{" "}
+            <IntentLink href={PROMOTE_PATH} className="prose-link">
+              {PROMOTE_PATH}
             </IntentLink>
-            , which states what may not be advertised and the{" "}
+            ; {ADVERTISE_PATH} states what may not be advertised and the{" "}
             <IntentLink href={`${ADVERTISE_PATH}#${REFUNDS_ANCHOR}`} className="prose-link">
               refund policy
             </IntentLink>
-            ; those form part of these terms for sponsors. Dodo Payments is the merchant of record and processes every
-            payment. Sponsorship never affects scores, rankings or which repos are listed. We may remove a slot that
-            breaks the rules, and refund it in full. Sponsors are responsible for the content they link to.
+            ; those form part of these terms for buyers. Dodo Payments is the merchant of record and processes every
+            payment. Neither affects scores or rankings: a promoted repo is pinned to the top of a leaderboard, tagged
+            Promoted, showing the rank it already holds (none if it isn&apos;t on the board). We may remove a slot or
+            promotion that breaks the rules, and refund it in full. Buyers are responsible for the content they link to.
           </p>
         </Panel>
       </div>

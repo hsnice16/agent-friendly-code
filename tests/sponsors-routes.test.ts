@@ -1,17 +1,25 @@
-import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import "./_next-cache";
 
+import assert from "node:assert/strict";
+import { createHmac, randomUUID } from "node:crypto";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { POST as checkout } from "../app/api/sponsors/checkout/route";
 import { GET as logoRoute } from "../app/api/sponsors/logo/[id]/route";
-import { GET as list } from "../app/api/sponsors/route";
+import { GET as cachedList } from "../app/api/sponsors/route";
 import { POST as webhook } from "../app/api/sponsors/webhook/route";
 import { resetMemoryKv, sponsorKv } from "../lib/sponsors/kv";
 import type { PublicSlot } from "../lib/sponsors/slots";
+import { cacheStore } from "./_next-cache";
 
 // The whole flow through the real route handlers; only Dodo's API is stubbed.
 
-const SECRET_RAW = "route-test-secret";
+// Each read here follows a store change the 60-second cache would hide.
+const list = () => {
+  cacheStore.clear();
+  return cachedList();
+};
+
+const SECRET_RAW = "route-test-secret-of-32-bytes!!!";
 // A PNG signature and IHDR chunk, 64 × 64: the route reads the size from the header.
 const png = (side: number) =>
   new Uint8Array([
@@ -25,10 +33,23 @@ const PNG = png(64);
 
 const realFetch = globalThis.fetch;
 let visitor = 0;
+let refundsFail = false;
+let paidCurrency = "USD";
+let paidCents = 2000;
+let paidProduct = "pdt_test";
+let paidAt = "";
+/** Per payment lookup, in order: how long Dodo takes to answer. */
+let lookupDelays: number[] = [];
 let dodoCalls: { method: string; url: string; body: unknown }[] = [];
 
 beforeEach(() => {
   resetMemoryKv();
+  paidProduct = "pdt_test";
+  paidCurrency = "USD";
+  paidCents = 2000;
+  paidAt = new Date().toISOString();
+  refundsFail = false;
+  lookupDelays = [];
   process.env.DODO_PAYMENTS_API_KEY = "dodo_test_x";
   process.env.DODO_SPONSOR_PRODUCT_ID = "pdt_test";
   process.env.DODO_WEBHOOK_SECRET = `whsec_${Buffer.from(SECRET_RAW).toString("base64")}`;
@@ -37,10 +58,21 @@ beforeEach(() => {
     const url = String(input);
     const body = init?.body ? JSON.parse(String(init.body)) : null;
     dodoCalls.push({ method: init?.method ?? "GET", url, body });
+    if (url.endsWith("/refunds") && refundsFail) return new Response("down", { status: 500 });
     if (url.endsWith("/checkouts")) {
       return Response.json({
         session_id: "cks_1",
         checkout_url: "https://test.checkout.dodopayments.com/session/cks_1",
+      });
+    }
+    if (url.includes("/payments/")) {
+      const wait = lookupDelays.shift();
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      return Response.json({
+        product_cart: [{ product_id: paidProduct, quantity: 1 }],
+        currency: paidCurrency,
+        total_amount: paidCents,
+        created_at: paidAt,
       });
     }
     return Response.json({});
@@ -100,6 +132,40 @@ async function book(): Promise<string> {
 }
 
 describe("sponsor flow, end to end", () => {
+  it("keeps the slot when a second delivery finishes checking after the first went live", async () => {
+    const id = await book();
+    lookupDelays = [1, 40];
+    const paid = dodoEvent("payment.succeeded", { metadata: { sponsor_id: id } });
+    const replies = await Promise.all([webhook(signed(paid)), webhook(signed(paid))]);
+    assert.deepEqual(
+      replies.map((r) => r.status),
+      [204, 204],
+    );
+    assert.equal(dodoCalls.filter((c) => c.url.endsWith("/refunds")).length, 0);
+    assert.equal((await slots())[0]?.open, false);
+  });
+
+  it("lets the buyer retry at once after the store fails while taking a hold", async (t) => {
+    t.mock.method(console, "error", () => undefined);
+    const kv = sponsorKv();
+    const set = kv.set.bind(kv);
+    const broken = t.mock.method(kv, "set", async (...args: Parameters<typeof set>) => {
+      if (args[0].startsWith("sponsor:pending:")) throw new Error("store down");
+      return set(...args);
+    });
+    assert.equal((await checkout(form({}, PNG, "10.9.9.9"))).status, 503);
+    broken.mock.restore();
+    assert.equal((await checkout(form({}, PNG, "10.9.9.9"))).status, 200);
+  });
+
+  it("logs a refund Dodo accepted and then failed, and leaves the slot down", async (t) => {
+    const log = t.mock.method(console, "error", () => undefined);
+    const res = await webhook(signed(dodoEvent("refund.failed", {})));
+    assert.equal(res.status, 204);
+    assert.match(String(log.mock.calls[0]?.arguments[0]), /pay_1.*by hand/);
+    assert.equal((await slots())[0]?.open, true);
+  });
+
   it("books, goes live on a signed webhook, and serves the slot and logo", async () => {
     const res = await checkout(form({}));
     const out = (await res.json()) as { checkoutUrl: string };
@@ -110,7 +176,7 @@ describe("sponsor flow, end to end", () => {
     assert.equal(call?.url, "https://test.dodopayments.com/checkouts", "a test key talks to test mode");
     const body = call?.body as Record<string, unknown> & { metadata: { sponsor_id: string } };
     assert.deepEqual(body.product_cart, [{ product_id: "pdt_test", quantity: 1 }]);
-    assert.match(String(body.return_url), /\/advertise\?checkout=done&slot=1&hold=[0-9a-f-]{36}$/);
+    assert.match(String(body.return_url), /\/advertise\?checkout=done&slot=1$/);
 
     const id = body.metadata.sponsor_id;
     assert.equal(
@@ -226,6 +292,89 @@ describe("sponsor flow, end to end", () => {
     assert.equal((await logoRoute(new Request("http://x"), { params: Promise.resolve({ id }) })).status, 404);
   });
 
+  it("refunds a slot paid below its price or in another currency", async () => {
+    for (const [cents, currency, payment] of [
+      [1999, "USD", "pay_under"],
+      [2000, "INR", "pay_inr"],
+    ] as const) {
+      const id = await book();
+      paidCents = cents;
+      paidCurrency = currency;
+      const ev = dodoEvent("payment.succeeded", { payment_id: payment, metadata: { sponsor_id: id } });
+      assert.equal((await webhook(signed(ev))).status, 204);
+      assert.ok(
+        (await slots()).every((s) => s.open),
+        payment,
+      );
+      assert.ok(
+        dodoCalls.some((c) => c.url.endsWith("/refunds") && (c.body as { payment_id: string }).payment_id === payment),
+      );
+      await sponsorKv().del("sponsor:hold:1");
+    }
+  });
+
+  it("ignores a payment id that isn't Dodo's shape, before any store or Dodo call", async () => {
+    const id = await book();
+    const calls = dodoCalls.length;
+    const ev = dodoEvent("payment.succeeded", { payment_id: "../refunds", metadata: { sponsor_id: id } });
+    assert.equal((await webhook(signed(ev))).status, 204);
+    assert.equal(dodoCalls.length, calls);
+  });
+
+  it("retries a refund whose call failed, even with the store unchanged", async () => {
+    const late = await book();
+    await sponsorKv().del("sponsor:hold:1");
+    for (const n of [1, 2, 3, 4]) {
+      await checkout(form({ slot: String(n) }));
+      const id = (dodoCalls.at(-1)?.body as { metadata: { sponsor_id: string } }).metadata.sponsor_id;
+      await webhook(signed(dodoEvent("payment.succeeded", { payment_id: `pay_${n}`, metadata: { sponsor_id: id } })));
+    }
+    const lateEvent = dodoEvent("payment.succeeded", { payment_id: "pay_late", metadata: { sponsor_id: late } });
+    refundsFail = true;
+    assert.equal((await webhook(signed(lateEvent))).status, 500);
+    refundsFail = false;
+    // Dodo's second attempt comes in seconds, inside the claim; a 204 would end its retries.
+    assert.equal((await webhook(signed(lateEvent))).status, 500);
+    // Its third comes after the claim has lapsed.
+    await sponsorKv().del("sponsor:refunding:pay_late");
+    assert.equal((await webhook(signed(lateEvent))).status, 204);
+    const refunds = dodoCalls.filter((c) => c.url.endsWith("/refunds"));
+    assert.equal(refunds.length, 2);
+    assert.equal((await webhook(signed(lateEvent))).status, 204);
+    assert.equal(dodoCalls.filter((c) => c.url.endsWith("/refunds")).length, 2);
+  });
+
+  it("never refunds an old payment by itself: a replay after the slot ran in full finds no record", async () => {
+    paidAt = new Date(Date.now() - 32 * 86_400_000).toISOString();
+    const ev = dodoEvent("payment.succeeded", { payment_id: "pay_old", metadata: { sponsor_id: randomUUID() } });
+    assert.equal((await webhook(signed(ev))).status, 204);
+    assert.ok(!dodoCalls.some((c) => c.url.endsWith("/refunds")));
+  });
+
+  it("asks Dodo to charge in US dollars, whatever the buyer's country", async () => {
+    await book();
+    assert.equal((dodoCalls.at(-1)?.body as { billing_currency: string }).billing_currency, "USD");
+  });
+
+  it("keeps a slot up through a partial refund", async () => {
+    const id = await book();
+    await webhook(signed(dodoEvent("payment.succeeded", { metadata: { sponsor_id: id } })));
+    await webhook(signed(dodoEvent("refund.succeeded", { is_partial: true })));
+    assert.equal((await slots())[0]?.open, false);
+  });
+
+  it("refunds a cheaper product paid with a slot's booking id, and never shows it", async () => {
+    const id = await book();
+    paidProduct = "pdt_cheaper";
+    const ev = dodoEvent("payment.succeeded", { payment_id: "pay_cheap", metadata: { sponsor_id: id } });
+    assert.equal((await webhook(signed(ev))).status, 204);
+    assert.equal((await slots())[0]?.open, true);
+    assert.equal(
+      (dodoCalls.find((c) => c.url.endsWith("/refunds"))?.body as { payment_id: string }).payment_id,
+      "pay_cheap",
+    );
+  });
+
   it("refunds automatically when every slot filled while the buyer was still paying", async () => {
     const pay = (payment: string, id: string) =>
       webhook(signed(dodoEvent("payment.succeeded", { payment_id: payment, metadata: { sponsor_id: id } })));
@@ -276,8 +425,9 @@ describe("sponsor flow, end to end", () => {
   });
 
   it("limits how many checkouts one visitor can open, so nobody can hold every slot", async () => {
-    for (const n of [1, 2, 3]) assert.equal((await checkout(form({ slot: String(n) }, PNG, "9.9.9.9"))).status, 200);
-    assert.equal((await checkout(form({ slot: "4" }, PNG, "9.9.9.9"))).status, 429);
+    // Its own address: a refusal is remembered in the module, which resetMemoryKv doesn't clear.
+    for (const n of [1, 2, 3]) assert.equal((await checkout(form({ slot: String(n) }, PNG, "9.9.9.8"))).status, 200);
+    assert.equal((await checkout(form({ slot: "4" }, PNG, "9.9.9.8"))).status, 429);
     assert.equal((await checkout(form({ slot: "4" }))).status, 200, "other visitors are unaffected");
   });
 
@@ -286,6 +436,21 @@ describe("sponsor flow, end to end", () => {
     assert.equal((await checkout(form({ slot: "2" }, PNG, "9.9.9.9"))).status, 200);
     assert.equal((await checkout(form({ slot: "1" }))).status, 200, "slot 1 was released");
     assert.equal((await checkout(form({ slot: "2" }))).status, 409, "slot 2 is still held");
+  });
+
+  it("still shows a buyer whose hold another checkout on their network gave up", async () => {
+    assert.equal((await checkout(form({ slot: "1" }, PNG, "9.9.9.9"))).status, 200);
+    const id = (dodoCalls.at(-1)?.body as { metadata: { sponsor_id: string } }).metadata.sponsor_id;
+    assert.equal((await checkout(form({ slot: "2" }, PNG, "9.9.9.9"))).status, 200);
+    await webhook(signed(dodoEvent("payment.succeeded", { metadata: { sponsor_id: id } })));
+    assert.equal((await slots())[0]?.open, false);
+    assert.ok(!dodoCalls.some((c) => c.url.endsWith("/refunds")));
+  });
+
+  it("gives parallel checkouts from one visitor one hold between them", async () => {
+    await Promise.all(["1", "2", "3"].map((slot) => checkout(form({ slot }, PNG, "9.9.9.9"))));
+    const holds = await sponsorKv().mget([1, 2, 3, 4].map((n) => `sponsor:hold:${n}`));
+    assert.equal(holds.filter(Boolean).length, 1);
   });
 
   it("counts an IPv6 /64 as one visitor", async () => {

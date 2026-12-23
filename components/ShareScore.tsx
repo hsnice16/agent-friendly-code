@@ -4,10 +4,12 @@ import { Check, LinkSimple, ShareNetwork } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { type ShareNetwork as Network, track } from "@/lib/analytics-events";
+import { useCopy } from "@/lib/use-copy";
 
 import { BlueskyBrandLogo, LinkedInBrandLogo, XBrandLogo } from "./BrandLogos";
 
-const RESET_MS = 1500;
+// Long enough to read "Copied", and before useCopy clears it.
+const CLOSE_MS = 1200;
 
 const ITEM =
   "flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left text-[14px] text-ink hover:bg-surface-hover focus-visible:bg-surface-hover";
@@ -29,10 +31,11 @@ const MENU_POSITION = {
 export function ShareScore({ slug, score, url, align }: Props) {
   const menuId = useId();
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { copied, failed, copy } = useCopy(url, { name: "share_score", network: "copy_link" });
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const fallback = useRef<HTMLInputElement>(null);
   const text = `${slug} scores ${score.toFixed(1)}/100 for AI coding agents.`;
 
   const networks: { id: Exclude<Network, "copy_link">; label: string; href: string; logo: React.ReactNode }[] = [
@@ -83,19 +86,16 @@ export function ShareScore({ slug, score, url, align }: Props) {
     setOpen(false);
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(url);
-      track({ name: "share_score", network: "copy_link" });
-      setCopied(true);
-      setTimeout(() => {
-        setCopied(false);
-        closeFromMenu();
-      }, RESET_MS);
-    } catch {
-      setCopied(false);
-    }
-  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: closeFromMenu reads only refs and a setter.
+  useEffect(() => {
+    if (!copied || !open) return;
+    const timer = setTimeout(closeFromMenu, CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [copied, open]);
+
+  useEffect(() => {
+    if (failed) fallback.current?.select();
+  }, [failed]);
 
   return (
     <div ref={wrapRef} className="relative">
@@ -137,7 +137,7 @@ export function ShareScore({ slug, score, url, align }: Props) {
             {n.label}
           </a>
         ))}
-        <button type="button" onClick={copyLink} className={ITEM}>
+        <button type="button" onClick={copy} className={ITEM}>
           <span className={TILE}>
             {copied ? (
               <Check size={16} weight="bold" aria-hidden="true" className="text-ok" />
@@ -147,6 +147,16 @@ export function ShareScore({ slug, score, url, align }: Props) {
           </span>
           <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
         </button>
+        {failed && (
+          <input
+            ref={fallback}
+            readOnly
+            value={url}
+            aria-label="Copy this link"
+            onFocus={(e) => e.currentTarget.select()}
+            className="field mt-1 w-full"
+          />
+        )}
       </div>
     </div>
   );

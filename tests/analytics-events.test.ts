@@ -24,9 +24,11 @@ describe("track", () => {
 
     track({ name: "live_score_result", outcome: "scored", tier: "good", repo: "github/acme/app" });
     track({ name: "badge_copy", page: "live_score_callout" });
+    track({ name: "sponsor_hover", slot: 2, placement: "rail", kind: "sponsor", sponsor: "Acme" });
     assert.deepEqual(calls, [
       ["event", "live_score_result", { outcome: "scored", tier: "good", repo: "github/acme/app" }],
       ["event", "badge_copy", { page: "live_score_callout" }],
+      ["event", "sponsor_hover", { slot: 2, placement: "rail", kind: "sponsor", sponsor: "Acme" }],
     ]);
   });
 

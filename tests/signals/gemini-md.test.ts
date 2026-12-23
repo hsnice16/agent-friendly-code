@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { afterEach, describe, test } from "node:test";
 
 import { geminiMd } from "../../lib/scoring/signals/gemini-md";
-import { makeFixture, removeFixture } from "../_helpers";
+import { cpuMs, makeFixture, removeFixture } from "../_helpers";
 
 describe("geminiMd signal", () => {
   let fixture = "";
@@ -110,14 +110,14 @@ describe("geminiMd signal", () => {
   });
 
   test("stays fast on a hostile file", () => {
-    const start = performance.now();
+    let ms = 0;
     fixture = makeFixture({ "GEMINI.md": "```x\n".repeat(200_000), "AGENTS.md": "x".repeat(100_000) });
-    geminiMd.check(fixture);
+    ms += cpuMs(() => geminiMd.check(fixture));
     removeFixture(fixture);
 
     fixture = makeFixture({ "GEMINI.md": "@AGENTS.md\n".repeat(90_000), "AGENTS.md": "x".repeat(1_000_000) });
-    assert.equal(geminiMd.check(fixture).pass, 1);
-    assert.ok(performance.now() - start < 3000, `took ${performance.now() - start} ms`);
+    ms += cpuMs(() => assert.equal(geminiMd.check(fixture).pass, 1));
+    assert.ok(ms < 3000, `${ms.toFixed(0)}ms`);
   });
 
   test("pass=0 for a directory named GEMINI.md", () => {

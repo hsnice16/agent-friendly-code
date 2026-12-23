@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { STARTER_ID } from "@/lib/utils/generator-path";
+import { DRAFT_PARAM, INSTRUCTIONS_ID, STARTER_ID } from "@/lib/utils/generator-path";
 
 export type StarterPage = "repo" | "score";
 
@@ -23,7 +23,7 @@ export function StarterLink({ className, children }: { className?: string; child
       href={`#${STARTER_ID}`}
       className={className}
       onClick={(e) => {
-        if (!openStarter()) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !openStarter()) return;
         e.preventDefault();
         history.pushState(null, "", `#${STARTER_ID}`);
       }}
@@ -33,10 +33,23 @@ export function StarterLink({ className, children }: { className?: string; child
   );
 }
 
-/** A shared link to the draft: a closed `<details>` doesn't open on its own. Render once per page. */
+/**
+ * A link to the draft from the generator or elsewhere: a closed `<details>` doesn't
+ * open on its own, and a repo with an AGENTS.md has no draft, so it lands on
+ * the panel that says so. Render once per page.
+ */
 export function OpenStarterOnHash() {
   useEffect(() => {
-    if (window.location.hash === `#${STARTER_ID}`) openStarter();
+    const url = new URL(window.location.href);
+    const asked = url.searchParams.has(DRAFT_PARAM);
+    if (!asked && url.hash !== `#${STARTER_ID}`) return;
+    // Out of the address, so a copied link or a reload is the plain page.
+    if (asked) {
+      url.searchParams.delete(DRAFT_PARAM);
+      window.history.replaceState(window.history.state, "", url);
+    }
+    if (openStarter()) return;
+    document.getElementById(INSTRUCTIONS_ID)?.scrollIntoView({ block: "start" });
   }, []);
   return null;
 }

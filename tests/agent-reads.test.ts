@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { AGENT_READS, agentsReading, agentsUsingAgentsMd, OTHER_TOOLS } from "../lib/agent-reads";
-import { agentsMdFaq, plainText } from "../lib/agents-faq";
+import { agentsMdFaq } from "../lib/agents-faq";
 import { AGENT_FILE_CHECKS } from "../lib/check-content/agent-files";
 import { AGENTS_MD_PRACTICES } from "../lib/check-content/agents-md-guide";
 import { MODELS } from "../lib/scoring/weights";
+import { plainText } from "../lib/utils/plain-text";
 
 describe("AGENT_READS", () => {
   it("lists AGENTS.md exactly for the agents that read it without a setting", () => {

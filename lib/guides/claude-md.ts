@@ -50,10 +50,10 @@ export const CLAUDE_MD: Guide = {
   name: "CLAUDE.md",
   title: "CLAUDE.md: where it goes and what to put in it",
   description:
-    "Where CLAUDE.md goes, how Claude Code loads it, @imports, .claude/rules, the 200-line guidance, a starter template and real CLAUDE.md files.",
+    "Where CLAUDE.md goes, how Claude Code loads it, how long it should be and how to shorten it, @imports, a starter template and real CLAUDE.md files.",
   lead: "CLAUDE.md is the Markdown file Claude Code loads into every session as project instructions. Put it at the repo root (or in `.claude/`), keep it under about 200 lines of concrete commands and conventions, and move what matters only for part of the codebase into `.claude/rules/` or a nested CLAUDE.md.",
   published: "2026-11-16",
-  updated: "2026-12-19",
+  updated: "2026-12-23",
   about: ["CLAUDE.md", "Claude Code", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -132,11 +132,53 @@ export const CLAUDE_MD: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "Anthropic's target is under 200 lines per file: longer files use more context and are followed less closely ([docs](https://code.claude.com/docs/en/memory#write-effective-instructions)). Claude Code skips a file over 4 MiB ([docs](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)) and cuts one that loads on demand at 40,000 characters on a 200K context window. Splitting into `@imports` tidies a file but saves nothing, since imports load with the file that imports them. What saves context is moving rules for part of the codebase into path-scoped `.claude/rules/` files or subdirectory CLAUDE.md files, which load only when Claude works there.",
+          text: "Under 200 lines per file, says Anthropic: longer files use more context and are followed less closely ([docs](https://code.claude.com/docs/en/memory#write-effective-instructions)). That's advice, not a cutoff. The hard limits are far higher:",
+        },
+        {
+          kind: "table",
+          caption: "CLAUDE.md size limits in Claude Code",
+          head: ["Size", "What happens"],
+          rows: [
+            [
+              "Over 40,000 characters, loaded at launch",
+              "Loads in full, but `/status` shows a warning (on a 200K context window) ([docs](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large))",
+            ],
+            [
+              "Over 40,000 characters, loaded on demand (a subdirectory CLAUDE.md or a path-scoped rule)",
+              "Claude gets only the start. On a 1M window the limit is 150,000 characters, or 200,000 on Opus 4.6 and Sonnet 4.6 ([docs](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md))",
+            ],
+            [
+              "Over 4 MiB",
+              "Claude Code skips the file ([docs](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large))",
+            ],
+          ],
         },
         {
           kind: "p",
-          text: "For scale: the median AGENTS.md or CLAUDE.md across the {{withFile}} board repos that have one is {{medianChars}} characters.",
+          text: "For scale: the median AGENTS.md or CLAUDE.md across the {{withFile}} board repos that have one is {{medianChars}} characters ([all sizes](/report/agents-md-size)).",
+        },
+      ],
+    },
+    {
+      id: "too-long",
+      heading: "CLAUDE.md too long: how do you shorten it?",
+      howTo: true,
+      blocks: [
+        {
+          kind: "list",
+          ordered: true,
+          items: [
+            "Run `/doctor`. It proposes cuts to a checked-in CLAUDE.md: what Claude can work out from the code, such as directory listings, dependency lists and architecture overviews.",
+            "Keep what the code can't tell it: exact commands, traps, the reasons behind decisions, and conventions that differ from a tool's defaults.",
+            "Move lines that matter for one folder or file type into a `.claude/rules/` file with `paths:`, which loads only when Claude works on those files.",
+            "Move step-by-step procedures into a skill. Only its description loads every session.",
+            "Turn “always run” and “never touch” lines into a hook or a `permissions.deny` rule. Those are enforced; a line in CLAUDE.md isn't.",
+            "Check with `wc -l CLAUDE.md`, then `/context all` in a new session.",
+          ],
+        },
+        {
+          kind: "p",
+          text: "Splitting the file into `@imports`, or into rules without `paths:`, doesn't help: they all still load at launch ([docs](https://code.claude.com/docs/en/memory#my-claude-md-is-too-large)). [Rules vs CLAUDE.md vs skills](/guide/claude-code-rules-vs-skills) shows where each kind of line belongs.",
         },
       ],
     },
@@ -166,7 +208,7 @@ export const CLAUDE_MD: Guide = {
         { kind: "snippet", caption: ".claude/rules/api.md", text: RULE },
         {
           kind: "p",
-          text: "Rules still load every session or on every matching file. For a procedure Claude needs only sometimes, like cutting a release, a skill is cheaper: see AGENTS.md vs skills.",
+          text: "Rules still load every session or on every matching file. For a procedure Claude needs only sometimes, like cutting a release, a skill is cheaper: see [rules vs CLAUDE.md vs skills](/guide/claude-code-rules-vs-skills).",
         },
       ],
     },
@@ -231,6 +273,7 @@ export const CLAUDE_MD: Guide = {
   related: [
     { href: "/check/agents-md/vs-claude-md", label: "CLAUDE.md vs AGENTS.md" },
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },
+    { href: guidePath("claude-code-rules-vs-skills"), label: "Rules vs CLAUDE.md vs skills" },
     { href: guidePath("agents-md-vs-skills"), label: "AGENTS.md vs skills" },
     { href: "/check/agents-md/examples", label: "AGENTS.md examples" },
     { href: "/check/agents-md", label: "Check your AGENTS.md" },

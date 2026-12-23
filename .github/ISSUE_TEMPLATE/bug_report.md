@@ -18,8 +18,8 @@ _What you thought would happen._
 _Tick whichever applies:_
 
 - [ ] Site (visitor-facing — leaderboard, repo page, methodology, about, etc.)
-- [ ] API route (`/api/repo/:id`, `/api/repos`, `/api/score`, `/api/badge/...`, `/api/package/...`, `/llms.txt`)
-- [ ] Sponsor slot or `/advertise` checkout
+- [ ] API route (`/api/repo/:id`, `/api/repos`, `/api/score`, `/api/badge/...`, `/api/package/...`, `/llms.txt`, `/llms-full.txt`)
+- [ ] Sponsor slot, promotion, or `/advertise` / `/promote` checkout
 - [ ] Score / signal output (the score itself looks wrong for a specific repo)
 - [ ] Local dev (`bun run dev`, `bun run seed`, `bun run score <url>`, `bun run test`)
 - [ ] Other — please describe.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { SIGNALS } from "./scoring/signals";
 import { MODELS } from "./scoring/weights";
-import { SLOT_DAYS, SPONSOR_PRICE_USD } from "./sponsors/config";
+import { PROMOTE_DAYS, PROMOTE_PRICE_USD, SLOT_DAYS, SPONSOR_PRICE_USD } from "./sponsors/config";
 import { UNKNOWN_LANGUAGE } from "./utils/language";
 import { fitDescription, pageTitle } from "./utils/page-title";
 import { REPORT_PATH, REPORT_TITLE } from "./utils/report-path";
@@ -88,6 +88,11 @@ export const PAGE_COPY = {
   "/advertise": {
     title: `Advertise: sponsor slots, $${SPONSOR_PRICE_USD} for ${SLOT_DAYS} days`,
     description: `Your logo and link on every page of ${APP_NAME}: $${SPONSOR_PRICE_USD} for ${SLOT_DAYS} days, live in minutes. Sponsorship never affects scores.`,
+    type: "website",
+  },
+  "/promote": {
+    title: `Promote your repo: top of the leaderboards, $${PROMOTE_PRICE_USD} for ${PROMOTE_DAYS} days`,
+    description: `Pin a public repo to the top of the ${APP_NAME} leaderboards for ${PROMOTE_DAYS} days, tagged Promoted, with its real rank and score. $${PROMOTE_PRICE_USD}, once.`,
     type: "website",
   },
   "/terms": {

@@ -9,12 +9,17 @@ export type AgentFileShare = {
   language: { label: string; has: number; total: number } | null;
 };
 
+/** `none`: it finds no instructions. `little`: it does, but a stub, like a CLAUDE.md that only links to AGENTS.md. */
+export type MissedAgents = { none: string[]; little: string[] };
+
 export type AgentInstructionsData = {
   main: (AgentFile & { state: "ok" | "thin" | "empty" }) | null;
   /** Main-file names known to be absent. Never a guess: the check passes over an empty file for one with content, so only an empty match proves the names before it absent. */
   absentMain: string[];
   others: AgentFile[];
   absentOthers: string[];
+  /** Ids of agents the main file does not serve as well as it serves the rest. */
+  missed: MissedAgents;
   share: AgentFileShare;
 };
 
@@ -87,6 +92,20 @@ function other(s: SignalResult): AgentFile | null {
   return { name: s.matchedPath, path: s.matchedPath, directory: false, note };
 }
 
+function missedAgents(byId: Map<string, SignalResult>): MissedAgents {
+  const missed: MissedAgents = { none: [], little: [] };
+  const main = byId.get("agents_md");
+  if (!main || main.pass < HAS_FILE_PASS) return missed;
+
+  for (const [id, pass] of Object.entries(main.byModel ?? {})) {
+    if (pass >= main.pass) continue;
+    if (id === "gemini-cli" && (byId.get("gemini_md")?.pass ?? 0) >= HAS_FILE_PASS) continue;
+    if (pass < HAS_FILE_PASS) missed.none.push(id);
+    else if (pass === HAS_FILE_PASS) missed.little.push(id);
+  }
+  return missed;
+}
+
 export function agentInstructions(signals: SignalResult[], share: AgentFileShare): AgentInstructionsData | null {
   const byId = new Map(signals.map((s) => [s.id, s]));
   const agentsMd = byId.get("agents_md");
@@ -118,6 +137,7 @@ export function agentInstructions(signals: SignalResult[], share: AgentFileShare
     absentMain: !matched ? MAIN_FILES : agentsMd.pass < HAS_FILE_PASS ? MAIN_FILES.slice(0, Math.max(at, 0)) : [],
     others,
     absentOthers,
+    missed: missedAgents(byId),
     share,
   };
 }

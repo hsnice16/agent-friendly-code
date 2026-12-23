@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
 import { CiteThis } from "@/components/CiteThis";
-import { ContentsShare, ContentsTopicList, SHARE_LIST } from "@/components/ContentsTopicList";
+import { ContentsShare, ContentsTopicList } from "@/components/ContentsTopicList";
 import { ExternalLink } from "@/components/ExternalLink";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
-import { PROSE } from "@/components/prose-class";
+import { PROSE, SHARE_LIST } from "@/components/prose-class";
 import { ReportStat } from "@/components/ReportStat";
 import { TOPICS } from "@/lib/agents-md-contents";
 import { CONTENTS_REPORT } from "@/lib/agents-md-contents-data";
@@ -254,8 +254,8 @@ export default function AgentsMdContentsPage() {
               has every file&apos;s row, with the commit read.
             </li>
           </ul>
-          <details className="mt-4">
-            <summary className="cursor-pointer text-[14px] text-ink">The keyword list for each topic</summary>
+          <details className="mt-4 text-[14px] text-ink">
+            <summary className="-my-2.5 cursor-pointer py-2.5">The keyword list for each topic</summary>
             <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 text-[13px] text-ink-dim">
               {TOPICS.map((t) => (
                 <li key={t.id}>

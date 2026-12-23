@@ -47,46 +47,13 @@ export default function ActionPage() {
         lead={
           <>
             Comments on every pull request with how it changes your score for each agent, for example &ldquo;this PR
-            drops your Claude Code score by 4.1 points because it removed CI config&rdquo;. It runs in your CI, and one
-            secret turns it on.
+            drops your Claude Code score by 4.1 points because it removed CI config&rdquo;. It runs in your CI and needs
+            no secret.
           </>
         }
       />
 
       <ActionEmbed actionUses={ACTION_USES} highlight="tip" />
-
-      <div id="set-secret" className="mt-3.5 scroll-mt-20">
-        <Panel>
-          <PanelHeading>Set the AGENTS_BADGE_TOKEN secret</PanelHeading>
-          <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
-            The action runs only when <code className={CODE}>AGENTS_BADGE_TOKEN</code> is set:
-          </p>
-
-          <ol className="m-0 ml-5 mt-3 list-decimal text-[14.5px] leading-relaxed text-ink-dim">
-            <li>
-              In your repo, open <strong className="text-ink">Settings → Secrets and variables → Actions</strong>.
-            </li>
-            <li>
-              Click <strong className="text-ink">New repository secret</strong>.
-            </li>
-            <li>
-              Name: <code className={CODE}>AGENTS_BADGE_TOKEN</code>. Value: any text, for example{" "}
-              <code className={CODE}>enabled</code>. The value isn&apos;t read.
-            </li>
-            <li>
-              Click <strong className="text-ink">Add secret</strong>. The action runs on your next pull request.
-            </li>
-          </ol>
-
-          <p className="mt-3 text-[13px] text-muted">
-            GitHub&apos;s guide:{" "}
-            <ExternalLink href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets">
-              docs.github.com — using secrets
-            </ExternalLink>
-            .
-          </p>
-        </Panel>
-      </div>
 
       <div className="mt-3.5">
         <Panel>
@@ -107,7 +74,8 @@ export default function ActionPage() {
 
             <li>
               It posts or updates one comment, marked with{" "}
-              <code className={CODE}>{"<!-- agent-friendly-action -->"}</code>.
+              <code className={CODE}>{"<!-- agent-friendly-action -->"}</code>. When it posts none, the report is in the
+              run&apos;s job summary.
             </li>
           </ol>
         </Panel>

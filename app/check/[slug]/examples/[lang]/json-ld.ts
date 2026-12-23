@@ -1,3 +1,4 @@
+import type { RepoListPage } from "@/components/RepoListJsonLd";
 import { type LanguageExamples, languageExamplesDescription, languageExamplesTitle } from "@/lib/agents-md-examples";
 import {
   type FrameworkExamples,
@@ -38,36 +39,27 @@ export function frameworkJsonLd(f: FrameworkExamples) {
   };
 }
 
-export function languageJsonLd(lang: LanguageExamples) {
+/** RepoListJsonLd adds the rows, and the `@graph` around the page. */
+export function languageJsonLd(lang: LanguageExamples): RepoListPage {
   const changed = languageExamplesModified(lang);
   const url = `${APP_URL}${languageExamplesPath(lang.slug)}`;
   return {
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": `${url}#page`,
-        url,
-        name: languageExamplesTitle(lang),
-        description: languageExamplesDescription(lang),
-        about: [
-          { "@type": "Thing", name: "AGENTS.md" },
-          { "@type": "ComputerLanguage", name: lang.label },
-        ],
-        ...(lang.guide ? { citation: lang.guide.sources } : {}),
-        isPartOf: WEBSITE_JSON_LD,
-        ...(changed ? { dateModified: changed } : {}),
-        mainEntity: {
-          "@type": "ItemList",
-          name: `${lang.label} repos with an AGENTS.md or CLAUDE.md`,
-          numberOfItems: lang.rows.length,
-          itemListElement: lang.rows.map((r, i) => ({
-            "@type": "ListItem",
-            position: i + 1,
-            name: `${r.owner}/${r.name}`,
-            url: `${APP_URL}${repoPath(r)}`,
-          })),
-        },
-      },
+    "@type": "CollectionPage",
+    "@id": `${url}#page`,
+    url,
+    name: languageExamplesTitle(lang),
+    description: languageExamplesDescription(lang),
+    about: [
+      { "@type": "Thing", name: "AGENTS.md" },
+      { "@type": "ComputerLanguage", name: lang.label },
     ],
+    ...(lang.guide ? { citation: lang.guide.sources } : {}),
+    isPartOf: WEBSITE_JSON_LD,
+    ...(changed ? { dateModified: changed } : {}),
+    mainEntity: {
+      "@type": "ItemList",
+      name: `${lang.label} repos with an AGENTS.md or CLAUDE.md`,
+      numberOfItems: lang.rows.length,
+    },
   };
 }

@@ -10,6 +10,7 @@ import { APP_VERSION } from "@/lib/version";
 
 import { BoardKeyStat } from "./BoardKeyStat";
 import { HomeJsonLd } from "./HomeJsonLd";
+import { HomeRecents } from "./HomeRecents";
 import { IntentLink } from "./IntentLink";
 import { LeaderboardBoard } from "./LeaderboardBoard";
 import { LiveScoreForm } from "./LiveScoreForm";
@@ -56,8 +57,8 @@ export function HomeLeaderboard({ view, stats }: Props) {
         {/* Under the h1, not the subtitle: heatmaps showed the form below it went unseen.
             It stacks below `sm`, so the copy stays short to keep the board near the fold. */}
         <div className="callout mt-3 max-w-[640px]">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="glyph size-8 bg-tip/10 text-tip">
+          <div className="flow-root sm:flex sm:items-center sm:gap-3">
+            <span aria-hidden="true" className="glyph size-8 bg-tip/10 text-tip max-sm:float-left max-sm:mr-2.5">
               <span className="icon-link" />
             </span>
             {/* A label, so the click visitors aimed at this line lands in the field. */}
@@ -66,21 +67,24 @@ export function HomeLeaderboard({ view, stats }: Props) {
             </label>
           </div>
           <LiveScoreForm page="home" className="mt-3" inputId={HOME_REPO_INPUT} />
-          <p className="m-0 mt-2.5 text-[13px] text-muted">
-            No AGENTS.md yet?{" "}
-            <TrackedLink
-              href={GENERATOR_PATH}
-              prefetch={false}
-              event={{ name: "generator_cta_click", page: "home" }}
-              className={CTA}
-            >
-              Draft one from your repo →
-            </TrackedLink>
-          </p>
+          <HomeRecents>
+            <p className="m-0 mt-2.5 text-[13px] text-muted">
+              No AGENTS.md yet?{" "}
+              <TrackedLink
+                href={GENERATOR_PATH}
+                prefetch={false}
+                event={{ name: "generator_cta_click", page: "home" }}
+                className={CTA}
+              >
+                Draft one from your repo →
+              </TrackedLink>
+            </p>
+          </HomeRecents>
         </div>
         <SponsorMarquee inline className="mt-4" />
 
-        <p className={`mt-4 ${PAGE_LEAD}`}>
+        {/* This and the two below are hidden on phones, where they pushed the board below the fold. */}
+        <p className={`mt-4 max-sm:hidden ${PAGE_LEAD}`}>
           {/* Visitors click this line expecting a link. */}
           Repos from {HOSTS_TEXT},{" "}
           <IntentLink href="/methodology" className="prose-link">
@@ -88,9 +92,9 @@ export function HomeLeaderboard({ view, stats }: Props) {
           </IntentLink>
           , then ranked.
         </p>
-        <BoardKeyStat />
+        <BoardKeyStat wideOnly />
 
-        <p className="mt-3 max-w-[68ch] text-[13px] text-muted">
+        <p className="mt-3 hidden max-w-[68ch] text-[13px] text-muted sm:block">
           Or check an{" "}
           <IntentLink href={PACKAGE_PATH} className={CTA}>
             npm / PyPI / Cargo package

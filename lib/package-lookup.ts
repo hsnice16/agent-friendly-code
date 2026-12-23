@@ -25,7 +25,7 @@ type PackageLookup =
       contact_url: string;
       status: "unresolved";
     }
-  | { package: string; registry: Registry; status: "not_found" };
+  | { package: string; registry: Registry; status: "not_found" | "unavailable" };
 
 // Each registry's own naming rule and length cap (npm 214, crates.io 64; PyPI
 // sets none, so npm's). Anything else can't exist, so it costs no registry call.
@@ -51,6 +51,8 @@ export async function lookupPackage(registry: Registry, pkg: string): Promise<Pa
   if (!parsed) {
     const resolved = await resolvePackageToRepo(registry, pkg);
     if (resolved === "missing") return { registry, package: pkg, status: "not_found" };
+    // A blip, not an answer: "lists no source repo" would be untrue, and cached.
+    if (resolved === "unavailable") return { registry, package: pkg, status: "unavailable" };
     parsed = resolved;
   }
 

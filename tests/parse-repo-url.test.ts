@@ -116,6 +116,13 @@ describe("parseRepoUrl — rejects", () => {
     }
   });
 
+  test("rejects a hostile URL at once instead of backtracking", () => {
+    const start = performance.now();
+    assert.equal(parseRepoUrl(`https://gitlab.com/a/b${"/-".repeat(2000)}/${"?".repeat(2000)}\nx`), null);
+    assert.equal(parseRepoUrl(`https://gitlab.com/a/b${"/-".repeat(120)}/${"?".repeat(120)}\nx`), null);
+    assert.ok(performance.now() - start < 100);
+  });
+
   test("returns null for empty or garbage input", () => {
     assert.equal(parseRepoUrl(""), null);
     assert.equal(parseRepoUrl("not a url"), null);

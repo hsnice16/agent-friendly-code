@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import { CheckRepoList } from "@/components/CheckRepoList";
+import { HubFilesPanel } from "@/components/HubFilesPanel";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { LANGUAGE_HUB_MIN_REPOS } from "@/lib/constants/scoring";
 import { listLeaderboardOverall } from "@/lib/db";
+import { examplesAmong } from "@/lib/leaderboard-files";
 import { OTHER_LANGUAGES_TITLE, otherLanguagesDescription } from "@/lib/page-meta";
 import { OTHER_LANGUAGES_PATH, otherLanguageGroups } from "@/lib/utils/language";
 import { pageTitle } from "@/lib/utils/page-title";
@@ -75,6 +77,8 @@ export default function OtherLanguagesPage() {
           </div>
         ))}
       </div>
+
+      <HubFilesPanel label="these" rows={examplesAmong(rows)} />
     </>
   );
 }

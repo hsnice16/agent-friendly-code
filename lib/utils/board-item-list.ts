@@ -1,7 +1,7 @@
 import { pageSlice } from "@/lib/board";
 import type { LeaderboardView } from "@/lib/leaderboard-view";
 import type { LeaderboardRow } from "@/lib/types/db";
-import { repoPath } from "@/lib/utils/repo-path";
+import { type RepoIdentity, repoPath } from "@/lib/utils/repo-path";
 import { APP_URL } from "@/lib/version";
 
 type PageParts = Pick<LeaderboardView, "page" | "allRows">;
@@ -17,7 +17,7 @@ export function boardItemList(view: PageParts, name: string) {
   return rowsItemList(rows, name, startIdx);
 }
 
-export function rowsItemList(rows: LeaderboardRow[], name: string, startIdx = 0) {
+export function rowsItemList(rows: RepoIdentity[], name: string, startIdx = 0) {
   return {
     "@type": "ItemList",
     name,

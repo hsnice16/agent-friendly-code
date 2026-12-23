@@ -15,7 +15,7 @@ import { compareLines, keyFacts, languageLines } from "@/lib/llms-sections";
 import { PAGE_COPY } from "@/lib/page-meta";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
-import { ADVERTISE_PATH } from "@/lib/sponsors/config";
+import { ADVERTISE_PATH, PROMOTE_PATH } from "@/lib/sponsors/config";
 import { getTopicGroups } from "@/lib/topic-pages";
 import { TOPICS_PATH } from "@/lib/topics";
 import { checkPath, checkSubPath, frameworkExamplesPath, languageExamplesPath } from "@/lib/utils/check-path";
@@ -126,7 +126,7 @@ ${GUIDES.map((g) => `- [${g.name}](${APP_URL}${guidePath(g.slug)}): ${fillStats(
 - [AGENTS.md generator](${APP_URL}${GENERATOR_PATH}): A starter AGENTS.md drafted from a scan of any public GitHub repo
 - [Languages](${APP_URL}/language): The leaderboard split by programming language, with each language's most-missed checks and which agent its repos are best set up for
 - [Other languages](${APP_URL}${OTHER_LANGUAGES_PATH}): Repos in languages too small for their own hub, grouped by language
-${hasTopics ? `- [Topics](${APP_URL}${TOPICS_PATH}): The leaderboard split by repo topic, one ranked page per topic\n` : ""}- [Methodology](${APP_URL}/methodology): How scores are computed: signals, weights, limitations
+${hasTopics ? `- [Topics](${APP_URL}${TOPICS_PATH}): The leaderboard split by repo topic, one ranked page per topic with real AGENTS.md files from its repos\n` : ""}- [Methodology](${APP_URL}/methodology): How scores are computed: signals, weights, limitations
 - [Package lookup](${APP_URL}${PACKAGE_PATH}): Resolve npm / PyPI / Cargo packages to their source-repo agent-friendliness score
 - [Live Score](${APP_URL}/score): Score any public GitHub repository on demand, on the leaderboard or not
 - [Roadmap](${APP_URL}/roadmap): Upcoming versions
@@ -134,6 +134,7 @@ ${hasTopics ? `- [Topics](${APP_URL}${TOPICS_PATH}): The leaderboard split by re
 - [Privacy policy](${APP_URL}/privacy): ${PAGE_COPY["/privacy"].description}
 - [Terms of use](${APP_URL}/terms): ${PAGE_COPY["/terms"].description}
 - [Advertise](${APP_URL}${ADVERTISE_PATH}): ${PAGE_COPY[ADVERTISE_PATH].description}
+- [Promote a repo](${APP_URL}${PROMOTE_PATH}): ${PAGE_COPY[PROMOTE_PATH].description}
 - [Sitemap](${APP_URL}/sitemap.xml): Every indexed URL
 
 ## Agent comparisons
@@ -154,7 +155,7 @@ ${languageLines()}
 
 ## Tools
 
-- [Agent Friendly Action](${ACTION_REPO_URL}): GitHub Action that posts a per-PR score-delta comment — runs only in the maintainer's CI, opt-in via \`AGENTS_BADGE_TOKEN\`, listed on the GitHub Marketplace
+- [Agent Friendly Action](${ACTION_REPO_URL}): GitHub Action that posts a per-PR score-delta comment — runs only in the maintainer's CI, needs no secret, listed on the GitHub Marketplace
 - [Agent Friendly Skill](${SKILL_REPO_URL}): Portable agent skill (Claude Code, Codex, Grok Build, Cline, Copilot, …) installable via \`${SKILL_INSTALL_CMD}\` — scores the current repo locally, no service dependency. Listed on [skills.sh](${SKILL_LISTING_URL})
 
 ## Top scored packages

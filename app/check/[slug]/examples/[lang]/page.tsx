@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { AgentsMdExampleTable } from "@/components/AgentsMdExampleTable";
+import { exampleTableRows } from "@/components/AgentsMdExampleTable";
+import { AgentsMdExampleTableView } from "@/components/AgentsMdExampleTableView";
 import { AgentsMdFrameworkGuide, AgentsMdGuidePanels } from "@/components/AgentsMdFrameworkGuide";
 import { BestAgentsMdExample } from "@/components/BestAgentsMdExample";
 import { CodeText } from "@/components/CodeText";
+import { DotLinks } from "@/components/DotLinks";
 import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
+import { RepoListJsonLd } from "@/components/RepoListJsonLd";
 import { frameworkLinksForLanguage, languageLinksForFramework, relatedGuideLinks } from "@/lib/agents-md-example-links";
 import {
   examplesByLanguage,
@@ -134,11 +137,12 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
 
   const others = examplesByLanguage(getAgentsMdExamples()).filter((l) => l.slug !== lang.slug);
   const frameworks = frameworkLinksForLanguage(getAgentsMdExamples(), lang.slug);
+  const rows = exampleTableRows(lang.rows, false);
   const best = pickBestExample(lang.rows, censusLookup(CENSUS.repos));
 
   return (
     <>
-      <JsonLd data={languageJsonLd(lang)} />
+      <RepoListJsonLd page={languageJsonLd(lang)} rows={rows} graph />
       <PageHeader
         crumbs={{
           parents: [...trail, { name: "Examples", path: examplesPath }],
@@ -174,9 +178,9 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
               <ExamplesSummary lang={lang} />
             </p>
           )}
-          <AgentsMdExampleTable
+          <AgentsMdExampleTableView
             showLanguage={false}
-            rows={lang.rows}
+            rows={rows}
             caption={`${lang.label} repos on the leaderboard with an AGENTS.md or CLAUDE.md`}
           />
         </Panel>
@@ -211,15 +215,7 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
             </li>
             {frameworks.length > 0 && (
               <li className="py-2">
-                {frameworks.map((f, i) => (
-                  <span key={f.href}>
-                    {i > 0 && " · "}
-                    <IntentLink href={f.href} className={LINK}>
-                      {f.label}
-                    </IntentLink>
-                  </span>
-                ))}
-                : {lang.label} frameworks, with what to put in the file
+                <DotLinks links={frameworks} />: {lang.label} frameworks, with what to put in the file
               </li>
             )}
           </ul>

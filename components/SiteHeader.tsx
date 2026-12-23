@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import { APP_NAME } from "@/lib/version";
 
+import { IntentLink } from "./IntentLink";
 import { MobileNav } from "./MobileNav";
 import { VersionPill } from "./VersionPill";
 
@@ -21,13 +20,14 @@ export function SiteHeader() {
     <>
       <a
         href="#main"
-        className="sr-only z-30 rounded-md bg-surface px-3 py-2 text-[14px] text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-40 rounded-md bg-surface px-3 py-2 text-[14px] text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-20 border-b border-line/80 bg-bg/60 backdrop-blur-md backdrop-saturate-150">
+      {/* Above everything that scrolls (popovers, the Promoted tag: up to z-30), or they slide over it. */}
+      <header className="sticky top-0 z-35 border-b border-line/80 bg-bg/60 backdrop-blur-md backdrop-saturate-150">
         <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-3 px-3 py-3 sm:px-6">
-          <Link
+          <IntentLink
             href="/"
             className="tap-target flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-ink hover:opacity-80"
           >
@@ -38,13 +38,13 @@ export function SiteHeader() {
               A
             </span>
             {APP_NAME}
-          </Link>
+          </IntentLink>
 
           <nav aria-label="Primary" className="hidden items-center gap-4 text-[13.5px] md:flex">
             {NAV_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="dim-link">
+              <IntentLink key={l.href} href={l.href} className="dim-link">
                 {l.label}
-              </Link>
+              </IntentLink>
             ))}
             <VersionPill />
           </nav>

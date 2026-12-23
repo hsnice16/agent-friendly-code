@@ -1,6 +1,6 @@
 # Agent Friendly Code
 
-[![Release](https://img.shields.io/badge/release-0.9.7-blue?style=flat-square)](https://agentfriendlycode.com/changelog)
+[![Release](https://img.shields.io/badge/release-0.10.0-blue?style=flat-square)](https://agentfriendlycode.com/changelog)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
 [![Node ≥22](https://img.shields.io/badge/node-%E2%89%A522-43853d?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-db61a2?style=flat-square)](https://agentfriendlycode.com/advertise)
@@ -42,7 +42,7 @@ Read-only JSON, no key:
 - `GET /api/repo/<id>` — one repo by internal id.
 - `GET /api/package/<registry>/<name>` — npm, PyPI or Cargo package → its source repo's score.
 
-Feeds: `/changelog.xml` (Atom) and CSVs at `/report/agents-md.csv`, `/report/agents-md-contents.csv`, `/report/agent-skills.csv` and `/check/agents-md/examples.csv`.
+Feeds: `/changelog.xml` (Atom), `/llms.txt` and `/llms-full.txt` (every guide and check as Markdown), and CSVs at `/report/agents-md.csv`, `/report/agents-md-contents.csv`, `/report/agent-skills.csv` and `/check/agents-md/examples.csv`.
 
 The skill and the Action vendor the scorer and never call the API.
 
@@ -57,7 +57,7 @@ The skill and the Action vendor the scorer and never call the API.
 - Weights come from each agent's documentation, not yet from measured agent success. A benchmark harness that runs agents on real tasks is planned for 1.0.
 - Static checks can be gamed, for example by an empty `AGENTS.md` (which scores as nearly missing).
 - Live Score scores public GitHub repos; a GitLab or Bitbucket repo already on the board opens its page. Others are held back by those hosts' API limits.
-- Maintainers can't opt out yet; that ships with the claim flow in 0.10. Until then, [open an issue](https://github.com/hsnice16/agent-friendly-code/issues).
+- Maintainers can't opt out yet; that ships with the claim flow in 0.11. Until then, [open an issue](https://github.com/hsnice16/agent-friendly-code/issues).
 
 Roadmap: [/roadmap](https://agentfriendlycode.com/roadmap). Released changes: [/changelog](https://agentfriendlycode.com/changelog).
 
@@ -81,4 +81,4 @@ Code layout, conventions and security notes: [AGENTS.md](./AGENTS.md). PR workfl
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). To support it, [sponsor a slot](https://agentfriendlycode.com/advertise) on the site; sponsorship never affects scores.
+MIT — see [LICENSE](./LICENSE). To support it, [sponsor a slot](https://agentfriendlycode.com/advertise) or [promote a repo](https://agentfriendlycode.com/promote) on the site; sponsorship never affects scores.

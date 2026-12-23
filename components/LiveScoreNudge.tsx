@@ -20,14 +20,13 @@ export function LiveScoreNudge({
 }) {
   return (
     // The button covers the card: visitors clicked the heading expecting it to go somewhere.
-    <aside className={`callout relative flex flex-wrap items-center gap-x-4 gap-y-3 ${className}`}>
+    <aside className={`callout relative nudge-card ${className}`}>
       <span aria-hidden="true" className="glyph size-10 bg-tip/10 text-tip">
         <span className="icon-gauge" />
       </span>
-      {/* On phones a repo page's floating "On this page" button sits over the card's right end. */}
-      <div className={`min-w-0 flex-1 ${page === "repo" ? "max-sm:pr-11" : ""}`}>
+      <div className="min-w-0 flex-1">
         <p className="m-0 text-[15px] font-semibold text-ink">{title}</p>
-        <p className="m-0 mt-0.5 text-[13.5px] text-ink-dim">A score per agent and what to fix first, free.</p>
+        <p className="m-0 mt-0.5 text-[13.5px] text-ink-dim">Free score per agent, and what to fix.</p>
       </div>
       {/* `static!`: btn-sm is relative, which would shrink the cover back to the button. */}
       <TrackedLink

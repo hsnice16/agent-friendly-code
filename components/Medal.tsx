@@ -1,7 +1,7 @@
 const MEDAL_CLASSES = [
   "bg-[rgba(232,198,106,0.22)] text-warn",
   "bg-[rgba(184,184,184,0.18)] text-ink-dim",
-  "bg-[rgba(219,118,118,0.18)] text-bad",
+  "bg-bad/8 text-bad",
 ];
 
 const MEDAL_LABELS = ["First place", "Second place", "Third place"];

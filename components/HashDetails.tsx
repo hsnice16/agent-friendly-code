@@ -33,6 +33,7 @@ export function HashDetails({
       if (window.location.hash === `#${id}`) reveal();
     };
     const onClick = (e: MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (!(e.target as Element | null)?.closest?.(`a[href="#${id}"]`)) return;
       e.preventDefault();
       history.pushState(null, "", `#${id}`);

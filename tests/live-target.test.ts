@@ -23,6 +23,7 @@ describe("parseLiveTarget", () => {
       ["github", "", "x"],
       ["nohost", "o", "n"],
       ["GitHub", "o", "n"],
+      ["github", "o", "x".repeat(101)],
     ]) {
       assert.equal(parseLiveTarget({ host, owner, name }), null, `${host}/${owner}/${name}`);
     }

@@ -6,10 +6,10 @@ import { REPORT_PATH, REPORT_TITLE, SIZE_REPORT_PATH } from "@/lib/utils/report-
 
 import { CodeText } from "./CodeText";
 import { CopySnippet } from "./CopySnippet";
-import { ExternalLink } from "./ExternalLink";
 import { IntentLink } from "./IntentLink";
 import { LINK } from "./link-class";
 import { Panel, PanelHeading } from "./Panel";
+import { SourceLinks } from "./SourceLinks";
 
 const MORE = [
   { href: checkSubPath("agents_md", "examples"), label: "AGENTS.md examples", note: "every one on the board" },
@@ -45,15 +45,7 @@ export function AgentsMdPractices() {
           ))}
         </ul>
         <p className="mt-3 mb-0 text-[13px] text-muted">
-          From the docs:{" "}
-          {distinctSourceLabels(SOURCES).map((label, i) => (
-            <span key={SOURCES[i]}>
-              {i > 0 && " · "}
-              <ExternalLink href={SOURCES[i]} title={SOURCES[i]}>
-                {label}
-              </ExternalLink>
-            </span>
-          ))}
+          From the docs: <SourceLinks urls={SOURCES} labels={distinctSourceLabels(SOURCES)} />
         </p>
       </Panel>
 

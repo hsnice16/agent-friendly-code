@@ -1,7 +1,8 @@
 "use client";
 
-import type { ContributePolicy } from "@/lib/contribute";
 import { compactStars } from "@/lib/utils/format";
+import { type PackedRows, unpackRows } from "@/lib/utils/pack-rows";
+import { restoreRepoUrl } from "@/lib/utils/repo-file-url";
 import { repoPath } from "@/lib/utils/repo-path";
 
 import { IntentLink } from "./IntentLink";
@@ -14,7 +15,7 @@ function Mark({ on, title }: { on: boolean; title?: string }) {
   return on ? (
     <>
       {/* A glyph, not the icon: 200 SVGs, each in the page's HTML, were a third of the page. */}
-      <span aria-hidden="true" className="font-bold text-ok">
+      <span aria-hidden="true" className="text-ok">
         ✓
       </span>
       <span className="sr-only">Yes{title ? `: ${title}` : ""}</span>
@@ -30,21 +31,23 @@ function Mark({ on, title }: { on: boolean; title?: string }) {
 }
 
 export type ContributeTableRow = {
-  id: number;
   host: string;
   owner: string;
   name: string;
-  language: string | null;
   stars: number | null;
   score: number | null;
   agentFile: string | null;
   devSetup: boolean;
   preCommit: boolean;
-  policy: ContributePolicy | null;
+  policy: string | null;
+  /** Through shortenRepoUrl. */
+  policyUrl: string | null;
+  /** Only with showLanguage. */
+  language?: string | null;
 };
 
 export type Props = {
-  rows: ContributeTableRow[];
+  rows: PackedRows<ContributeTableRow>;
   caption: string;
   /** Off in a one-language section, where every row would repeat it. */
   showLanguage?: boolean;
@@ -56,7 +59,7 @@ export function ContributeTableView({ rows, caption, showLanguage = true, policy
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users can only scroll a focusable region
     <section className="table-wrap" tabIndex={0} aria-label={caption}>
-      <table className="data-table text-[14px]">
+      <table className={`data-table contribute-cells ${showLanguage ? "with-language" : ""} text-[14px]`}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
@@ -92,38 +95,43 @@ export function ContributeTableView({ rows, caption, showLanguage = true, policy
           </tr>
         </thead>
         <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.id}>
-              <td className="text-right tabular-nums text-muted">{i + 1}</td>
-              <td className="repo-cell">
+          {unpackRows(rows).map((r, i) => (
+            <tr key={repoPath(r)}>
+              <td>{i + 1}</td>
+              <td>
                 <IntentLink href={repoPath(r)} className="font-medium ink-link cover-link">
                   {r.owner}/<wbr />
                   {r.name}
                 </IntentLink>
               </td>
-              {showLanguage && <td className={`whitespace-nowrap text-ink-dim ${WIDE_ONLY}`}>{r.language ?? "—"}</td>}
-              <td className={`num-cell ${WIDE_ONLY}`}>{compactStars(r.stars)}</td>
-              <td className="text-right">
+              {showLanguage && <td>{r.language ?? "—"}</td>}
+              <td>{compactStars(r.stars)}</td>
+              <td>
                 <ScoreNumber score={r.score ?? 0} size="sm" />
               </td>
-              <td className="text-center" title={r.agentFile ?? undefined}>
+              <td title={r.agentFile ?? undefined}>
                 <Mark on={r.agentFile != null} title={r.agentFile ?? undefined} />
               </td>
-              <td className={`text-center ${WIDE_ONLY}`}>
+              <td>
                 <Mark on={r.devSetup} />
               </td>
-              <td className={`text-center ${WIDE_ONLY}`}>
+              <td>
                 <Mark on={r.preCommit} />
               </td>
               {policy && (
-                <td className={`text-ink-dim ${WIDE_ONLY}`}>
-                  {r.policy?.url ? (
-                    <a href={r.policy.url} target="_blank" rel="nofollow noopener noreferrer" className="prose-link">
-                      {r.policy.label}
+                <td>
+                  {r.policyUrl ? (
+                    <a
+                      href={restoreRepoUrl(r, r.policyUrl)}
+                      target="_blank"
+                      rel="nofollow noopener noreferrer"
+                      className="prose-link"
+                    >
+                      {r.policy}
                       <span className="sr-only"> (new tab)</span>
                     </a>
                   ) : (
-                    (r.policy?.label ?? (r.host === "github" ? "none found" : "not scanned"))
+                    (r.policy ?? (r.host === "github" ? "none found" : "not scanned"))
                   )}
                 </td>
               )}

@@ -23,6 +23,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: hsnice16/agent-friendly-action@981e1fd2074f1b81cf88a4b315544c45ba3aaed6 # v0.1.14
+      - uses: hsnice16/agent-friendly-action@29c520080ee0f04b0f7bd7eeff72a12f25c5fd68 # v0.1.16
         with:
-          agents-badge-token: ${{ secrets.AGENTS_BADGE_TOKEN }}
+          comment: on-change

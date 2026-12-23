@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 
 import ignore from "ignore";
 import { safeIgnoreLines, size } from "../../lib/scoring/signals/size";
-import { type FixtureFiles, makeFixture, removeFixture } from "../_helpers";
+import { cpuMs, type FixtureFiles, makeFixture, removeFixture } from "../_helpers";
 
 // Shaped to make the backtracking regexes `ignore` builds fail slowly: long
 // runs of the literal the patterns look for, nested as deep as the walk goes.
@@ -92,9 +92,7 @@ describe("size signal on a hostile tree", () => {
     const fixture = makeFixture(files);
 
     try {
-      const start = performance.now();
-      assert.match(size.check(fixture).detail, /^1000 files/);
-      return performance.now() - start;
+      return cpuMs(() => assert.match(size.check(fixture).detail, /^1000 files/));
     } finally {
       removeFixture(fixture);
     }

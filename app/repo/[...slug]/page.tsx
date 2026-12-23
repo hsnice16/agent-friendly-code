@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { LiveScoreNudge } from "@/components/LiveScoreNudge";
 import { ModelSuggestionsSwitch } from "@/components/ModelSuggestionsSwitch";
 import { PerModelScores } from "@/components/PerModelScores";
+import { PromoteNudge } from "@/components/PromoteNudge";
 import { RepoAddOns } from "@/components/RepoAddOns";
 import { RepoAgentsMdContentsView } from "@/components/RepoAgentsMdContentsView";
 import { RepoHero } from "@/components/RepoHero";
@@ -124,21 +125,20 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const gaps = signals.filter((s) => s.pass === 0).slice(0, STRENGTHS_GAPS_VISIBLE_LIMIT);
 
   const slug = `${repo.owner}/${repo.name}`;
-  // Page order: this repo's own results first, then how it sits among others,
-  // then the tools to add to it.
+  // The badge and Action follow the scores, past which most visitors don't scroll.
   const sections: NavSection[] = [
     summary && { id: "overview", label: "At a glance" },
     { id: "has-missing", label: "What it has and misses" },
     { id: "fix-first", label: "What to fix first" },
     { id: "agent-scores", label: "Score for each agent" },
+    // The id predates the Action joining this card; links to it still land.
+    { id: "embed-badge", label: "Add to your repo" },
     instructions && { id: "agent-instructions", label: "Agent instructions" },
     contents && { id: "agents-md-contents", label: "What the file covers" },
     record && { id: "on-record", label: "On record" },
     { id: "all-checks", label: "All checks" },
     report && { id: "compare", label: "How it compares" },
     { id: "similar", label: "Similar repos" },
-    // The id predates the Action joining this card; links to it still land.
-    { id: "embed-badge", label: "Add to your repo" },
   ].filter((x): x is NavSection => Boolean(x));
 
   const jsonLd = repoJsonLd(repo, { signals, summary, about });
@@ -157,6 +157,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           repo={repo}
           about={about}
           topicLinks={topicHrefs}
+          hasFixes={agents.some((a) => a.suggestions.length > 0)}
           language={hub && hubHref ? { label: hub.label, href: hubHref } : undefined}
         />
         <LiveScoreNudge page="repo" />
@@ -182,11 +183,24 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         </Section>
 
         <Section id="fix-first">
-          <ModelSuggestionsSwitch {...suggestionSwitchProps(agents)} />
+          <ModelSuggestionsSwitch {...suggestionSwitchProps(agents)} slug={slug} />
         </Section>
 
         <Section id="agent-scores">
           <PerModelScores modelScores={modelScores} signals={signals} ranks={boardRanks(id)} />
+        </Section>
+
+        <Section id="embed-badge">
+          <RepoAddOns
+            appUrl={APP_URL}
+            host={repo.host}
+            owner={repo.owner}
+            name={repo.name}
+            repoPagePath={path}
+            score={repo.overall_score}
+            page="repo"
+          />
+          <PromoteNudge url={repo.url} page="repo" />
         </Section>
 
         {instructions && (
@@ -247,18 +261,6 @@ export default async function Page({ params }: { params: Promise<Params> }) {
             ]
               .filter(Boolean)
               .join(" ")}
-          />
-        </Section>
-
-        <Section id="embed-badge">
-          <RepoAddOns
-            appUrl={APP_URL}
-            host={repo.host}
-            owner={repo.owner}
-            name={repo.name}
-            repoPagePath={path}
-            score={repo.overall_score}
-            page="repo"
           />
         </Section>
 

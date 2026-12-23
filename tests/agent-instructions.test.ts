@@ -47,6 +47,19 @@ describe("agentInstructions", () => {
     assert.deepEqual(d?.absentMain, []);
   });
 
+  it("names the agents the main file doesn't serve, unless their own file does", () => {
+    const main = {
+      ...s("agents_md", 1, "Substantive (900 characters)", "CLAUDE.md"),
+      byModel: { "gpt-5-codex": 0, "gemini-cli": 0, "claude-code": 0.5 },
+    };
+    assert.deepEqual(agentInstructions([main, ...none], share)?.missed, {
+      none: ["gpt-5-codex", "gemini-cli"],
+      little: ["claude-code"],
+    });
+    const gemini = s("gemini_md", 1, "Substantive GEMINI.md (900 characters)", "GEMINI.md");
+    assert.deepEqual(agentInstructions([main, gemini], share)?.missed.none, ["gpt-5-codex"]);
+  });
+
   it("lists every main-file name when none matched", () => {
     const d = agentInstructions([s("agents_md", 0, "No agent instructions file found"), ...none], share);
     assert.equal(d?.main, null);

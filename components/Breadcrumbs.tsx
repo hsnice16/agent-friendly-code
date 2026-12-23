@@ -1,3 +1,5 @@
+"use client";
+
 import { BreadcrumbJsonLd, breadcrumbTrail, type Crumb } from "./BreadcrumbJsonLd";
 import { IntentLink } from "./IntentLink";
 

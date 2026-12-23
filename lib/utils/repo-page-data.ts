@@ -45,21 +45,21 @@ type BoardRank = { rank: number; total: number };
 // the board's stats can stay the same across a same-second save.
 let boards: { key: string; byModel: Map<string, { position: Map<number, number>; total: number }> } | null = null;
 
-/** The repo's place on each agent's board, numbered as the board numbers it. */
+/** The repo's place on the overall board and each agent's, numbered as the board numbers it. */
 export function boardRanks(repoId: number): Record<string, BoardRank> {
   const key = dbVersion();
   if (boards?.key !== key) boards = { key, byModel: new Map() };
 
   const out: Record<string, BoardRank> = {};
-  for (const m of MODELS) {
-    let board = boards.byModel.get(m.id);
+  for (const model of ["overall" as const, ...MODELS.map((m) => m.id)]) {
+    let board = boards.byModel.get(model);
     if (!board) {
-      const rows = listLeaderboard({ model: m.id });
+      const rows = listLeaderboard({ model });
       board = { position: new Map(rows.map((r, i) => [r.id, i + 1])), total: rows.length };
-      boards.byModel.set(m.id, board);
+      boards.byModel.set(model, board);
     }
     const rank = board.position.get(repoId);
-    if (rank) out[m.id] = { rank, total: board.total };
+    if (rank) out[model] = { rank, total: board.total };
   }
   return out;
 }

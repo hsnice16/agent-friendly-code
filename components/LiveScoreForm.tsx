@@ -2,13 +2,17 @@
 
 import { ArrowRight } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type LiveScoreFormPage, track } from "@/lib/analytics-events";
 import { findBoardRepo } from "@/lib/board";
+import { markSubmitted } from "@/lib/live-score/recents";
 import { SUPPORTED_HOSTS } from "@/lib/live-score/supported";
 import { parseRepoUrl } from "@/lib/repo-url";
 import { loadBoardData } from "@/lib/use-board-data";
+import { useEarlyInput } from "@/lib/use-early-input";
+import { usePageRestored } from "@/lib/use-page-restored";
 import { hostLabel } from "@/lib/utils/format";
+import { DRAFT_PARAM } from "@/lib/utils/generator-path";
 import { liveScorePath, repoPath } from "@/lib/utils/repo-path";
 
 export function LiveScoreForm({
@@ -25,6 +29,14 @@ export function LiveScoreForm({
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEarlyInput(input, setValue);
+  // A repo that 404s is a full page load, so Back can restore this one mid-submit.
+  usePageRestored(() => setPending(false));
+
+  // The generator's visitor came for the draft, which is well down the result page.
+  // A query, not the hash: a board repo's score URL redirects, which drops a hash.
+  const query = page === "generator" ? `?${DRAFT_PARAM}=1` : "";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,7 +57,8 @@ export function LiveScoreForm({
         () => null,
       );
       if (onBoard) {
-        router.push(repoPath(onBoard));
+        markSubmitted(onBoard);
+        router.push(repoPath(onBoard) + query);
         return;
       }
       setPending(false);
@@ -58,13 +71,15 @@ export function LiveScoreForm({
     setError(null);
     setPending(true);
     track({ name: "live_score_submit", host: parsed.host, page });
-    router.push(liveScorePath(parsed));
+    markSubmitted(parsed);
+    router.push(liveScorePath(parsed) + query);
   }
 
   return (
     <form onSubmit={submit} className={className}>
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <input
+          ref={input}
           id={inputId}
           type="text"
           value={value}

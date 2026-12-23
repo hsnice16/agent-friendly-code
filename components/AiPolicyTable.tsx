@@ -1,4 +1,6 @@
 import { type AiPolicy, groupByStance, STANCE_LABEL, STANCE_MEANING, type Stance, stanceAnchor } from "@/lib/ai-policy";
+import { packRows } from "@/lib/utils/pack-rows";
+import { shortenRepoUrl } from "@/lib/utils/repo-file-url";
 import { repoKey } from "@/lib/utils/repo-path";
 
 import { AiPolicyTableView } from "./AiPolicyTableView";
@@ -15,16 +17,17 @@ export function AiPolicyTable({ policies, onBoard }: { policies: AiPolicy[]; onB
     label: STANCE_LABEL[g.stance],
     meaning: STANCE_MEANING[g.stance],
     anchor: stanceAnchor(g.stance),
-    rows: g.policies.map((p) => ({
-      key: repoKey(p),
-      host: p.host,
-      owner: p.owner,
-      name: p.name,
-      onBoard: onBoard.has(repoKey(p)),
-      summary: p.summary,
-      url: p.url,
-      path: p.path,
-    })),
+    rows: packRows(
+      g.policies.map((p) => ({
+        owner: p.owner,
+        name: p.name,
+        onBoard: onBoard.has(repoKey(p)),
+        summary: p.summary,
+        url: shortenRepoUrl(p, p.url),
+        path: p.path,
+        host: p.host,
+      })),
+    ),
   }));
 
   return <AiPolicyTableView groups={groups} />;

@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
+import { IntentLink } from "@/components/IntentLink";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel } from "@/components/Panel";
 import { staticPageMetadata } from "@/lib/page-meta";
@@ -14,7 +15,16 @@ export default function RoadmapPage() {
       <PageHeader
         crumbs={{ current: { name: "Roadmap", path: "/roadmap" } }}
         title="Roadmap"
-        lead="Each item links to its task file: the plan, what counts as done, and known limits."
+        lead={
+          <>
+            Each item links to its task file: the plan, what counts as done, and known limits. What has already shipped
+            is in the{" "}
+            <IntentLink href="/changelog" className="prose-link">
+              changelog
+            </IntentLink>
+            .
+          </>
+        }
       />
 
       <div className="flex flex-col gap-3.5">

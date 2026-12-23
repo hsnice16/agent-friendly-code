@@ -12,10 +12,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { LinkedText } from "@/components/LinkedText";
 import { LiveScoreNudge } from "@/components/LiveScoreNudge";
 import { LINK } from "@/components/link-class";
+import { OtherChecksView } from "@/components/OtherChecksView";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
 import { SkillsCensusPanel } from "@/components/SkillsCensusPanel";
+import { StatList } from "@/components/StatList";
 import { getAgentSkillsReport } from "@/lib/agent-skills-data";
 import { frameworkExampleLinks, languageExampleLinks } from "@/lib/agents-md-example-links";
 import { AUTHOR_JSON_LD } from "@/lib/author";
@@ -199,33 +201,25 @@ export default async function CheckPage({ params }: { params: Promise<Params> })
       <div className="mt-3.5 grid grid-cols-1 items-stretch gap-3.5 md:grid-cols-2">
         <Panel className="h-full">
           <PanelHeading>{questions.agents}</PanelHeading>
-          <ul className="link-list">
-            {stats.agents.map(({ model, share }) => (
-              <li key={model.id} className="flex items-baseline justify-between gap-3 link-row">
-                <IntentLink href={modelPath(model.id)} className={`${LINK} cover-link`}>
-                  {model.label}
-                </IntentLink>
-                <span className="tabular-nums">{percent(share, 1)} of its score</span>
-              </li>
-            ))}
-          </ul>
+          <StatList
+            items={stats.agents.map(({ model, share }) => ({
+              label: model.label,
+              value: `${percent(share, 1)} of its score`,
+              href: modelPath(model.id),
+            }))}
+          />
         </Panel>
 
         {languages.length > 0 && (
           <Panel className="h-full">
             <PanelHeading>Pass rate by language</PanelHeading>
-            <ul className="link-list">
-              {languages.map((l) => (
-                <li key={l.slug} className="flex items-baseline justify-between gap-3 link-row">
-                  <IntentLink href={hubPath(l.slug)} className={`${LINK} cover-link`}>
-                    {l.label}
-                  </IntentLink>
-                  <span className="tabular-nums">
-                    {l.counts.full} of {l.counts.total} ({percent(l.counts.full, l.counts.total)})
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <StatList
+              items={languages.map((l) => ({
+                label: l.label,
+                value: `${l.counts.full} of ${l.counts.total} (${percent(l.counts.full, l.counts.total)})`,
+                href: hubPath(l.slug),
+              }))}
+            />
           </Panel>
         )}
       </div>
@@ -283,17 +277,7 @@ export default async function CheckPage({ params }: { params: Promise<Params> })
         )}
       </p>
 
-      <nav
-        aria-label="Other checks"
-        className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-muted"
-      >
-        <span>Other checks:</span>
-        {SIGNALS.filter((s) => s.id !== id).map((s) => (
-          <IntentLink key={s.id} href={checkPath(s.id)} className="dim-link">
-            {s.label}
-          </IntentLink>
-        ))}
-      </nav>
+      <OtherChecksView checks={SIGNALS.filter((s) => s.id !== id).map((s) => [s.id, s.label])} />
     </>
   );
 }

@@ -31,9 +31,9 @@ export function SizeDocs() {
           <ExternalLink href={CODEX_AGENTS_MD}>Codex docs</ExternalLink>).
         </li>
         <li>
-          <strong className="text-ink">Devin</strong> includes the first 16 KiB of each AGENTS.md; what comes after it
-          reads only on demand. It advises keeping critical instructions near the top and always-on guidance under 16
-          KiB (<ExternalLink href={DEVIN_AGENTS_MD}>Devin docs</ExternalLink>).
+          <strong className="text-ink">Devin</strong> includes the first 16 KiB of each AGENTS.md and reads the rest
+          only on demand. It advises keeping critical instructions near the top and always-on guidance under 16 KiB (
+          <ExternalLink href={DEVIN_AGENTS_MD}>Devin docs</ExternalLink>).
         </li>
       </ul>
     </Panel>

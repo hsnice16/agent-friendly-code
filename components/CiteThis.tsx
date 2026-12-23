@@ -20,7 +20,7 @@ export function CiteThis({
   return (
     <Panel>
       <PanelHeading>Cite this</PanelHeading>
-      <CopySnippet text={`${APP_NAME}. "${title}." Data as of ${asOf}. ${APP_URL}${path}`} />
+      <CopySnippet wrap text={`${APP_NAME}. "${title}." Data as of ${asOf}. ${APP_URL}${path}`} />
       {children}
     </Panel>
   );

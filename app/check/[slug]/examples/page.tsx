@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 
 import { AgentsMdExampleTable } from "@/components/AgentsMdExampleTable";
 import { CheckRepoList } from "@/components/CheckRepoList";
+import { DotLinks } from "@/components/DotLinks";
 import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { LinkedText } from "@/components/LinkedText";
-import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
+import { StatList } from "@/components/StatList";
 import {
   type AgentsMdExamples,
   examplesDescription,
@@ -143,32 +144,20 @@ export default async function AgentsMdExamplesPage({ params }: { params: Promise
         <div className="mb-3.5">
           <Panel>
             <PanelHeading>Examples by language</PanelHeading>
-            <ul className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 text-[14px] text-ink-dim sm:grid-cols-2 md:grid-cols-3">
-              {ex.languages.map((l) => (
-                <li key={l.slug} className="flex items-baseline justify-between gap-3 link-row">
-                  <IntentLink
-                    href={l.withFile >= LANGUAGE_EXAMPLES_MIN ? languageExamplesPath(l.slug) : hubPath(l.slug)}
-                    className={`${LINK} cover-link`}
-                  >
-                    {l.label}
-                  </IntentLink>
-                  <span className="tabular-nums">
-                    {l.withFile} of {l.total} ({percent(l.withFile, l.total)})
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <StatList
+              className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 text-[14px] text-ink-dim sm:grid-cols-2 md:grid-cols-3"
+              items={ex.languages.map((l) => ({
+                label: l.label,
+                value: `${l.withFile} of ${l.total} (${percent(l.withFile, l.total)})`,
+                href: l.withFile >= LANGUAGE_EXAMPLES_MIN ? languageExamplesPath(l.slug) : hubPath(l.slug),
+              }))}
+            />
             {frameworks.length > 0 && (
               <p className="mt-3 mb-0 text-[14px] text-ink-dim">
                 By framework, with what to put in the file:{" "}
-                {frameworks.map((f, i) => (
-                  <span key={f.guide.slug}>
-                    {i > 0 && " · "}
-                    <IntentLink href={frameworkExamplesPath(f.guide.slug)} className={LINK}>
-                      {f.guide.label}
-                    </IntentLink>
-                  </span>
-                ))}
+                <DotLinks
+                  links={frameworks.map((f) => ({ href: frameworkExamplesPath(f.guide.slug), label: f.guide.label }))}
+                />
               </p>
             )}
           </Panel>
@@ -227,16 +216,14 @@ export default async function AgentsMdExamplesPage({ params }: { params: Promise
             <LinkedText text={CHECK_CONTENT[SIGNAL_ID].why} />
           </p>
           <p className="mt-3 mb-1.5 text-[13px] text-muted">The weight each agent gives this check:</p>
-          <ul className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 text-[14px] text-ink-dim sm:grid-cols-3">
-            {readers.map(({ m, weight }) => (
-              <li key={m.id} className="flex items-baseline justify-between gap-3 link-row">
-                <IntentLink href={modelPath(m.id)} className={`${LINK} cover-link`}>
-                  {m.label}
-                </IntentLink>
-                <span className="tabular-nums">{weight.toFixed(1)}</span>
-              </li>
-            ))}
-          </ul>
+          <StatList
+            className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 text-[14px] text-ink-dim sm:grid-cols-3"
+            items={readers.map(({ m, weight }) => ({
+              label: m.label,
+              value: weight.toFixed(1),
+              href: modelPath(m.id),
+            }))}
+          />
           <p className="mt-3 mb-0 text-[13px] text-muted">
             The{" "}
             <IntentLink href="/methodology" className="prose-link">

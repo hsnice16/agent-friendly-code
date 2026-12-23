@@ -17,7 +17,7 @@ export const AGENTS_MD_IGNORED: Guide = {
     "Which files Claude Code, Codex, Grok Build, Gemini CLI, Aider and others read, what outranks AGENTS.md, size caps, and how to check what each agent loaded.",
   lead: "Usually one of four things: the agent doesn't read AGENTS.md without a setting (Gemini CLI, Aider); another file outranks it (a CLAUDE.md in Claude Code, an AGENTS.override.md in Codex or Pi); it sits outside the directories the agent searches; or it's past the agent's size cap (Codex 32 KiB combined, Devin 16 KiB per file). Ask the agent what it loaded before you rewrite the file.",
   published: "2026-11-25",
-  updated: "2026-12-19",
+  updated: "2026-12-23",
   about: ["AGENTS.md", "CLAUDE.md", "AI coding agents", "Troubleshooting"],
   sections: [
     {
@@ -33,6 +33,10 @@ export const AGENTS_MD_IGNORED: Guide = {
           caption: "Instruction files each coding agent reads, and whether AGENTS.md needs a setting",
           head: ["Agent", "What it reads, and which wins", "Setting needed for AGENTS.md?"],
           rows: rows("reads", "needs"),
+        },
+        {
+          kind: "p",
+          text: `Using [Antigravity](${guidePath("antigravity-agents-md")}) or [OpenCode](${guidePath("opencode-agents-md")})? We don't score them, so each has its own page.`,
         },
       ],
     },

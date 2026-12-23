@@ -32,7 +32,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     "AGENTS.md and CLAUDE.md load every session; a SKILL.md loads when a task needs it. What goes in each, the SKILL.md format, and where agents find skills.",
   lead: "AGENTS.md (or CLAUDE.md) is always-on context: every session reads it before work starts. A skill is an on-demand procedure: the agent sees only its name and description until a task matches, then loads the full SKILL.md. Put what every task needs in AGENTS.md, and multi-step procedures only some tasks need in skills.",
   published: "2026-11-16",
-  updated: "2026-12-19",
+  updated: "2026-12-23",
   about: ["AGENTS.md", "Agent Skills", "SKILL.md", "CLAUDE.md", "AI coding agents"],
   sections: [
     {
@@ -51,7 +51,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     },
     {
       id: "decide",
-      heading: "AGENTS.md vs CLAUDE.md vs skills: where does each instruction go?",
+      heading: "AGENTS.md or a skill: where does each instruction go?",
       blocks: [
         {
           kind: "table",
@@ -87,7 +87,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
         },
         {
           kind: "p",
-          text: "The test: if an agent would get the task wrong without the line, and it applies to most tasks, it goes in AGENTS.md. If it is step 4 of a 9-step procedure, the whole procedure is a skill.",
+          text: "The test: if an agent would get the task wrong without the line, and it applies to most tasks, it goes in AGENTS.md. If it is step 4 of a 9-step procedure, the whole procedure is a skill. For Claude Code's own rules, hooks and settings, see [rules vs CLAUDE.md vs skills](/guide/claude-code-rules-vs-skills).",
         },
       ],
     },
@@ -224,8 +224,8 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
       a: "Not according to its docs, which list `~/.claude/skills/`, `.claude/skills/` (including in subdirectories) and plugin skills, and never mention `.agents/`. For Claude Code, use `.claude/skills/`.",
     },
     {
-      q: "CLAUDE.md vs skills: which for a release checklist?",
-      a: "A skill. CLAUDE.md loads every session, so a checklist used once a month costs context every day. The skill's description tells Claude when to load it.",
+      q: "Does a release checklist go in AGENTS.md or a skill?",
+      a: "A skill. AGENTS.md loads every session, so a checklist used once a month costs context every day. The skill's description tells the agent when to load it.",
     },
     {
       q: "Do skills replace AGENTS.md?",
@@ -261,6 +261,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     { href: "/check/agent-skills", label: "Check your agent skills" },
     { href: "/report/agent-skills", label: "Agent skills in repos" },
     { href: "/check/agents-md", label: "Check your AGENTS.md" },
+    { href: guidePath("claude-code-rules-vs-skills"), label: "Claude Code rules vs skills" },
     { href: guidePath("claude-md"), label: "CLAUDE.md guide" },
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },
     { href: "/agents", label: "What each agent reads" },
