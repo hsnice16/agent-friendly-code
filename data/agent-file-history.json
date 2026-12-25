@@ -253,7 +253,7 @@
     "https://github.com/scikit-learn/scikit-learn": {"agentsMd":["2026-04-24","2026-04-24"]},
     "https://github.com/scrapy/scrapy": {"agentsMd":["2026-06-01","2026-09-16","2026-09-15"]},
     "https://github.com/scylladb/scylladb": {"agentsMd":["2026-06-17","2026-06-17"]},
-    "https://github.com/sgl-project/sglang": {"agentSkills":["2026-10-24","2026-10-24"]},
+    "https://github.com/sgl-project/sglang": {"agentsMd":["2026-07-21","2026-12-25","2026-12-24"],"agentSkills":["2026-10-24","2026-10-24"]},
     "https://github.com/shadcn-ui/ui": {"cursorRules":["2026-04-26","2026-04-26"]},
     "https://github.com/shopify/cli": {"agentsMd":["2026-04-25","2026-06-23","2026-06-19"],"cursorRules":["2026-04-26","2026-04-26"],"agentSkills":["2026-10-24","2026-10-24"]},
     "https://github.com/significant-gravitas/autogpt": {"agentsMd":["2026-04-24","2026-04-24"],"agentSkills":["2026-10-24","2026-10-24"]},
