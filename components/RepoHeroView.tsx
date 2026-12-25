@@ -60,7 +60,7 @@ export function RepoHeroView({ repo, about, commitSha, language, topicLinks, has
       <div className="flex flex-col gap-5 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:py-6">
         <div className="min-w-0 flex-1">
           {/* The pills sit beside the h1, not in it: inside, its text read "owner/nameGitHub".
-              `[&>span]:ml-0`: the pills' own ml-2 indents them when they wrap under the h1. */}
+              `[&>span]:ml-0`: OwnRepoTag's own margin would indent it when it wraps under the h1. */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 [&>span]:ml-0">
             <h1 className="m-0 min-w-0 break-words text-[20px] font-semibold tracking-tight sm:text-[22px]">
               {repo.owner}/{repo.name}

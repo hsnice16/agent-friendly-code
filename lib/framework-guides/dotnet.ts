@@ -34,7 +34,7 @@ export const DOTNET: FrameworkGuide = {
     "No passwords or keys in `appsettings.json`; use `dotnet user-secrets` in development.",
     "With Central Package Management, `<PackageReference>` has no `Version`; set it in `Directory.Packages.props`.",
     "`global.json` `sdk.version` takes a full version such as `10.0.100`, never `10` or `10.0.x`.",
-    '`dotnet test` runs VSTest unless `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`.',
+    '`dotnet test` runs VSTest unless `global.json` sets `"test": { "runner": "Microsoft.Testing.Platform" }`; from .NET 11 the `DOTNET_TEST_RUNNER` environment variable overrides it.',
   ],
   sources: [
     "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/sdk",

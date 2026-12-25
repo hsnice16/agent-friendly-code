@@ -38,14 +38,18 @@ const MAX_URL_LENGTH = 500;
 // github.com/sponsors/x and /orgs/x are GitHub's own pages, and packages list the first as a funding link.
 const GITHUB_PAGES = /^(sponsors|orgs)$/i;
 
+// The address "Copy SSH" gives: `git@github.com:owner/name.git`.
+const SSH_RE = /^(?:ssh:\/\/)?git@([a-z.]+)[:/]/i;
+
 const isDots = (segment: string) => /^\.+$/.test(segment);
 
 export function parseRepoUrl(input: string): ParsedRepo | null {
   const trimmed = input.trim();
   if (trimmed.length > MAX_URL_LENGTH || /\s/.test(trimmed)) return null;
 
+  const url = trimmed.replace(SSH_RE, "$1/");
   for (const p of PATTERNS) {
-    const m = trimmed.match(p.re);
+    const m = url.match(p.re);
     if (!m) continue;
 
     const owner = m[1];

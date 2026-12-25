@@ -10,6 +10,22 @@ type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    label: "0.10.1",
+    date: "2026-12-25",
+    title: "More files recognised",
+    highlights: [
+      "Git hooks committed as a script (`.githooks/pre-commit`, `tools/pre-push`, `ui/.husky/pre-commit`) and Vite+ hooks now count.",
+      "Tests, linter, type config and manifests are found in a monorepo's packages; more license, contributing, mise and Poetry files are recognised.",
+      "Skills grouped in subfolders count for Grok Build and Pi, flat `.md` skills for Kimi Code CLI and OpenHands, and `AGENTS.override.md` for Pi.",
+      "`npx agent-friendly-code` scores the repo you are in with one command, and `--min-score` fails a CI job below a score you choose.",
+      "After a sponsor or promotion checkout, the page opens at the result; a slot someone else took no longer uses up one of your tries, and an unusable logo is refused as you pick it.",
+      "Live Score and Promote accept the SSH link GitHub's Code button copies (`git@github.com:owner/name.git`).",
+      'Repo pages say "What we didn\'t find" instead of "What it\'s missing": a check that finds no file isn\'t proof there is none.',
+      "Devin's AGENTS.md limit is corrected to 64 KiB across the guides and the size report.",
+      "The skill page suggests current model families, and the benchmarks guide has the December Terminal-Bench 4.1 standings and OpenAI's SWE-Bench Pro retraction.",
+    ],
+  },
+  {
     label: "0.10.0",
     date: "2026-12-23",
     title: "Promoted repos and a dark mode switch",

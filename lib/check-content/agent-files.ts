@@ -3,7 +3,7 @@ import type { CheckContent } from "./types";
 export const AGENT_FILE_CHECKS: Record<string, CheckContent> = {
   agents_md: {
     published: "2026-10-12",
-    updated: "2026-12-19",
+    updated: "2026-12-25",
     title: "What is AGENTS.md? Format, best practices and a template",
     description:
       "AGENTS.md is plain markdown that tells AI coding agents how to work in your repo. What to put in it, a template, which agents read it, and who has one.",
@@ -15,7 +15,7 @@ export const AGENT_FILE_CHECKS: Record<string, CheckContent> = {
       "50%: the file has under 200 characters.",
       "20%: the file exists but is empty, as is any other of the five.",
       "Fail: none of the five files exists.",
-      "Each agent is graded on the files its docs name. Codex counts AGENTS.override.md or AGENTS.md; Kimi Code CLI, AGENTS.md or `.kimi-code/AGENTS.md`; Gemini CLI, AGENTS.md; none of them CLAUDE.md. Claude Code counts CLAUDE.md with what it imports, or AGENTS.md when there is no CLAUDE.md.",
+      "Five agents are graded on their own files. Codex counts AGENTS.override.md or AGENTS.md; Pi, the first of those and CLAUDE.md that exists, even if empty; Kimi Code CLI, AGENTS.md or `.kimi-code/AGENTS.md`; Gemini CLI, AGENTS.md; Claude Code, CLAUDE.md with what it imports, or AGENTS.md or `.claude/AGENTS.md` when there is no CLAUDE.md. The rest are graded on the five files above.",
     ],
     fix: "Add an AGENTS.md at the repo root with the contents above. A CLAUDE.md alone counts only for the agents that read it; when a repo has both, Claude Code reads only CLAUDE.md, so add an `@AGENTS.md` line to it. Cursor rule files have their own check.",
   },
@@ -53,12 +53,12 @@ export const AGENT_FILE_CHECKS: Record<string, CheckContent> = {
   },
   openhands_setup: {
     published: "2026-10-12",
-    updated: "2026-12-14",
+    updated: "2026-12-25",
     title: ".openhands/setup.sh: the setup script OpenHands runs",
     description:
       "What .openhands/setup.sh does, when OpenHands runs it, how we score it, and how many popular open source repos have one.",
     what: "`.openhands/setup.sh` is a shell script that prepares a repo for OpenHands: it installs dependencies and sets up what the tests need.",
-    why: "Per its repo-customization docs, OpenHands Enterprise tries to run this script before the agent's first turn, and in standalone Agent Canvas you run it from the conversation's terminal, so the agent starts with a working environment instead of figuring out the install. Only OpenHands reads it, so this check only affects its score.",
+    why: "Per its repo-customization docs, OpenHands Enterprise (1.113.0 and later) runs this script before the agent's first turn, and in standalone Agent Canvas you run it from the conversation's terminal, so the agent starts with a working environment instead of figuring out the install. Only OpenHands reads it, so this check only affects its score.",
     scoring: [
       "Full pass: `.openhands/setup.sh` exists and is not empty.",
       "20%: the file exists but is empty.",
@@ -84,15 +84,15 @@ export const AGENT_FILE_CHECKS: Record<string, CheckContent> = {
   },
   agent_skills: {
     published: "2026-10-24",
-    updated: "2026-12-19",
+    updated: "2026-12-25",
     title: "What are agent skills? SKILL.md format, fields and examples",
     description:
       "Agent skills are SKILL.md folders agents load when a task matches: the frontmatter fields, how to install one, and which agents read .agents/skills.",
     what: "An agent skill is a folder holding a `SKILL.md`: a `name` and `description` in its frontmatter, then the steps for one task, such as running a single test or cutting a release. Agents read only the descriptions up front and load a skill when a task matches. Install one with `npx skills add <owner>/<repo>`, or `gh skill install <owner>/<repo> <skill>` in GitHub CLI 2.90 or later; a repo's own skills go in `.agents/skills/`.",
-    why: "AGENTS.md loads in full every time, so it must stay short. Skills hold longer task-specific steps without costing context on every task. Codex, Grok Build, Devin, Gemini CLI, Kimi Code CLI, OpenHands and Pi all load `.agents/skills/`. Claude Code keeps its skills in `.claude/skills/` instead, and Aider has none. Grok Build and Devin also load `.claude/skills/`, but only `.agents/skills/` reaches all seven.",
+    why: "AGENTS.md loads in full every time, so it must stay short. Skills hold longer task-specific steps without costing context on every task. Codex, Grok Build, Devin, Gemini CLI, Kimi Code CLI, OpenHands and Pi all load `.agents/skills/`. Claude Code keeps its skills in `.claude/skills/` instead, and Aider has none. Grok Build and Devin also load `.claude/skills/`, but only `.agents/skills/` reaches all seven. Grok Build here is the desktop app; its terminal UI reads project skills from `.grok/skills/`.",
     scoring: [
       "Full pass: at least one `.agents/skills/<name>/SKILL.md` at the repo root.",
-      "Each agent is graded on the folders its docs name: Claude Code on `.claude/skills/` alone; Grok Build also on `.cursor/skills/`, `.claude/skills/` and `.codex/skills/`; Devin on nine more, such as `.devin/skills/`; Gemini CLI on `.gemini/skills/`; Kimi Code CLI on `.kimi-code/skills/`; OpenHands on `.openhands/skills/` and `.openhands/microagents/`; Pi on `.pi/skills/`. Aider reads no skills.",
+      "Each agent is graded on the folders its docs name: Claude Code on `.claude/skills/` alone; Grok Build also on `.cursor/skills/`, `.claude/skills/` and `.codex/skills/`; Devin on nine more, such as `.devin/skills/`; Gemini CLI on `.gemini/skills/`; Kimi Code CLI on `.kimi-code/skills/`; OpenHands on `.openhands/skills/` and `.openhands/microagents/`; Pi on `.pi/skills/`. Skills grouped in subfolders count for Grok Build and Pi, a subproject's skills folder for Grok Build, and a bare `.agents/skills/<name>.md` for Kimi Code CLI and OpenHands. Aider reads no skills.",
       "Fail: none. We check that the files exist, not what they say.",
     ],
     fix: "Create `.agents/skills/<name>/SKILL.md` for each workflow an agent repeats in this repo, with `name` and `description` frontmatter and the steps below. Point to them from AGENTS.md so agents know they exist.",

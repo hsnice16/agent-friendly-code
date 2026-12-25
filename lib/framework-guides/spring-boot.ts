@@ -17,8 +17,8 @@ export const SPRING_BOOT: FrameworkGuide = {
   intro:
     "Most Spring Boot code agents learned is 3.x, and Boot 4 breaks it: starters are split into modules, Jackson 3 moves packages, and test annotations were removed. State the Boot version and build tool.",
   commands: [
-    { cmd: "mvn spring-boot:run", note: "or `gradle bootRun`; runs exploded, as in the IDE" },
-    { cmd: "mvn spring-boot:test-run", note: "or `gradle bootTestRun`: the test main, with dev services" },
+    { cmd: "./mvnw spring-boot:run", note: "or `./gradlew bootRun`; runs exploded, as in the IDE" },
+    { cmd: "./mvnw spring-boot:test-run", note: "or `./gradlew bootTestRun`: the test main, with dev services" },
   ],
   layout: [
     "Maven or Gradle, and whether the wrapper (`./mvnw`, `./gradlew`) is checked in.",

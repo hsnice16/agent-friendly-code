@@ -29,8 +29,8 @@ export default function PrivacyPage() {
       >
         <p className="mt-2 text-[13px] text-muted">Last updated: {LAST_UPDATED}.</p>
         <p className="mt-1 text-[13px] text-muted">
-          Changed on {LAST_UPDATED}: we no longer keep a sponsor&apos;s email, we keep the checkout-limit hash for up to
-          a day (was an hour), we count hovers on sponsor slots, repo promotions are sold, and your theme choice,
+          Changed on December 23, 2026: we no longer keep a sponsor&apos;s email, we keep the checkout-limit hash for up
+          to a day (was an hour), we count hovers on sponsor slots, repo promotions are sold, and your theme choice,
           previous scores, last submitted repo and sponsor form text are kept in your browser.
         </p>
       </PageHeader>
@@ -85,10 +85,10 @@ export default function PrivacyPage() {
             </li>
             <li className="mt-2">
               <strong className="text-ink">Browser storage.</strong> The repositories you scored, with their latest and
-              previous scores, the last release notice you were shown, your theme choice and your analytics choice are
-              kept in your browser&apos;s localStorage, and the last repository you submitted and the text of a sponsor
-              form you sent to checkout in its sessionStorage, which ends with the tab. They are never sent to us, and
-              clearing site data for this site removes them.
+              previous scores, the site's latest release as of your last visit, your theme choice and your analytics
+              choice are kept in your browser&apos;s localStorage, and the last repository you submitted and the text of
+              a sponsor form you sent to checkout in its sessionStorage, which ends with the tab. These stored copies
+              are never sent to us, and clearing site data for this site removes them.
             </li>
           </ul>
 
@@ -203,7 +203,8 @@ export default function PrivacyPage() {
             Google Analytics keeps event data for 14 months. Microsoft Clarity keeps session recordings for 30 days, and
             heatmaps and a sample of recordings for up to 9 months. Sponsor and promotion details are kept as
             &ldquo;Sponsors&rdquo; above describes; once a slot or promotion is refunded or disputed, only its payment
-            id is kept, for 30 days. We do not maintain a separate database of visitor information.
+            id is kept, for 30 days, though a copy of a logo may stay in caches for up to a day. We do not maintain a
+            separate database of visitor information.
           </p>
         </Panel>
       </div>

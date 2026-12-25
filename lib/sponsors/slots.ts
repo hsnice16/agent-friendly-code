@@ -125,6 +125,8 @@ const CHECKOUTS_PER_DAY = 8;
 // Loose: a mobile carrier can put many people behind one /48.
 const CHECKOUTS_PER_SITE_DAY = 24;
 
+const hourKey = (visitor: string) => `sponsor:rate:${visitor}`;
+
 // Counting costs store commands, so a refused visitor's next tries are answered from memory.
 const REFUSED_MS = 60_000;
 const refusedUntil = new Map<string, number>();
@@ -135,7 +137,7 @@ export async function checkoutAllowed(visitor: string, site: string | null = nul
   if ((refusedUntil.get(visitor) ?? 0) > now) return false;
   const kv = sponsorKv();
   const [hour, day] = await Promise.all([
-    kv.incr(`sponsor:rate:${visitor}`, 60 * 60),
+    kv.incr(hourKey(visitor), 60 * 60),
     kv.incr(`sponsor:rate-day:${visitor}`, DAY_SECONDS),
   ]);
   let allowed = hour <= CHECKOUTS_PER_HOUR && day <= CHECKOUTS_PER_DAY;
@@ -146,6 +148,14 @@ export async function checkoutAllowed(visitor: string, site: string | null = nul
     refusedUntil.set(visitor, now + REFUSED_MS);
   }
   return allowed;
+}
+
+/**
+ * Gives back the hourly attempt a buyer lost to someone else's hold, which the page can't
+ * show them. The daily count stands, so retrying a held slot still runs out.
+ */
+export async function refundAttempt(visitor: string): Promise<void> {
+  await sponsorKv().decr(hourKey(visitor));
 }
 
 /** Frees a hold whose checkout never opened. */

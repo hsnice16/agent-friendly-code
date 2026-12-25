@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { afterEach, describe, test } from "node:test";
 
 import { ci } from "../../lib/scoring/signals/ci";
+import { contributing } from "../../lib/scoring/signals/contributing";
 import { depsManifest } from "../../lib/scoring/signals/deps-manifest";
 import { devEnv } from "../../lib/scoring/signals/dev-env";
 import { license } from "../../lib/scoring/signals/license";
@@ -262,5 +263,53 @@ describe("pre-commit, CI, license, README guards", () => {
   test("a readme/ assets folder does not hide .github/README.md", () => {
     const r = run(readme, { "readme/shot.png": "", ".github/README.md": "x".repeat(1200) });
     assert.equal(r.matchedPath?.endsWith(".github/README.md"), true);
+  });
+});
+
+describe("monorepo packages and less common names", () => {
+  test("a config in a workspace package counts, one in an example does not", () => {
+    assert.equal(run(typeConfig, { "packages/core/tsconfig.json": "{}" }).pass, 1);
+    assert.equal(
+      run(linter, { "apps/web/eslint.config.js": "" }).matchedPath?.endsWith("apps/web/eslint.config.js"),
+      true,
+    );
+    assert.equal(run(depsManifest, { "libs/core/pyproject.toml": "" }).pass, 1);
+    assert.equal(run(typeConfig, { "packages/examples/tsconfig.json": "{}" }).pass, 0);
+    assert.equal(run(typeConfig, { "demos/chat/tsconfig.json": "{}" }).pass, 0);
+    const mesonPython = { "pyproject.toml": 'build-backend = "mesonpy"', "modules/x/meson.build": "" };
+    assert.equal(run(typeConfig, mesonPython).pass, 0);
+  });
+
+  test("a workspace member's own test folder is a suite; a deep route named test is not", () => {
+    assert.equal(run(tests, { "crates/cli/tests/cli.rs": "" }).pass, 1);
+    assert.equal(run(tests, { "modules/core/src/test/a.txt": "" }).pass, 1);
+    assert.equal(run(tests, { "src/Symfony/Component/Yaml/Tests/a.txt": "" }).pass, 1);
+    assert.equal(run(tests, { "apps/web/app/test/page.tsx": "" }).pass, 0);
+  });
+
+  test("less common names count", () => {
+    for (const f of ["CONTRIBUTING.markdown", "doc/CONTRIBUTING.adoc"]) {
+      assert.equal(run(contributing, { [f]: "x" }).pass, 1, f);
+    }
+    assert.equal(run(readme, { "README.asc": "x".repeat(1200) }).pass, 1);
+    assert.equal(run(linter, { "golangci.yml": "" }).pass, 1);
+    for (const f of ["mise.toml", ".tool-versions", "poetry.lock", "pdm.lock"]) {
+      assert.ok(run(devEnv, { [f]: "" }).pass > 0, f);
+    }
+  });
+
+  test("named licenses count, notices for bundled code do not", () => {
+    for (const f of ["MIT-LICENSE", "COPYRIGHT", "LICENSE-Acme-Source-Available.md"]) {
+      assert.equal(run(license, { [f]: "" }).pass, 1, f);
+    }
+    for (const f of [
+      "LICENSE-THIRD-PARTY",
+      "LICENSE-binary",
+      "LICENSE_HISTORY",
+      "license-check.sh",
+      "license-report.csv",
+    ]) {
+      assert.equal(run(license, { [f]: "" }).pass, 0, f);
+    }
   });
 });

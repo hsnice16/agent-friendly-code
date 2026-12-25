@@ -31,9 +31,9 @@ export function SizeDocs() {
           <ExternalLink href={CODEX_AGENTS_MD}>Codex docs</ExternalLink>).
         </li>
         <li>
-          <strong className="text-ink">Devin</strong> includes the first 16 KiB of each AGENTS.md and reads the rest
-          only on demand. It advises keeping critical instructions near the top and always-on guidance under 16 KiB (
-          <ExternalLink href={DEVIN_AGENTS_MD}>Devin docs</ExternalLink>).
+          <strong className="text-ink">Devin</strong> includes up to the first 64 KiB of each AGENTS.md, within 72 KiB
+          for all rules loaded at once, and reads the rest on demand. It advises keeping critical instructions near the
+          top (<ExternalLink href={DEVIN_AGENTS_MD}>Devin docs</ExternalLink>).
         </li>
       </ul>
     </Panel>
@@ -48,8 +48,8 @@ export function SizeAdvice({ median }: { median: string }) {
       </PanelHeading>
       <ul className="m-0 ml-5 flex list-disc flex-col gap-2 text-[14.5px] leading-relaxed text-ink-dim">
         <li>
-          Short enough that every line earns its place. The typical file here is about {median} characters; past 16 KiB,
-          Devin no longer loads all of it up front.
+          Short enough that every line earns its place. The typical file here is about {median} characters; past 32 KiB
+          combined, Codex stops adding files by default.
         </li>
         <li>
           Commands first: install, test, a single test, lint and typecheck. Then what the code can&apos;t tell an agent:

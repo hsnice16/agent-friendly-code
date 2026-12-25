@@ -37,8 +37,8 @@ const OWN_FILES: { signalId: string; file: string; shown: string; matches: (p: s
   },
 ];
 
-// Pi loads only the first of AGENTS.md and CLAUDE.md, and an empty AGENTS.md
-// still counts as first (its AGENT_READS note).
+// Pi loads only the first of AGENTS.override.md, AGENTS.md and CLAUDE.md, and an
+// empty one still counts as first (its AGENT_READS note).
 export const FIRST_FILE_ONLY: ModelId[] = ["pi"];
 const firstFileOnly = FIRST_FILE_ONLY.map((id) => MODEL_BY_ID[id].label);
 
@@ -73,7 +73,9 @@ export function fileReaders(signals: SignalResult[], root: RootFiles): FileReade
   const main = byId.get("agents_md");
   if (main?.matchedPath && hasAgentFile(main)) {
     const path = main.matchedPath.toLowerCase();
-    const known = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md"].find((f) => f.toLowerCase() === path);
+    const known = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md", ".claude/AGENTS.md"].find(
+      (f) => f.toLowerCase() === path,
+    );
     const readers = known ? mainReaders(known, root) : null;
     if (known && readers) out.push({ file: known, readers });
   }

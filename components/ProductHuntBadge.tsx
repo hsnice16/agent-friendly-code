@@ -4,13 +4,9 @@ const PH_BADGE_SRC =
   "https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1184430&theme=neutral&t=1782808971713";
 const PH_BADGE_ALT = "Agent Friendly Code - Is your codebase ready for AI coding agents? | Product Hunt";
 
-type Props = {
-  className?: string;
-};
-
-export function ProductHuntBadge({ className }: Props) {
+export function ProductHuntBadge() {
   return (
-    <a target="_blank" href={PH_POST_URL} className={`hover:opacity-80 ${className ?? ""}`} rel="noopener noreferrer">
+    <a target="_blank" href={PH_POST_URL} className="hover:opacity-80" rel="noopener noreferrer">
       {/* Lazy: React preloads every eager <img> in the head, which put this footer badge ahead of the page's own requests. */}
       <img
         width={250}

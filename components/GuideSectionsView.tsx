@@ -173,7 +173,7 @@ function AgentBoardTable({ board }: { board: AgentBoardBlock }) {
             {board.rows.map((r) => (
               <tr key={r.id}>
                 <th scope="row" className="font-medium">
-                  <IntentLink href={modelPath(r.id)} className="prose-link">
+                  <IntentLink href={modelPath(r.id)} className="cover-link prose-link">
                     {r.label}
                   </IntentLink>
                 </th>

@@ -79,7 +79,7 @@ export const MODELS: ModelProfile[] = [
     id: "devin",
     label: "Devin",
     rationale:
-      "Works in a Linux virtual machine booted from a snapshot that already has the repo cloned and its tools, dependencies, environment variables and secrets set up, then installs, lints, builds and tests like any developer, per Cognition's environment docs; a committed `.devin/blueprint.yaml` defines that environment. CI config files alone aren't what the docs ask for — a runnable dev environment is. Reads AGENTS.md before it starts coding, up to 16 KiB of each file automatically, per its AGENTS.md docs. Pulls Cursor rule files into its Knowledge and discovers skills in `.agents/skills/` and nine other agents' skill folders, such as `.devin/skills/` and `.claude/skills/`.",
+      "Works in a Linux virtual machine booted from a snapshot that already has the repo cloned and its tools, dependencies, environment variables and secrets set up, then installs, lints, builds and tests like any developer, per Cognition's environment docs; a committed `.devin/blueprint.yaml` defines that environment. CI config files alone aren't what the docs ask for — a runnable dev environment is. Reads AGENTS.md before it starts coding, up to 64 KiB of each file automatically, per its AGENTS.md docs. Pulls Cursor rule files into its Knowledge and discovers skills in `.agents/skills/` and nine other skill folders, such as `.devin/skills/` and `.claude/skills/`.",
     sources: [
       "https://docs.devin.ai/onboard-devin/environment",
       "https://docs.devin.ai/onboard-devin/environment/blueprint-reference",

@@ -5,7 +5,7 @@ import { PROMOTE_PATH, URL_MAX } from "@/lib/sponsors/config";
 import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
 import { promoteTarget } from "@/lib/sponsors/promote-target";
 import { savePending } from "@/lib/sponsors/promoted";
-import { noStoreJson, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
+import { bodyTooLarge, noStoreJson, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
 import { checkoutAllowed } from "@/lib/sponsors/slots";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +18,8 @@ export async function POST(req: Request) {
   const cfg = dodoConfig();
   if (!cfg?.promoteProductId) return reply(503, { error: "Promotions aren't open yet." });
   if (!sameOrigin(req)) return reply(403, { error: "Start checkout from the promote page." });
+
+  if (bodyTooLarge(req, 10_000)) return reply(413, { error: "Paste a GitHub, GitLab or Bitbucket repo link." });
 
   let form: FormData;
   try {
@@ -57,7 +59,7 @@ export async function POST(req: Request) {
       productId: cfg.promoteProductId,
       metadata: { promo_id: id },
       returnUrl: `${back}?promote=done`,
-      cancelUrl: `${back}?repo=${encodeURIComponent(target.url)}`,
+      cancelUrl: `${back}?promote=cancelled&repo=${encodeURIComponent(target.url)}`,
     });
     return reply(200, { checkoutUrl });
   } catch (err) {

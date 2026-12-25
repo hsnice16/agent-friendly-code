@@ -149,23 +149,6 @@ export function resolveRelative(repo: string, rel: string): string | null {
   return resolveWith(repo, rel, new Map());
 }
 
-// Deduped by resolved path: a candidate list carrying two spellings of one
-// file (Makefile / makefile) must not count as two hits.
-export function resolveAllRelative(repo: string, candidates: string[]): string[] {
-  const cache: DirCache = new Map();
-  const hits = new Set<string>();
-
-  for (const c of candidates) {
-    const hit = resolveWith(repo, c, cache);
-
-    if (hit) {
-      hits.add(hit);
-    }
-  }
-
-  return [...hits];
-}
-
 // Absolute, unlike the resolve* helpers above: callers feed the result straight
 // to readSafe, and scorer.ts relativises it before it is stored or rendered.
 export function firstExisting(repo: string, candidates: string[]): string | null {

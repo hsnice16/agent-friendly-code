@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 import type { BoardRow } from "@/lib/board";
 import { HOST_LABELS, type Host } from "@/lib/constants/hosts";
@@ -8,6 +7,7 @@ import type { PublicPromotion } from "@/lib/sponsors/promoted";
 import { repoPath } from "@/lib/utils/repo-path";
 import { BadgeAdoptedTag } from "./BadgeAdoptedTag";
 import { BoardRowCells } from "./BoardRowCells";
+import { IntentLink } from "./IntentLink";
 import { Medal } from "./Medal";
 import { PromotedRows } from "./PromotedRepos";
 import { SortHeader } from "./SortHeader";
@@ -120,22 +120,22 @@ export function LeaderboardTable({
                 {q ? (
                   <>
                     No {host === "all" ? "" : `${HOST_LABELS[host]} `}repos match &ldquo;
-                    <strong data-clarity-mask="true" className="text-ink">
+                    <strong data-clarity-mask="true" className="wrap-anywhere text-ink">
                       {q}
                     </strong>
                     &rdquo;.{" "}
-                    <Link href={clearSearchHref} onClick={clearSearch} className="prose-link">
+                    <IntentLink href={clearSearchHref} onClick={clearSearch} className="prose-link">
                       Clear search
-                    </Link>
+                    </IntentLink>
                     .
                   </>
                 ) : badge ? (
                   <>
                     No {host === "all" ? "" : `${HOST_LABELS[host]} `}repo on this board shows the badge yet.{" "}
                     {clearBadgeHref ? (
-                      <Link href={clearBadgeHref} onClick={inPlace(onClearBadge)} className="prose-link">
+                      <IntentLink href={clearBadgeHref} onClick={inPlace(onClearBadge)} className="prose-link">
                         Show every {host === "all" ? "" : `${HOST_LABELS[host]} `}repo
-                      </Link>
+                      </IntentLink>
                     ) : null}
                   </>
                 ) : (

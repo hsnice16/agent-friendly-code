@@ -53,7 +53,7 @@ export function SkillsCensusView({ summary, rows }: { summary: string; rows: Ski
               <tr key={r.repo}>
                 <th scope="row" className="font-normal">
                   {r.href ? (
-                    <IntentLink href={r.href} className={LINK}>
+                    <IntentLink href={r.href} className={`${LINK} cover-link`}>
                       {r.repo}
                     </IntentLink>
                   ) : (

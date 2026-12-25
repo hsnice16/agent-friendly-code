@@ -10,13 +10,9 @@ function hideBroken(img: HTMLImageElement) {
   img.parentElement?.classList.add("invisible");
 }
 
-type Props = {
-  className?: string;
-};
-
-export function PeerlistBadge({ className }: Props) {
+export function PeerlistBadge() {
   return (
-    <a target="_blank" href={PEERLIST_URL} className={`hover:opacity-80 ${className ?? ""}`} rel="noopener noreferrer">
+    <a target="_blank" href={PEERLIST_URL} className="hover:opacity-80" rel="noopener noreferrer">
       {/* Lazy: React preloads every eager <img> in the head, which put this footer badge ahead of the page's own requests. */}
       <img
         width={180}

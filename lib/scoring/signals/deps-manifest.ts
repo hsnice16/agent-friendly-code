@@ -1,7 +1,7 @@
 import { join } from "node:path";
 
 import { readSafe } from "./helpers";
-import { findNear } from "./nearby";
+import { findInWorkspaces, findNear } from "./nearby";
 import type { Signal } from "./types";
 
 const CANDIDATES = [
@@ -103,11 +103,12 @@ export const depsManifest: Signal = {
   improveSuggestion:
     "Commit a proper manifest (package.json, pyproject.toml, Cargo.toml, go.mod, etc.) plus a lockfile.",
   check: (repo) => {
-    const m = findNear(repo, {
-      names: [...CANDIDATES, ...CONDA],
-      patterns: PATTERNS,
-      accept: (rel) => !isConda(rel) || CONDA_RE.test(readSafe(join(repo, rel), repo)),
-    });
+    const m =
+      findNear(repo, {
+        names: [...CANDIDATES, ...CONDA],
+        patterns: PATTERNS,
+        accept: (rel) => !isConda(rel) || CONDA_RE.test(readSafe(join(repo, rel), repo)),
+      }) ?? findInWorkspaces(repo, { names: CANDIDATES, patterns: PATTERNS });
 
     if (m) {
       return {

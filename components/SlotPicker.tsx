@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { SPONSOR_SLOTS } from "@/lib/sponsors/config";
 import type { PublicSlot } from "@/lib/sponsors/slots";
 import { FieldError, Required } from "./FormField";
@@ -15,8 +16,16 @@ type Props = {
 };
 
 export function SlotPicker({ slots, selected, refused, error, onPick }: Props) {
+  const ref = useRef<HTMLFieldSetElement>(null);
+  // The error comes from the server after the button, a screen below on a phone, was pressed.
+  useEffect(() => {
+    if (!error) return;
+    ref.current?.scrollIntoView({ block: "start" });
+    ref.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus({ preventScroll: true });
+  }, [error]);
+
   return (
-    <fieldset className="m-0 border-0 p-0" aria-describedby={error ? "slot-error" : undefined}>
+    <fieldset ref={ref} className="m-0 scroll-mt-20 border-0 p-0" aria-describedby={error ? "slot-error" : undefined}>
       <legend className="mb-1.5 text-[13px] font-medium text-ink">
         Slot <Required />
       </legend>

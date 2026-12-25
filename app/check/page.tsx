@@ -81,7 +81,7 @@ export default function ChecksPage() {
           return (
             <li key={s.id} className="relative tile">
               <div className="flex items-baseline justify-between gap-3">
-                <IntentLink href={checkPath(s.id)} className={`cover-link ${LINK_STRONG}`}>
+                <IntentLink href={checkPath(s.id)} className={`cover-link min-w-0 wrap-anywhere ${LINK_STRONG}`}>
                   {s.label}
                 </IntentLink>
                 <span className="shrink-0 text-[13px] tabular-nums text-ink-dim">

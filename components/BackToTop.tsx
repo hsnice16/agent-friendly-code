@@ -1,30 +1,20 @@
 "use client";
 
 import { ArrowUp } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useViewportUpdate } from "@/lib/use-viewport-update";
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    const update = () => {
-      const doc = document.documentElement;
-      const scrollable = doc.scrollHeight > window.innerHeight + 200;
+  const update = useCallback(() => {
+    const doc = document.documentElement;
+    const scrollable = doc.scrollHeight > window.innerHeight + 200;
 
-      const nearBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 300;
-      setVisible(scrollable && nearBottom);
-    };
-
-    update();
-
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, { passive: true });
-
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update);
-    };
+    const nearBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 300;
+    setVisible(scrollable && nearBottom);
   }, []);
+  useViewportUpdate(update);
 
   return (
     <button

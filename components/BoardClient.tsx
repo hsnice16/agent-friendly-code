@@ -248,6 +248,9 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
 
   const stable = useStableHandlers({ clearSearch, clearBadge, onPageClick, onFilter });
 
+  // After a failure only "Try again" refetches: a hover would swap the notice for uncut rows and back.
+  const warm = status === "error" ? undefined : prefetchBoardData;
+
   const searching = input.trim() !== "" && needsData && !computed && !notice;
 
   return (
@@ -260,9 +263,9 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
       <div
         ref={toolbarRef}
         // Fetched when a control is reached for, so the choice is answered from memory.
-        onPointerEnter={prefetchBoardData}
-        onPointerDown={prefetchBoardData}
-        onFocus={prefetchBoardData}
+        onPointerEnter={warm}
+        onPointerDown={warm}
+        onFocus={warm}
         className="mb-3 flex scroll-mt-20 flex-col gap-3 sm:flex-row sm:items-center"
       >
         <SearchBar value={input} onChange={onSearch} busy={searching} />

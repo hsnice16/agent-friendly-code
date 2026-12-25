@@ -74,7 +74,7 @@ export const CHECK_PRACTICE: Record<string, CheckPractice> = {
     snippets: [
       {
         caption: ".pre-commit-config.yaml",
-        text: "repos:\n  - repo: https://github.com/pre-commit/pre-commit-hooks\n    rev: v5.0.0\n    hooks:\n      - id: trailing-whitespace\n      - id: end-of-file-fixer\n  - repo: https://github.com/astral-sh/ruff-pre-commit\n    rev: v0.8.0\n    hooks:\n      - id: ruff\n      - id: ruff-format\n",
+        text: "repos:\n  - repo: https://github.com/pre-commit/pre-commit-hooks\n    rev: v6.0.0\n    hooks:\n      - id: trailing-whitespace\n      - id: end-of-file-fixer\n  - repo: https://github.com/astral-sh/ruff-pre-commit\n    rev: v0.17.8\n    hooks:\n      - id: ruff-check\n      - id: ruff-format\n",
       },
       {
         caption: "Husky + lint-staged",

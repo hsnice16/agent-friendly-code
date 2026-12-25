@@ -39,7 +39,7 @@ export type AnalyticsEvent =
   | { name: "theme_switch"; to: "light" | "dark" }
   | { name: "promote_nudge_click"; page: "repo" | "live_score" | "board"; at: "hero" | "card" | "intro" | "tag" }
   | { name: "promote_checkout_return"; outcome: "paid" | "pending" | "failed" }
-  // Asking to hear when booking opens: demand measured before checkout is switched on.
+  // The email link shown while checkout is switched off.
   | { name: "advertise_interest" };
 
 // `page` is the GA "Page" dimension: a new value needs no setup there, a new param would.

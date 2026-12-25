@@ -15,7 +15,7 @@ Invoke this skill when the user:
 - Wants a model recommendation for the codebase they're in.
 - Invokes `/agent-friendly` (or however their agent triggers skills) explicitly.
 
-Skip when the user is asking about a different repo, a remote URL, or a concept rather than a specific local path — this skill operates only on the local file system.
+Skip when the user is asking about a repo that isn't on disk, a remote URL, or a concept rather than a specific local path — this skill operates only on the local file system.
 
 ## How to run
 
@@ -94,7 +94,7 @@ Example output:
 Agent-friendliness: 87.4 (high) — well-prepped for AI coding agents.
 Best for: Claude Code (89.2). Grok Build close behind at 86.1.
 Why: strong AGENTS.md, tests in place, reproducible dev env.
-Recommendation: frontier model (Opus, GPT-5, Gemini Pro). Switch via /model (or your agent's equivalent) if you want to — your call.
+Recommendation: frontier model (Fable or Opus, GPT Astra, Gemini Carbon). Switch via /model (or your agent's equivalent) if you want to — your call.
 Top improvements for Claude Code:
   • Add a CONTRIBUTING guide (+2.1 pts)
   • Add pre-commit / git hooks (+1.4 pts)
@@ -107,9 +107,9 @@ Provider-neutral. Recommend a model **class** — let the user pick the actual I
 
 | Band | Score      | Recommendation                                        |
 | ---- | ---------- | ----------------------------------------------------- |
-| High | ≥ 80       | Frontier (Opus, GPT-5, Gemini Pro)                    |
-| Mid  | ≥ 60, < 80 | Standard (Sonnet, GPT-5 mini, Gemini Flash)           |
-| Low  | < 60       | Small and fast (Haiku, GPT-5 nano, Gemini Flash-Lite) |
+| High | ≥ 80       | Frontier (Fable or Opus, GPT Astra, Gemini Carbon)    |
+| Mid  | ≥ 60, < 80 | Standard (Sonnet, GPT Sol, Gemini Neon)               |
+| Low  | < 60       | Small and fast (Haiku, GPT Luna, Gemini Helium)       |
 
 The reasoning: a high-scoring repo has the scaffolding (AGENTS.md, fast tests, clear dev env) that lets a frontier model actually deliver. A low-scoring repo lacks those affordances; a frontier model's extra reasoning has little to work with, so a smaller, faster model is the better trade.
 
@@ -130,6 +130,6 @@ Snippets live at <https://agentfriendlycode.com/skill>.
 
 ## Out of scope
 
-- Scoring a remote URL, a different repo, or a package by name. This skill works on the active repo only. Direct the user to the website at <https://agentfriendlycode.com> or its `/api/score?host=&repo=owner/name` endpoint for indexed lookups.
+- Scoring a remote URL or a package by name. Direct the user to the website at <https://agentfriendlycode.com> or its `/api/score?host=&repo=owner/name` endpoint for indexed lookups.
 - Programmatic model switching. The skill recommends; the user runs `/model` (or the agent's equivalent) themselves.
 - Submitting the repo to the website. The skill is read-only — it never writes files, contacts the website, or registers the repo. Unindexed repos stay unindexed.

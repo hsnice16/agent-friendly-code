@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { afterEach, describe, test } from "node:test";
 
-import { firstExisting, resolveAllRelative, resolveRelative } from "../lib/scoring/signals/helpers";
+import { firstExisting, resolveRelative } from "../lib/scoring/signals/helpers";
 import { makeFixture, removeFixture } from "./_helpers";
 
 describe("case-insensitive path resolution", () => {
@@ -46,16 +46,6 @@ describe("case-insensitive path resolution", () => {
   test("returns null when an intermediate segment is a file", () => {
     fixture = makeFixture({ docs: "not a directory" });
     assert.equal(resolveRelative(fixture, "docs/CONTRIBUTING.md"), null);
-  });
-
-  test("resolveAllRelative collapses candidate spellings of one file", () => {
-    fixture = makeFixture({ Makefile: "all:" });
-    assert.deepEqual(resolveAllRelative(fixture, ["Makefile", "makefile"]), ["Makefile"]);
-  });
-
-  test("resolveAllRelative keeps genuinely distinct hits", () => {
-    fixture = makeFixture({ Dockerfile: "FROM node:20", "compose.yaml": "services: {}" });
-    assert.equal(resolveAllRelative(fixture, ["Dockerfile", "compose.yaml"]).length, 2);
   });
 
   // readdir never yields "." or "..", so resolution cannot climb out of the

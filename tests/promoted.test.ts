@@ -244,6 +244,26 @@ describe("repo promotions", () => {
     assert.equal((await publicPromotions()).length, 1);
   });
 
+  it("refunds a second payment on a booking whose cleanup failed, and keeps the first run", async () => {
+    const booking = {
+      id: "z1",
+      host: "github",
+      owner: "a",
+      name: "z",
+      stars: null,
+      description: null,
+      url: "https://github.com/a/z",
+      path: "/score/github/a/z",
+      ranks: {},
+      scores: { overall: 50, models: {} },
+    };
+    await savePending(booking);
+    assert.equal(await activatePromotion("z1", "pay_z1"), "live");
+    await savePending(booking);
+    assert.equal(await activatePromotion("z1", "pay_z2"), "unknown");
+    assert.match((await sponsorKv().get("promo:live:z1")) ?? "", /pay_z1/);
+  });
+
   it("gives two payments for one repo activating at once back-to-back runs, never the same one", async () => {
     const target = {
       host: "github",

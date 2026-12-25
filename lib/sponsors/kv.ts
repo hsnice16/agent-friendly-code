@@ -11,6 +11,7 @@ export interface Kv {
   expire(key: string, seconds: number): Promise<void>;
   /** Adds one and returns the count; the key expires `seconds` after its first count. */
   incr(key: string, seconds: number): Promise<number>;
+  decr(key: string): Promise<void>;
   sadd(key: string, member: string): Promise<void>;
   srem(key: string, member: string): Promise<void>;
   smembers(key: string): Promise<string[]>;
@@ -76,6 +77,10 @@ class RestKv implements Kv {
     return count;
   }
 
+  async decr(key: string) {
+    await this.run(["DECR", this.key(key)]);
+  }
+
   async sadd(key: string, member: string) {
     await this.run(["SADD", this.key(key), member]);
   }
@@ -136,6 +141,11 @@ class MemoryKv implements Kv {
     const n = Number(entry?.value ?? 0) + 1;
     this.data.set(key, { value: String(n), expires: entry?.expires ?? Date.now() + seconds * 1000 });
     return n;
+  }
+
+  async decr(key: string) {
+    const entry = this.live(key);
+    if (entry) entry.value = String(Number(entry.value) - 1);
   }
 
   // A set is stored as a JSON array, so it shares the string map.

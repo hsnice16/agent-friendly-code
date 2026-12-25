@@ -8,7 +8,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     "What SWE-bench Verified, SWE-Bench Pro, Terminal-Bench, Aider Polyglot and Multi-SWE-bench test, how our agents rank there, and what setup can't change.",
   lead: "Coding agent benchmarks run a model, usually inside an agent harness, on a fixed set of tasks and count how many it solves: SWE-bench and its successors use real GitHub issues, Terminal-Bench uses terminal tasks, Aider Polyglot uses programming exercises. They rank models and agents on the benchmark's own repos, not how well yours is set up for one.",
   published: "2026-11-16",
-  updated: "2026-12-19",
+  updated: "2026-12-25",
   about: [
     "SWE-bench",
     "Terminal-Bench",
@@ -48,7 +48,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
               "SWE-Bench Pro (Scale AI)",
               "1,865 across 41 professional repos: 731 public, 276 private from 18 proprietary startup codebases, 858 held out",
               "Results reported for Go, Python, JavaScript and TypeScript",
-              "Long-horizon, multi-file changes; resolved when the new tests pass and the old ones still do. Public and held-out repos use strong copyleft licenses such as the GPL, to reduce contamination",
+              "Long-horizon, multi-file changes; resolved when the new tests pass and the old ones still do. Public and held-out repos use strong copyleft licenses such as the GPL, to reduce contamination. OpenAI [estimates about 30% of its tasks are broken](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)",
             ],
             [
               "Terminal-Bench 2.0",
@@ -124,10 +124,9 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
         },
         {
           kind: "agentBoard",
-          checked: "2026-12-19",
+          checked: "2026-12-25",
           benchmarks: {
-            "claude-code":
-              "Terminal-Bench 4.1: 65.8% (Opus 5.5 or Fable 5.2), third behind GitHub Copilot's 71.2% and Codex's 68.2%",
+            "claude-code": "Terminal-Bench 4.1: 70.3% (Opus 5.6), second to GitHub Copilot's 71.2%",
             "gpt-5-codex": "Terminal-Bench 4.1: 68.2% (GPT-6.3 Astra)",
             "kimi-cli":
               "Not listed. Moonshot's Kimi K3.1 Pro model scores 59.7% on Terminal-Bench 4.1 inside Claude Code",
@@ -184,7 +183,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
   faq: [
     {
       q: "Is SWE-bench Verified still a good benchmark?",
-      a: "OpenAI stopped reporting it in February 2026: models had seen some tasks in training, and 59.4% of the 138 problems it audited had flawed tests or descriptions. It recommends SWE-Bench Pro.",
+      a: "OpenAI stopped reporting it in February 2026: models had seen some tasks in training, and 59.4% of the 138 problems it audited had flawed tests or descriptions. It recommended SWE-Bench Pro instead, then withdrew that in July 2026, estimating that about 30% of its tasks are broken.",
     },
     {
       q: "What is SWE-bench Verified?",
@@ -196,7 +195,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     },
     {
       q: "Who is top of the coding agent leaderboards?",
-      a: "On 2026-12-19 GitHub Copilot led Terminal-Bench 4.1 at 71.2%, ahead of Codex at 68.2% and Claude Code at 65.8%. It changes often: each benchmark's site (swebench.com, Scale's SWE-Bench Pro page, tbench.ai, Aider's leaderboard) has the current table.",
+      a: "On 2026-12-25 GitHub Copilot led Terminal-Bench 4.1 at 71.2%, ahead of Claude Code at 70.3% and Codex at 68.2%. It changes often: each benchmark's site (swebench.com, Scale's SWE-Bench Pro page, tbench.ai, Aider's leaderboard) has the current table.",
     },
     {
       q: "Does an AGENTS.md improve benchmark scores?",
@@ -216,6 +215,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     "https://www.swebench.com/original.html",
     "https://www.swebench.com/",
     "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+    "https://openai.com/index/separating-signal-from-noise-coding-evaluations/",
     "https://labs.scale.com/leaderboard/swe_bench_pro",
     "https://arxiv.org/abs/2509.16941",
     "https://arxiv.org/abs/2601.11868",

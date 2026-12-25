@@ -6,9 +6,11 @@ import { repoKey } from "./utils/repo-path";
 function hookFramework(path: string): string {
   const base = path.split("/").pop()?.toLowerCase() ?? "";
   if (base.startsWith(".pre-commit-config") || base === "prek.toml") return "pre-commit";
-  if (base.startsWith(".husky")) return "Husky";
+  if (/(^|\/)\.husky/i.test(path)) return "Husky";
+  if (/(^|\/)\.vite-hooks(\/|$)/i.test(path)) return "Vite+";
   if (base.includes("lefthook")) return "Lefthook";
   if (base === "package.json") return "package.json hooks";
+  if (/(^|\/)pre-(commit|push)(\/|\.\w+$|$)/.test(path)) return "own script";
   return "other";
 }
 

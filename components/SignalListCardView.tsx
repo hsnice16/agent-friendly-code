@@ -13,7 +13,7 @@ export type Props = {
   ids: string[];
   variant: Variant;
   empty: { chip: "ok" | "bad"; text: string };
-  /** Set when the page shows a starter AGENTS.md: the missing row links to it. */
+  /** Set when the page shows a starter AGENTS.md: that check's row links to it. */
   starterOn?: StarterPage;
 };
 
@@ -26,8 +26,8 @@ const VARIANTS = {
   },
   gap: {
     glyph: "✗",
-    heading: "What it's missing",
-    ariaLabel: "Missing",
+    heading: "What we didn't find",
+    ariaLabel: "Not found",
     chipClass: "tint-bad",
   },
 } as const;

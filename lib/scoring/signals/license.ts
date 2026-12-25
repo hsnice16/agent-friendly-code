@@ -17,11 +17,31 @@ const CANDIDATES = [
   "UNLICENSE",
   "LICENSE-MIT",
   "LICENSE-APACHE",
+  "MIT-LICENSE",
+  "MIT-LICENSE.txt",
+  "MIT-LICENSE.md",
 ];
 
 // A folder named like the file (kotlin's `license/`) is not one, but the
 // licence it holds is.
 const IN_FOLDER = ["license", "licence"].flatMap((d) => CANDIDATES.map((c) => `${d}/${c}`));
+
+// Tried last. PostgreSQL's licence is its COPYRIGHT file; others name theirs in the file name
+// (`LICENSE-ScyllaDB-Source-Available.md`), beside notices for bundled code and license-check tooling.
+const NAMED_RE = /^(copyright|licen[cs]e-[\w.-]+)$/i;
+const NOTICE_RE =
+  /third|3rd|binary|header|template|history|notice|check|report|\.([cm]?[jt]s|json|ya?ml|toml|sh|py|rb|go|xml|csv)$/i;
+
+function namedLicense(repo: string): string | null {
+  try {
+    const hit = readdirSync(repo)
+      .sort()
+      .find((f) => NAMED_RE.test(f) && !NOTICE_RE.test(f) && isFileEntry(repo, join(repo, f)));
+    return hit ?? null;
+  } catch {
+    return null;
+  }
+}
 
 // REUSE keeps one SPDX-named file per licence in `LICENSES/` and makes a root
 // LICENSE optional. Exact spelling: a `licenses/` folder is often vendored notices.
@@ -48,7 +68,7 @@ export const license: Signal = {
   description: "A license, so it's clear what may be done with the code.",
   improveSuggestion: "Add a LICENSE (or COPYING) file — MIT, Apache-2.0, BSD, GPL, etc. — at the repo root.",
   check: (repo) => {
-    const m = firstFile(repo, CANDIDATES) ?? firstFile(repo, IN_FOLDER) ?? reuseLicenses(repo);
+    const m = firstFile(repo, CANDIDATES) ?? firstFile(repo, IN_FOLDER) ?? reuseLicenses(repo) ?? namedLicense(repo);
 
     if (m) {
       return {

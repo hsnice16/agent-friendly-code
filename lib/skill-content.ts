@@ -58,23 +58,23 @@ export const SKILL_FAQ = [
   },
 ];
 
-// Family names, not versions: the band is about model class, and a version
-// number here goes stale with every release.
+// Family names, not versions ("GPT-5"): a version is retired within months.
 export const SCORE_BANDS: Array<{ band: string; range: string; recommendation: string }> = [
   {
     band: "High",
     range: "≥ 80",
-    recommendation: "Frontier: Opus / GPT-5 / Gemini Pro. The repo is set up well enough to use it fully.",
+    recommendation:
+      "Frontier: Fable or Opus / GPT Astra / Gemini Carbon. The repo is set up well enough to use it fully.",
   },
   {
     band: "Mid",
     range: "≥ 60, < 80",
-    recommendation: "Standard: Sonnet / GPT-5 mini / Gemini Flash. A good default; frontier is optional.",
+    recommendation: "Standard: Sonnet / GPT Sol / Gemini Neon. A good default; frontier is optional.",
   },
   {
     band: "Low",
     range: "< 60",
     recommendation:
-      "Small: Haiku / GPT-5 nano / Gemini Flash-Lite. The repo isn't set up to get value from a frontier model.",
+      "Small: Haiku / GPT Luna / Gemini Helium. The repo isn't set up to get value from a frontier model.",
   },
 ];

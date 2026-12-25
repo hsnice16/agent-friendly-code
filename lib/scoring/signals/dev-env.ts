@@ -26,6 +26,7 @@ const ARTIFACTS: string[][] = [
   ["tox.ini"],
   ["noxfile.py"],
   ["pixi.toml"],
+  ["mise.toml", ".mise.toml", ".config/mise.toml", ".tool-versions"],
   ["mvnw"],
   ["gradlew"],
   ["bin/setup"],
@@ -59,6 +60,8 @@ const TOOLCHAIN_FILES = [
   "build.sbt",
   "MODULE.bazel",
   "uv.lock",
+  "poetry.lock",
+  "pdm.lock",
 ];
 const TOOLCHAIN_PATTERNS = /\.(sln|slnx|csproj|fsproj|vbproj|cabal|nimble)$/i;
 // `mix compile` does not fetch deps; a `setup` alias is the one-command path.

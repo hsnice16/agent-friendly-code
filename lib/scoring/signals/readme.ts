@@ -9,6 +9,7 @@ export const CANDIDATES = [
   "README.rst",
   "README.adoc",
   "README.asciidoc",
+  "README.asc",
   "README.markdown",
   "README.txt",
   "README",

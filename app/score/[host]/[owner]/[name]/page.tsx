@@ -174,7 +174,7 @@ export default async function LiveScorePage({
   // The repo page's order, less "How it compares", which ranks against the board.
   const sections: NavSection[] = [
     { id: "overview", label: "At a glance" },
-    { id: "has-missing", label: "What it has and misses" },
+    { id: "has-missing", label: "What we found and didn't" },
     { id: "fix-first", label: "What to fix first" },
     { id: "agent-scores", label: "Score for each agent" },
     { id: "embed-badge", label: "Add to your repo" },
@@ -224,7 +224,7 @@ export default async function LiveScorePage({
           <SignalListCard
             items={gaps}
             variant="gap"
-            empty={{ chip: "ok", text: "Nothing missing." }}
+            empty={{ chip: "ok", text: "Every check found something." }}
             starterOn={starter ? "score" : undefined}
           />
         </Section>

@@ -31,7 +31,7 @@ export const AGENT_READS: Record<ModelId, AgentReads> = {
     ],
     agentsMd: "fallback",
     claudeMd: true,
-    note: "Reads AGENTS.md only when no CLAUDE.md, `.claude/CLAUDE.md` or CLAUDE.local.md is found (v2.1.277 and later). A CLAUDE.md that imports `@AGENTS.md` loads both, as does a setting.",
+    note: "Reads AGENTS.md only when no CLAUDE.md, `.claude/CLAUDE.md` or CLAUDE.local.md is found (v2.1.277 and later; v2.1.281 on Bedrock or with telemetry off). A CLAUDE.md that imports `@AGENTS.md` loads both, as does a setting.",
   },
   "gpt-5-codex": {
     files: ["AGENTS.md", "AGENTS.override.md", ".agents/skills/"],
@@ -64,7 +64,7 @@ export const AGENT_READS: Record<ModelId, AgentReads> = {
     ],
     agentsMd: "always",
     claudeMd: true,
-    note: "Looks for AGENTS.md before it starts coding and includes its first 16 KiB. Pulls CLAUDE.md and Cursor rule files into its Knowledge, which its docs mark deprecated in favour of Skills. Setup comes from its environment snapshot, which `.devin/blueprint.yaml` can define.",
+    note: "Looks for AGENTS.md before it starts coding and includes its first 64 KiB. Reads CLAUDE.md as a rule too (on Perforce outposts, without expanding its `@imports`), and pulls Cursor rule files into its Knowledge, which its docs mark deprecated in favour of Skills. Setup comes from its environment snapshot, which `.devin/blueprint.yaml` can define.",
     sources: ["https://docs.devin.ai/onboard-devin/environment/git-backed-blueprints"],
   },
   "kimi-cli": {
@@ -77,7 +77,7 @@ export const AGENT_READS: Record<ModelId, AgentReads> = {
     files: ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".openhands/setup.sh", ".agents/skills/"],
     agentsMd: "always",
     claudeMd: true,
-    note: "OpenHands Enterprise tries to run `.openhands/setup.sh` before the agent's first turn; elsewhere you run it. Treats CLAUDE.md and GEMINI.md as context for Claude and Gemini models.",
+    note: "OpenHands Enterprise (1.113.0 and later) runs `.openhands/setup.sh` before the agent's first turn; elsewhere you run it. Treats CLAUDE.md and GEMINI.md as context for Claude and Gemini models.",
   },
   pi: {
     files: ["AGENTS.md", "CLAUDE.md", "AGENTS.override.md", ".agents/skills/"],
@@ -98,6 +98,7 @@ export const AGENT_READS: Record<ModelId, AgentReads> = {
     agentsMd: "setting",
     claudeMd: false,
     note: "Reads AGENTS.md or CONVENTIONS.md only when `.aider.conf.yml` lists it under `read:`. Its docs name only `.aider.conf.yml`, never `.aider.conf.yaml`.",
+    sources: ["https://aider.chat/docs/usage/conventions.html"],
   },
 };
 
@@ -140,7 +141,7 @@ export const OTHER_TOOLS: OtherTool[] = [
     ],
     agentsMd: "Cloud agent, code review on github.com, CLI and VS Code",
     answer:
-      "On some surfaces. Copilot cloud agent and code review read AGENTS.md files anywhere in the repo, the nearest one taking precedence, or a single root CLAUDE.md or GEMINI.md instead. Copilot CLI combines every AGENTS.md, CLAUDE.md and GEMINI.md from the repo root to the working directory and on the path to each file it works on. In VS Code, the Copilot harness combines every AGENTS.md on its path; the Local harness reads a root one only with `chat.useAgentsMdFile` on, and nested ones only with the experimental `chat.useNestedAgentsMdFiles` on as well. Copilot's own file, its CLAUDE.md equivalent, is `.github/copilot-instructions.md`, which every surface but Eclipse code review reads; the support matrix lists no AGENTS.md for chat on github.com or in Visual Studio, JetBrains, Eclipse or Xcode.",
+      "On some surfaces. Copilot cloud agent and code review read AGENTS.md files anywhere in the repo, the nearest one taking precedence, or a single root CLAUDE.md or GEMINI.md instead. Copilot CLI combines every AGENTS.md, CLAUDE.md and GEMINI.md from the repo root to the working directory and on the path to each file it works on. In VS Code, the Copilot harness combines every AGENTS.md on its path; the Local harness, which Microsoft removes in February 2027, reads a root one only with `chat.useAgentsMdFile` on, and nested ones only with the experimental `chat.useNestedAgentsMdFiles` on as well. Copilot's own file, its CLAUDE.md equivalent, is `.github/copilot-instructions.md`, which every surface but Eclipse code review reads; the support matrix lists no AGENTS.md for chat on github.com or in Visual Studio, JetBrains, Eclipse or Xcode.",
     sources: [
       "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions",
       "https://docs.github.com/en/copilot/reference/custom-instructions-support",
@@ -152,11 +153,18 @@ export const OTHER_TOOLS: OtherTool[] = [
   {
     name: "Google Antigravity",
     guide: "antigravity-agents-md",
-    files: ["AGENTS.md", "GEMINI.md", ".agents/AGENTS.md", ".agents/GEMINI.md", ".agents/rules/*.md"],
+    files: [
+      "AGENTS.md",
+      "GEMINI.md",
+      ".agents/AGENTS.md",
+      ".agents/GEMINI.md",
+      ".agents/rules/*.md",
+      ".agents/skills/",
+    ],
     agentsMd: "Yes, with GEMINI.md",
     answer:
       "Yes. Antigravity reads AGENTS.md or GEMINI.md, at the top of a folder or in its `.agents/`, plus `.agents/rules/*.md`, in the workspace folder and its parents up to the repo root, and combines every rule it finds. Subfolders below the workspace are not loaded, and each rule file is capped at 24,000 bytes.",
-    sources: ["https://antigravity.google/docs/rules"],
+    sources: ["https://antigravity.google/docs/rules", "https://antigravity.google/docs/cli/gcli-migration"],
   },
   {
     name: "OpenCode",
@@ -170,13 +178,22 @@ export const OTHER_TOOLS: OtherTool[] = [
   {
     name: "Devin Desktop (formerly Windsurf)",
     guide: "devin-desktop-rules",
-    files: [".devin/rules/*.md", ".devin/global_rules.md", "AGENTS.md", ".windsurf/rules/*.md", ".windsurfrules"],
+    files: [
+      ".devin/rules/*.md",
+      ".devin/global_rules.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      ".agents/skills/",
+      ".windsurf/rules/*.md",
+      ".windsurfrules",
+    ],
     agentsMd: "Yes, always on",
     answer:
       "Yes. Windsurf became Devin Desktop on June 2, 2026, and treats AGENTS.md as an always-on rule, read in each directory from the workspace root down to the working directory. Its own rules go in `.devin/rules/*.md`; the legacy `.windsurf/rules/` and `.windsurfrules` are still read.",
     sources: [
       "https://docs.devin.ai/desktop/devin-desktop-faq",
       "https://docs.devin.ai/desktop/devin-local/customizations",
+      "https://docs.devin.ai/cli/extensibility/rules",
     ],
   },
   {

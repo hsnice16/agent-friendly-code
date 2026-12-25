@@ -7,9 +7,9 @@ export const DEVIN_DESKTOP_RULES: Guide = {
   title: "Windsurf rules are now Devin rules: where they go",
   description:
     "Windsurf became Devin Desktop on June 2, 2026. Where rules go now, what still reads .windsurfrules, the trigger frontmatter, and when AGENTS.md is enough.",
-  lead: "Windsurf became Devin Desktop on June 2, 2026. Project rules now go in `.devin/rules/*.md`; `.windsurf/rules/` and a root `.windsurfrules` are still read as fallbacks, so nothing you have breaks. For rules your team shares across agents, an AGENTS.md does the same job, and most other agents read it too.",
+  lead: "Windsurf became Devin Desktop on June 2, 2026. Project rules now go in `.devin/rules/*.md`; `.windsurf/rules/` and a root `.windsurfrules` are still read, so nothing you have breaks. For rules your team shares across agents, an AGENTS.md does the same job, and most other agents read it too.",
   published: "2026-11-16",
-  updated: "2026-12-19",
+  updated: "2026-12-25",
   about: ["Windsurf", "Devin Desktop", "Cascade", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -149,7 +149,7 @@ export const DEVIN_DESKTOP_RULES: Guide = {
       blocks: [
         {
           kind: "p",
-          text: "It pulls them into its Knowledge: Devin's docs list `.windsurf`, `.rules`, `.mdc`, `.cursorrules`, CLAUDE.md and AGENTS.md among the files it reads. The same docs mark Knowledge deprecated, moving to Skills in Plugins ([docs](https://docs.devin.ai/onboard-devin/knowledge-onboarding)). It also looks for AGENTS.md before it starts coding and includes the first 16 KiB of each ([docs](https://docs.devin.ai/onboard-devin/agents-md#creating-an-agents-md-file)).",
+          text: "It pulls them into its Knowledge: Devin's docs list `.windsurf`, `.rules`, `.mdc`, `.cursorrules`, CLAUDE.md and AGENTS.md among the files it reads. The same docs mark Knowledge deprecated, moving to Skills in Plugins ([docs](https://docs.devin.ai/onboard-devin/knowledge-onboarding)). It also looks for AGENTS.md before it starts coding and includes the first 64 KiB of each ([docs](https://docs.devin.ai/onboard-devin/agents-md#creating-an-agents-md-file)).",
         },
       ],
     },

@@ -16,12 +16,19 @@ export type SkillsRow = {
 };
 
 function RepoLink({ repo: [label, href], className }: { repo: SkillsRepoLink; className: string }) {
+  const [owner, name] = label.split("/");
+  const text = (
+    <>
+      {owner}/<wbr />
+      {name}
+    </>
+  );
   return href ? (
     <IntentLink href={href} className={className}>
-      {label}
+      {text}
     </IntentLink>
   ) : (
-    <span>{label}</span>
+    <span>{text}</span>
   );
 }
 
@@ -29,7 +36,7 @@ export function SkillsTableView({ rows }: { rows: SkillsRow[] }) {
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users can only scroll a focusable region
     <section className="table-wrap" tabIndex={0} aria-label="Repos with the most agent skills">
-      <table className="data-table min-w-[480px] text-[14px]">
+      <table className="data-table sm:min-w-[480px] text-[14px]">
         <caption className="sr-only">
           Popular repos by number of SKILL.md files under .agents/skills and .claude/skills
         </caption>

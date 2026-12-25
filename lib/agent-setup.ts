@@ -96,13 +96,13 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     sources: [GROK_BUILD, GROK_BUILD_HELP, GROK_BUILD_TUI],
   },
   devin: {
-    reads: `Looks for AGENTS.md before it starts coding, in the project root "or anywhere else" ([docs](${DEVIN})); which of several wins isn't documented. Pulls CLAUDE.md, \`.cursorrules\`, \`.mdc\`, \`.rules\` and \`.windsurf\` files into its Knowledge, which is deprecated and moving to Skills in Plugins ([docs](${DEVIN_KNOWLEDGE})). Devin CLI loads root files at session start and subdirectory files when it reaches them ([CLI docs](${DEVIN_CLI})).`,
+    reads: `Looks for AGENTS.md before it starts coding, in the project root "or anywhere else" ([docs](${DEVIN})); which of several wins isn't documented. Includes CLAUDE.md the same way, as one rule; on Perforce outposts its \`@imports\` aren't expanded ([docs](${DEVIN})). Pulls \`.cursorrules\`, \`.mdc\`, \`.rules\` and \`.windsurf\` files into its Knowledge, which is deprecated and moving to Skills in Plugins ([docs](${DEVIN_KNOWLEDGE})). Devin CLI loads root files at session start and subdirectory files when it reaches them ([CLI docs](${DEVIN_CLI})).`,
     needs: `No, but Devin must have access to the repo. Knowledge that isn't pinned is used only when its trigger matches ([docs](${DEVIN_KNOWLEDGE})).`,
-    limit: `The first 16 KiB (16,384 bytes) of each AGENTS.md; the rest only if Devin opens the file ([docs](${DEVIN})).`,
+    limit: `The first 64 KiB (65,536 bytes) of each AGENTS.md or CLAUDE.md, within a shared 72 KiB per injection and 128 KiB per conversation; the rest only if Devin opens the file ([docs](${DEVIN})).`,
     confirm: `Knowledge it used is listed under Accessed Knowledge in the session chat ([docs](${DEVIN_KNOWLEDGE})). The docs don't say how to confirm it read AGENTS.md.`,
     reload: NOT_DOCUMENTED,
     setup: [
-      "Add a root AGENTS.md with the critical instructions in its first 16 KiB.",
+      "Add a root AGENTS.md with the critical instructions near the top.",
       "Give Devin access to the repo.",
       "Commit a `.devin/blueprint.yaml` for its environment, or manage one in the settings UI.",
     ],
@@ -147,7 +147,7 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     sources: [AIDER, AIDER_CONF, AIDER_TEST],
   },
   openhands: {
-    reads: `A root AGENTS.md, in full, in the initial system prompt; CLAUDE.md and GEMINI.md count as model-specific repository context ([docs](${OPENHANDS})). Nested files and precedence aren't documented. Enterprise tries to run \`.openhands/setup.sh\` before the agent's first turn; in standalone Agent Canvas you run it from the terminal ([docs](${OPENHANDS_SETUP})).`,
+    reads: `A root AGENTS.md, in full, in the initial system prompt; CLAUDE.md and GEMINI.md count as model-specific repository context ([docs](${OPENHANDS})). Nested files and precedence aren't documented. Enterprise 1.113.0 and later runs \`.openhands/setup.sh\` before the agent's first turn; in standalone Agent Canvas you run it from the terminal ([docs](${OPENHANDS_SETUP})).`,
     needs: `No ([docs](${OPENHANDS})).`,
     limit: `None documented; the docs say to keep AGENTS.md short and move long material into skills ([docs](${OPENHANDS})).`,
     confirm: NOT_DOCUMENTED,

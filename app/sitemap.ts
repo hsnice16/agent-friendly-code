@@ -54,7 +54,8 @@ import { APP_URL } from "@/lib/version";
 // Pages that show no date of their own; bump one when its copy changes. The board
 // counts on /check, /language and /score don't move them (lib/page-dates.ts says why).
 const ACTION_UPDATED = "2026-12-23";
-const SKILL_UPDATED = "2026-12-19";
+const SKILL_UPDATED = "2026-12-25";
+const METHODOLOGY_UPDATED = "2026-12-25";
 const ABOUT_UPDATED = "2026-12-19";
 const ROADMAP_UPDATED = "2026-12-23";
 const SCORE_UPDATED = "2026-12-23";
@@ -81,8 +82,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry(PACKAGE_PATH, 0.8, "weekly", PACKAGE_UPDATED),
     entry("/action", 0.8, "monthly", ACTION_UPDATED),
     entry("/skill", 0.8, "monthly", SKILL_UPDATED),
-    // Methodology and changelog change only in a release.
-    entry("/methodology", 0.7, "monthly", LATEST_RELEASE_DATE),
+    entry("/methodology", 0.7, "monthly", METHODOLOGY_UPDATED),
     entry("/language", 0.7, "weekly", LANGUAGES_UPDATED),
     entry("/check", 0.8, "weekly", CHECKS_UPDATED),
     entry("/about", 0.5, "monthly", ABOUT_UPDATED),
@@ -91,6 +91,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry(ADVERTISE_PATH, 0.4, "monthly", ADVERTISE_UPDATED),
     entry(PROMOTE_PATH, 0.4, "monthly", PROMOTE_UPDATED),
     entry("/roadmap", 0.6, "weekly", ROADMAP_UPDATED),
+    // The changelog changes only in a release.
     entry("/changelog", 0.6, "weekly", LATEST_RELEASE_DATE),
     entry(checkSubPath("agents_md", "examples"), 0.8, "weekly", examplesModified()),
     entry(checkSubPath("agents_md", "vs-claude-md"), 0.8, "weekly", vsClaudeMdModified()),

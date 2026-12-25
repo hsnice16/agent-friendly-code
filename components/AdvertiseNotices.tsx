@@ -10,12 +10,15 @@ import {
   SPONSOR_SLOTS,
 } from "@/lib/sponsors/config";
 import { CONTACT_EMAIL } from "@/lib/version";
+import { ReturnNotice } from "./ReturnNotice";
 
 /** `paid` only when Dodo's return URL said the charge succeeded. */
 export function CheckoutReturn({ paid }: { paid: boolean }) {
   return (
-    <div role="status" className="callout">
-      <p className="m-0 font-semibold text-ink">{paid ? "Payment received. Thank you!" : "Back from checkout."}</p>
+    <ReturnNotice role="status">
+      <p className="m-0 text-[15px] font-semibold text-ink">
+        {paid ? "Payment received. Thank you!" : "Back from checkout."}
+      </p>
       <p className="m-0 mt-1.5 text-[14px] text-ink-dim">
         {paid ? (
           <>
@@ -33,7 +36,7 @@ export function CheckoutReturn({ paid }: { paid: boolean }) {
           </>
         )}
       </p>
-    </div>
+    </ReturnNotice>
   );
 }
 
@@ -79,7 +82,18 @@ function BookingSoon() {
 }
 
 // Not `disabled` while sending: that would drop keyboard focus to the page.
-export function PayButton({ open, ready, sending }: { open: boolean; ready: boolean; sending: boolean }) {
+export function PayButton({
+  open,
+  ready,
+  sending,
+  slotOnly,
+}: {
+  open: boolean;
+  ready: boolean;
+  sending: boolean;
+  /** Every field is filled and only a slot is missing: the one picked was taken. */
+  slotOnly: boolean;
+}) {
   return (
     <div>
       <button type="submit" className="btn-primary text-balance" disabled={!ready && !sending} aria-disabled={sending}>
@@ -97,7 +111,9 @@ export function PayButton({ open, ready, sending }: { open: boolean; ready: bool
         <p className="m-0 mt-2 text-[12.5px] text-muted">
           {ready || sending
             ? `Your slot is held for ${HOLD_SECONDS / 60} minutes while you check out.`
-            : "Fill in every field to continue."}
+            : slotOnly
+              ? "Pick another slot to continue."
+              : "Fill in every field to continue."}
         </p>
       ) : (
         <BookingSoon />

@@ -15,7 +15,7 @@ import { REPORT_PATH, SIZE_REPORT_PATH } from "./utils/report-path";
 import { APP_URL } from "./version";
 
 // Labels come from host APIs; stripping link syntax keeps one from forging a link.
-const safe = (label: string) => label.replace(/[[\]()\n]/g, "");
+export const safe = (label: string) => label.replace(/[[\]()\n]/g, "");
 
 export function keyFacts(): string {
   const board = listLeaderboardOverall();

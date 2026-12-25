@@ -431,6 +431,18 @@ describe("sponsor flow, end to end", () => {
     assert.equal((await checkout(form({ slot: "4" }))).status, 200, "other visitors are unaffected");
   });
 
+  it("doesn't spend a buyer's hourly attempts on slots someone else holds", async () => {
+    assert.equal((await checkout(form({ slot: "1" }))).status, 200);
+    for (const _ of [1, 2, 3]) assert.equal((await checkout(form({ slot: "1" }, PNG, "9.9.9.7"))).status, 409);
+    assert.equal((await checkout(form({ slot: "2" }, PNG, "9.9.9.7"))).status, 200);
+    for (const _ of [5, 6, 7, 8]) await checkout(form({ slot: "1" }, PNG, "9.9.9.7"));
+    assert.equal(
+      (await checkout(form({ slot: "3" }, PNG, "9.9.9.7"))).status,
+      429,
+      "the daily limit still counts them",
+    );
+  });
+
   it("keeps one hold per visitor: a new checkout gives up the visitor's earlier slot", async () => {
     assert.equal((await checkout(form({ slot: "1" }, PNG, "9.9.9.9"))).status, 200);
     assert.equal((await checkout(form({ slot: "2" }, PNG, "9.9.9.9"))).status, 200);

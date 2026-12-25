@@ -10,6 +10,7 @@ import { SUPPORTED_HOSTS } from "@/lib/live-score/supported";
 import { parseRepoUrl } from "@/lib/repo-url";
 import { loadBoardData } from "@/lib/use-board-data";
 import { useEarlyInput } from "@/lib/use-early-input";
+import { useMounted } from "@/lib/use-mounted";
 import { usePageRestored } from "@/lib/use-page-restored";
 import { hostLabel } from "@/lib/utils/format";
 import { DRAFT_PARAM } from "@/lib/utils/generator-path";
@@ -30,6 +31,7 @@ export function LiveScoreForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const mounted = useMounted();
   useEarlyInput(input, setValue);
   // A repo that 404s is a full page load, so Back can restore this one mid-submit.
   usePageRestored(() => setPending(false));
@@ -40,6 +42,7 @@ export function LiveScoreForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
 
     const parsed = parseRepoUrl(value);
     if (!parsed) {
@@ -56,6 +59,7 @@ export function LiveScoreForm({
         (data) => findBoardRepo(data, parsed),
         () => null,
       );
+      if (!mounted.current) return;
       if (onBoard) {
         markSubmitted(onBoard);
         router.push(repoPath(onBoard) + query);
@@ -83,7 +87,8 @@ export function LiveScoreForm({
           id={inputId}
           type="text"
           value={value}
-          disabled={pending}
+          // Not `disabled`, here or on the button: that drops keyboard focus, lost when an error comes back.
+          readOnly={pending}
           inputMode="url"
           autoComplete="off"
           autoCorrect="off"
@@ -99,11 +104,20 @@ export function LiveScoreForm({
           }}
           className="field flex-1"
         />
-        <button type="submit" disabled={pending || value.trim() === ""} className="btn-primary shrink-0">
+        <button
+          type="submit"
+          disabled={!pending && value.trim() === ""}
+          aria-disabled={pending}
+          className="btn-primary shrink-0"
+        >
           {pending ? "Scoring…" : "Score"}
           {!pending && <ArrowRight size={15} weight="bold" aria-hidden="true" />}
         </button>
       </div>
+
+      <p role="status" className="sr-only">
+        {pending ? "Scoring the repo. This can take up to a minute." : ""}
+      </p>
 
       {error && (
         <p id="live-score-error" role="alert" className="mt-2 text-[13.5px] text-bad">

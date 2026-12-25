@@ -75,8 +75,8 @@ improvement     = closing a gap unlocks  (1 - pass) × weight / Σweight × 100 
             <code className="font-mono text-[12.5px] text-ink">0</code> to{" "}
             <code className="font-mono text-[12.5px] text-ink">1</code>, so a check can pass in part: a short README
             gets <code className="font-mono text-[12.5px] text-ink">0.3</code>, a long one{" "}
-            <code className="font-mono text-[12.5px] text-ink">1.0</code>. For the instructions file and skills, each
-            agent's pass counts only the files its docs say it reads: a CLAUDE.md earns nothing from Codex.
+            <code className="font-mono text-[12.5px] text-ink">1.0</code>. Skills, and the instructions file for Claude
+            Code, Codex, Gemini CLI, Kimi Code CLI and Pi, are graded per agent: a CLAUDE.md earns nothing from Codex.
           </p>
         </Panel>
       </div>

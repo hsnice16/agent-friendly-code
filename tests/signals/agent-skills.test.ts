@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { afterEach, describe, test } from "node:test";
 
 import { agentSkills } from "../../lib/scoring/signals/agent-skills";
-import { makeFixture, removeFixture } from "../_helpers";
+import { cpuMs, makeFixture, removeFixture } from "../_helpers";
 
 describe("agentSkills signal", () => {
   let fixture = "";
@@ -69,5 +69,31 @@ describe("agentSkills signal", () => {
   test("no skills anywhere: no per-agent results", () => {
     fixture = makeFixture({ "README.md": "x" });
     assert.equal(agentSkills.check(fixture).byModel, undefined);
+  });
+
+  test("skills grouped in subfolders count for the agents that search recursively", () => {
+    fixture = makeFixture({ ".agents/skills/team/deploy/SKILL.md": "x" });
+    assert.deepEqual(agentSkills.check(fixture).byModel, { cursor: 1, pi: 1 });
+  });
+
+  test("a flat .md in .agents/skills counts for Kimi Code CLI and OpenHands", () => {
+    fixture = makeFixture({ ".agents/skills/commit.md": "x" });
+    assert.deepEqual(agentSkills.check(fixture).byModel, { "kimi-cli": 1, openhands: 1 });
+  });
+
+  test("thousands of subprojects without a skill stay cheap", () => {
+    fixture = makeFixture(Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`d${i}/.agents/skills/x`, ""])));
+    const ms = cpuMs(() => agentSkills.check(fixture));
+    assert.ok(ms < 3000, `${ms.toFixed(0)}ms`);
+  });
+
+  test("a README in a skills folder is not a skill", () => {
+    fixture = makeFixture({ ".agents/skills/README.md": "x" });
+    assert.equal(agentSkills.check(fixture).byModel, undefined);
+  });
+
+  test("a subproject's skills folder counts for Grok Build only", () => {
+    fixture = makeFixture({ "packages/web/.agents/skills/deploy/SKILL.md": "x" });
+    assert.deepEqual(agentSkills.check(fixture).byModel, { cursor: 1 });
   });
 });

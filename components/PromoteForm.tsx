@@ -6,12 +6,14 @@ import { parseRepoUrl } from "@/lib/repo-url";
 import { type CheckoutOutcome, checkoutOutcome } from "@/lib/sponsors/checkout-return";
 import { PROMOTE_DAYS, PROMOTE_PRICE_USD, URL_MAX } from "@/lib/sponsors/config";
 import { useEarlyInput } from "@/lib/use-early-input";
+import { useMounted } from "@/lib/use-mounted";
 import { usePageRestored } from "@/lib/use-page-restored";
 import { CONTACT_EMAIL } from "@/lib/version";
 import { PaymentTerms } from "./AdvertiseNotices";
 import { Field } from "./FormField";
+import { ReturnNotice } from "./ReturnNotice";
 
-type Status = "idle" | "sending" | CheckoutOutcome;
+type Status = "idle" | "sending" | "cancelled" | CheckoutOutcome;
 
 /** `open` is false until the Dodo env vars, DODO_PROMOTE_PRODUCT_ID included, are set. */
 export function PromoteForm({ open }: { open: boolean }) {
@@ -22,18 +24,22 @@ export function PromoteForm({ open }: { open: boolean }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const input = useRef<HTMLInputElement>(null);
+  const mounted = useMounted();
   const landing = useRef<URLSearchParams | null>(null);
 
   useEffect(() => {
     landing.current ??= new URLSearchParams(window.location.search);
     const params = landing.current;
     const prefill = params.get("repo");
-    if (prefill) setRepo(prefill.slice(0, URL_MAX));
+    if (prefill && !input.current?.value) setRepo(prefill.slice(0, URL_MAX));
     if (params.get("promote") === "done") {
       const outcome = checkoutOutcome(params);
       setStatus(outcome);
       track({ name: "promote_checkout_return", outcome });
-      window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+    }
+    if (params.get("promote") === "cancelled") setStatus("cancelled");
+    if (params.has("promote")) {
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.hash}`);
     }
   }, []);
 
@@ -42,8 +48,8 @@ export function PromoteForm({ open }: { open: boolean }) {
 
   if (status === "paid" || status === "pending") {
     return (
-      <div role="status" className="callout">
-        <p className="m-0 font-semibold text-ink">
+      <ReturnNotice role="status">
+        <p className="m-0 text-[15px] font-semibold text-ink">
           {status === "paid" ? "Payment received. Thank you!" : "Back from checkout."}
         </p>
         <p className="m-0 mt-1.5 text-[14px] text-ink-dim">
@@ -56,7 +62,7 @@ export function PromoteForm({ open }: { open: boolean }) {
           </a>
           .
         </p>
-      </div>
+      </ReturnNotice>
     );
   }
 
@@ -65,6 +71,7 @@ export function PromoteForm({ open }: { open: boolean }) {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!ready) return;
+    setFailure(null);
 
     if (!parseRepoUrl(repo.trim())) {
       setError("Paste a GitHub, GitLab or Bitbucket repo link.");
@@ -72,12 +79,12 @@ export function PromoteForm({ open }: { open: boolean }) {
     }
     setStatus("sending");
     setError(null);
-    setFailure(null);
     const body = new FormData();
     body.set("repo", repo.trim());
     try {
       const res = await fetch("/api/promoted/checkout", { method: "POST", body });
       const data = (await res.json().catch(() => ({}))) as { error?: string; checkoutUrl?: string };
+      if (!mounted.current) return;
       if (data.checkoutUrl) {
         track({ name: "promote_checkout" });
         window.location.assign(data.checkoutUrl);
@@ -95,9 +102,14 @@ export function PromoteForm({ open }: { open: boolean }) {
   return (
     <form onSubmit={submit} className="grid max-w-[440px] gap-4" noValidate>
       {status === "failed" && (
-        <p role="alert" className="callout m-0 text-[14px] text-ink-dim">
+        <ReturnNotice role="alert">
           The payment didn&apos;t go through, so nothing was charged. Try again below.
-        </p>
+        </ReturnNotice>
+      )}
+      {status === "cancelled" && (
+        <ReturnNotice role="status">
+          You left checkout, so nothing was charged. Your repo is still filled in.
+        </ReturnNotice>
       )}
       <Field id={id} label="Repo" hint="GitHub, or a GitLab / Bitbucket repo on the board" error={error ?? undefined}>
         <input
@@ -109,9 +121,11 @@ export function PromoteForm({ open }: { open: boolean }) {
           inputMode="url"
           placeholder="https://github.com/owner/name"
           value={repo}
+          readOnly={status === "sending"}
           onChange={(e) => {
             setRepo(e.target.value);
             setError(null);
+            setFailure(null);
           }}
           className="field w-full"
           {...(error ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {})}
@@ -129,11 +143,15 @@ export function PromoteForm({ open }: { open: boolean }) {
           disabled={!ready && status !== "sending"}
           aria-disabled={status === "sending"}
         >
-          {!open
-            ? "Promotions open soon"
-            : status === "sending"
-              ? "Scoring your repo…"
-              : `Continue to payment · $${PROMOTE_PRICE_USD} for ${PROMOTE_DAYS} days`}
+          {!open ? (
+            "Promotions open soon"
+          ) : status === "sending" ? (
+            "Scoring your repo…"
+          ) : (
+            <>
+              Continue to payment<span className="max-sm:hidden"> ·</span> ${PROMOTE_PRICE_USD} for {PROMOTE_DAYS} days
+            </>
+          )}
         </button>
         {open && status === "sending" && (
           <p className="m-0 mt-2 text-[12.5px] text-muted">

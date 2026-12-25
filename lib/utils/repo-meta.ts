@@ -126,7 +126,7 @@ export function repoDescription(
   const list =
     missing.length === 0
       ? listThatFits(hasList(signals), room, (items) => `Has ${joinAnd(items)}.`)
-      : listThatFits(missing, room, (items) => `Missing: ${items.join(", ")}.`);
+      : listThatFits(missing, room, (items) => `Not found: ${items.join(", ")}.`);
   if (list) parts.push(list);
   if (summary.best && summary.best.tiedWith === 0) {
     parts.push(`Best set up for ${summary.best.model.label}.`);

@@ -86,6 +86,8 @@ export const LINTER_FILES = [
   ".golangci.yaml",
   ".golangci.toml",
   ".golangci.json",
+  "golangci.yml",
+  "golangci.yaml",
   "staticcheck.conf",
   // Ruby, Swift, PHP
   ".rubocop.yml",
@@ -105,6 +107,7 @@ export const LINTER_FILES = [
   ".php-cs-fixer.php",
   ".php-cs-fixer.dist.php",
   "pint.json",
+  ".styleci.yml",
   "ecs.php",
   ".phan/config.php",
   // JVM
@@ -127,6 +130,7 @@ export const LINTER_FILES = [
   "fourmolu.yaml",
   ".stylish-haskell.yaml",
   ".ocamlformat",
+  ".ocplint",
   ".credo.exs",
   ".formatter.exs",
   "elvis.config",
@@ -137,6 +141,7 @@ export const LINTER_FILES = [
   ".clang-format",
   "_clang-format",
   ".clang-tidy",
+  ".clang-tidy.yml",
   "CPPLINT.cfg",
   "analysis_options.yaml",
   "stylua.toml",

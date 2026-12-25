@@ -128,7 +128,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   // The badge and Action follow the scores, past which most visitors don't scroll.
   const sections: NavSection[] = [
     summary && { id: "overview", label: "At a glance" },
-    { id: "has-missing", label: "What it has and misses" },
+    { id: "has-missing", label: "What we found and didn't" },
     { id: "fix-first", label: "What to fix first" },
     { id: "agent-scores", label: "Score for each agent" },
     // The id predates the Action joining this card; links to it still land.
@@ -177,7 +177,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           <SignalListCard
             items={gaps}
             variant="gap"
-            empty={{ chip: "ok", text: "Nothing missing." }}
+            empty={{ chip: "ok", text: "Every check found something." }}
             starterOn={starter ? "repo" : undefined}
           />
         </Section>
@@ -231,7 +231,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         )}
 
         <Section id="all-checks">
-          {/* Collapsed: "What it has and misses" already shows the headline checks. */}
+          {/* Collapsed: "What we found and didn't" already shows the headline checks. */}
           <HashDetails
             id="all-checks"
             summary={

@@ -53,6 +53,11 @@ export function sameOrigin(req: Request): boolean {
   return !origin || origin === new URL(APP_URL).origin || origin === new URL(req.url).origin;
 }
 
+/** Refuses a body before reading it into memory, for a form or event that is never this big. */
+export function bodyTooLarge(req: Request, max: number): boolean {
+  return Number(req.headers.get("content-length") ?? 0) > max;
+}
+
 /** Checkout replies carry a visitor's own result; no cache may keep one. */
 export function noStoreJson(status: number, body: object): NextResponse {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });

@@ -124,9 +124,9 @@ export default function AgentsMdSizePage() {
           />
         ))}
         <ReportStat
-          label="Over Devin's 16 KiB"
-          value={percent(size.devin.over, size.devin.of)}
-          note={`${size.devin.over} of ${size.devin.of} AGENTS.md files; ${size.codex.over} are over Codex's 32 KiB`}
+          label="Over Codex's 32 KiB"
+          value={percent(size.codex.over, size.codex.of)}
+          note={`${size.codex.over} of ${size.codex.of} AGENTS.md files; ${size.devin.over} over Devin's 64 KiB`}
         />
       </div>
 
@@ -139,8 +139,8 @@ export default function AgentsMdSizePage() {
               <SizeBuckets buckets={size.buckets} total={size.measured} />
             </div>
             <p className={`${PROSE} mt-4 text-[13px]`}>
-              1K is 1,024 characters, so the last two edges are Devin&apos;s 16 KiB ({NUMBER.format(DEVIN_CAP)}) and
-              Codex&apos;s 32 KiB ({NUMBER.format(CODEX_CAP)}). Those caps are in bytes; for plain ASCII text a
+              1K is 1,024 characters, so the last two edges are Codex&apos;s 32 KiB ({NUMBER.format(CODEX_CAP)}) and
+              Devin&apos;s 64 KiB ({NUMBER.format(DEVIN_CAP)}). Those caps are in bytes; for plain ASCII text a
               character is a byte, and accents, emoji or CJK text make a file larger in bytes than its count here.
             </p>
           </Panel>
