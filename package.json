@@ -36,17 +36,17 @@
     "react-dom": "19.2.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.12",
-    "@tailwindcss/postcss": "4.2.4",
+    "@biomejs/biome": "2.6.11",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/better-sqlite3": "7.6.13",
-    "@types/node": "25.6.0",
+    "@types/node": "26.6.12",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "lefthook": "2.1.6",
-    "postcss": "8.5.28",
-    "tailwindcss": "4.2.4",
-    "tsx": "4.23.15",
-    "typescript": "6.0.3"
+    "lefthook": "2.3.3",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
   },
   "overrides": {
     "baseline-browser-mapping": "2.11.26",
