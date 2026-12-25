@@ -7,18 +7,19 @@ import { fitDescription } from "./utils/page-title";
 
 // The agents' caps are in bytes; the check counts characters. The two agree
 // for ASCII text, which is most of what these files hold.
-export const DEVIN_CAP = 16 * 1024;
 export const CODEX_CAP = 32 * 1024;
+export const DEVIN_CAP = 64 * 1024;
 
 const K = 1024;
-/** Edges in KiB-sized steps, so the last two line up with Devin's and Codex's caps. */
+/** Edges in KiB-sized steps, so the last two line up with Codex's and Devin's caps. */
 const SIZE_BUCKETS = [
   { label: "Under 1K", min: 0, max: K },
   { label: "1K–4K", min: K, max: 4 * K },
   { label: "4K–8K", min: 4 * K, max: 8 * K },
-  { label: "8K–16K", min: 8 * K, max: DEVIN_CAP },
-  { label: "16K–32K", min: DEVIN_CAP, max: CODEX_CAP },
-  { label: "Over 32K", min: CODEX_CAP, max: Number.POSITIVE_INFINITY },
+  { label: "8K–16K", min: 8 * K, max: 16 * K },
+  { label: "16K–32K", min: 16 * K, max: CODEX_CAP },
+  { label: "32K–64K", min: CODEX_CAP, max: DEVIN_CAP },
+  { label: "Over 64K", min: DEVIN_CAP, max: Number.POSITIVE_INFINITY },
 ] as const;
 
 const STAR_TIERS = [
@@ -38,7 +39,7 @@ export type AgentsMdSize = {
   quantiles: Quantiles | null;
   buckets: SizeBucket[];
   byFile: SizeGroup[];
-  /** Root AGENTS.md files only: Devin and Codex don't read CLAUDE.md for their caps. */
+  /** Root AGENTS.md files only: Codex doesn't read CLAUDE.md, and one length per repo keeps the two comparable. */
   devin: CapCount;
   codex: CapCount;
   byStars: SizeGroup[];
@@ -133,6 +134,6 @@ export function sizeDescription(s: Pick<AgentsMdSize, "measured" | "quantiles">)
   const mid = s.quantiles?.p50.toLocaleString("en-US") ?? "—";
   return fitDescription(
     `The median AGENTS.md or CLAUDE.md in ${s.measured} open source repos is ${mid} characters.`,
-    "The spread, files over Devin's and Codex's caps, and what the docs advise.",
+    "The spread, files over Codex's and Devin's caps, and what the docs advise.",
   );
 }

@@ -36,7 +36,7 @@ export default function TopicsPage() {
               <IntentLink href={topicPath(t.slug)} className="font-medium ink-link cover-link">
                 {t.label}
               </IntentLink>
-              <span className="text-[12px] text-muted">{t.rows.length} repos</span>
+              <span className="shrink-0 whitespace-nowrap text-[12px] text-muted">{t.rows.length} repos</span>
             </li>
           ))}
         </ul>

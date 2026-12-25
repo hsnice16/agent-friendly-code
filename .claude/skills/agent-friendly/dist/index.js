@@ -1060,27 +1060,36 @@ exports.agentSkills = exports.SKILL_DIRS = void 0;
 const node_fs_1 = __nccwpck_require__(24);
 const node_path_1 = __nccwpck_require__(760);
 const helpers_1 = __nccwpck_require__(742);
+const nearby_1 = __nccwpck_require__(280);
 const LABEL = "Skills (.agents/skills)";
 const AGENTS = { dir: ".agents/skills" };
 // Per agent, the project folders its docs say it loads skills from. An agent not
 // listed loads none, and its weight for this check is 0.
 exports.SKILL_DIRS = {
     "claude-code": [{ dir: ".claude/skills" }],
-    cursor: [AGENTS, { dir: ".cursor/skills" }, { dir: ".claude/skills" }, { dir: ".codex/skills" }],
+    cursor: [".agents", ".cursor", ".claude", ".codex"].map((d) => ({ dir: `${d}/skills`, deep: true })),
     devin: [
         AGENTS,
         ...[".devin", ".github", ".claude", ".cognition", ".windsurf", ".cursor", ".codex", ".codeium", ".kiro"].map((d) => ({ dir: `${d}/skills` })),
     ],
     "gpt-5-codex": [AGENTS],
-    "kimi-cli": [AGENTS, { dir: ".kimi-code/skills", flat: true }],
+    "kimi-cli": [
+        { ...AGENTS, flat: true },
+        { dir: ".kimi-code/skills", flat: true },
+    ],
     "gemini-cli": [AGENTS, { dir: ".gemini/skills" }],
-    openhands: [AGENTS, { dir: ".openhands/skills" }, { dir: ".openhands/microagents", flat: true }],
-    pi: [AGENTS, { dir: ".pi/skills" }],
+    openhands: [{ ...AGENTS, flat: true }, { dir: ".openhands/skills" }, { dir: ".openhands/microagents", flat: true }],
+    pi: [
+        { ...AGENTS, deep: true },
+        { dir: ".pi/skills", deep: true },
+    ],
 };
+const DEEP = 3;
+const isSkillFile = (p) => /(^|\/)skill\.md$/i.test(p);
 // Presence only: the live-score path materializes the tree without skill
 // contents, so judging a SKILL.md by what it says would score a clone differently.
-function countSkills(repo, { dir, flat }) {
-    const rel = (0, helpers_1.resolveRelative)(repo, dir);
+function countSkills(repo, { dir, flat, deep }, resolve = (0, helpers_1.createResolver)(repo)) {
+    const rel = resolve(dir);
     if (!rel || (0, helpers_1.entryKind)(repo, (0, node_path_1.join)(repo, rel)) !== "dir")
         return null;
     let names = [];
@@ -1088,16 +1097,22 @@ function countSkills(repo, { dir, flat }) {
         names = (0, node_fs_1.readdirSync)((0, node_path_1.join)(repo, rel)).sort();
     }
     catch { }
-    // One resolver, or each name re-lists the skills folder.
-    const resolve = (0, helpers_1.createResolver)(repo);
     const skills = names.flatMap((n) => {
         const nested = resolve(`${rel}/${n}/SKILL.md`);
         if (nested && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, nested)))
             return [nested];
         const own = `${rel}/${n}`;
-        return flat && n.toLowerCase().endsWith(".md") && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, own)) ? [own] : [];
+        return flat && /(?<!^readme)\.md$/i.test(n) && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, own)) ? [own] : [];
     });
+    if (deep && skills.length === 0)
+        skills.push(...(0, helpers_1.walkFind)((0, node_path_1.join)(repo, rel), isSkillFile, DEEP).map((s) => `${rel}/${s}`));
     return skills.length > 0 ? { rel, first: skills[0], n: skills.length } : null;
+}
+// Grok Build also loads the two folders its docs name from any subdirectory.
+function inSubproject(repo) {
+    // One resolver for them all: a fresh one re-lists the root per folder, quadratic on a root with thousands.
+    const resolve = (0, helpers_1.createResolver)(repo);
+    return (0, nearby_1.foldersNamed)(repo, [".agents/skills", ".cursor/skills"]).some((dir) => countSkills(repo, { dir, deep: true }, resolve));
 }
 exports.agentSkills = {
     label: LABEL,
@@ -1112,15 +1127,16 @@ exports.agentSkills = {
     check: (repo) => {
         const found = new Map();
         const has = (d) => {
-            if (!found.has(d.dir))
-                found.set(d.dir, countSkills(repo, d) !== null);
-            return found.get(d.dir) === true;
+            const key = `${d.dir}${d.flat ? " flat" : ""}${d.deep ? " deep" : ""}`;
+            if (!found.has(key))
+                found.set(key, countSkills(repo, d) !== null);
+            return found.get(key) === true;
         };
         const shared = countSkills(repo, AGENTS);
         const pass = shared ? 1 : 0;
         const byModel = {};
         for (const [id, dirs] of Object.entries(exports.SKILL_DIRS)) {
-            const own = dirs.some(has) ? 1 : 0;
+            const own = dirs.some(has) || (id === "cursor" && inSubproject(repo)) ? 1 : 0;
             if (own !== pass)
                 byModel[id] = own;
         }
@@ -1155,13 +1171,15 @@ const helpers_1 = __nccwpck_require__(742);
 // Only Claude Code reads the `.claude/` names, so a root file wins over them.
 const CANDIDATES = ["AGENTS.md", "CLAUDE.md", "AGENT.md", ".claude/CLAUDE.md", ".claude/AGENTS.md"];
 const LABEL = "AGENTS.md / CLAUDE.md";
-// Agents whose docs name only these files; the rest read CLAUDE.md as well, or
-// are scored on the shared list. AGENTS.override.md replaces AGENTS.md for Codex.
-const AGENTS_MD_ONLY = {
+// Agents whose docs name only these files; the rest are scored on the shared list.
+// AGENTS.override.md replaces AGENTS.md for Codex.
+const OWN_FILES = {
     "gpt-5-codex": ["AGENTS.override.md", "AGENTS.md"],
     "kimi-cli": ["AGENTS.md", ".kimi-code/AGENTS.md"],
     "gemini-cli": ["AGENTS.md"],
 };
+// Pi stops at the first file that exists, so an empty one hides the next.
+const PI_FILES = ["AGENTS.override.md", "AGENTS.md", "CLAUDE.md"];
 // Claude Code reads AGENTS.md only when there is no CLAUDE.md, or through a CLAUDE.md
 // import: a CLAUDE.md that just links to AGENTS.md leaves it unread.
 const CLAUDE_FILES = ["CLAUDE.md", ".claude/CLAUDE.md"];
@@ -1183,13 +1201,17 @@ function firstWithContent(repo, candidates) {
     }
     return { matched, len };
 }
+function piReads(repo) {
+    const matched = (0, helpers_1.firstFile)(repo, PI_FILES);
+    return { matched, len: matched ? (0, helpers_1.readSafe)(matched, repo).trim().length : 0 };
+}
 function claudeReads(repo) {
     const files = CLAUDE_FILES.flatMap((c) => {
         const rel = (0, helpers_1.resolveRelative)(repo, c);
         return rel && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, rel)) ? [(0, node_path_1.join)(repo, rel)] : [];
     });
     if (files.length === 0)
-        return firstWithContent(repo, ["AGENTS.md"]);
+        return firstWithContent(repo, ["AGENTS.md", ".claude/AGENTS.md"]);
     const len = files.reduce((n, f) => n + (0, gemini_md_1.withImports)(repo, (0, helpers_1.readSafe)(f, repo)).trim().length, 0);
     return { matched: files[0], len };
 }
@@ -1216,8 +1238,9 @@ exports.agentsMd = {
         const shared = grade(firstWithContent(repo, CANDIDATES));
         const byModel = {};
         const own = [
-            ...Object.entries(AGENTS_MD_ONLY).map(([id, files]) => [id, firstWithContent(repo, files)]),
+            ...Object.entries(OWN_FILES).map(([id, files]) => [id, firstWithContent(repo, files)]),
             ["claude-code", claudeReads(repo)],
+            ["pi", piReads(repo)],
         ];
         for (const [id, found] of own) {
             const pass = grade(found).pass;
@@ -1415,12 +1438,21 @@ const CANDIDATES = [
     "CONTRIBUTING.rst",
     "CONTRIBUTING.adoc",
     "CONTRIBUTING",
+    "CONTRIBUTING.markdown",
+    "CONTRIBUTING.txt",
+    "CONTRIBUTING_GUIDE.md",
     ".github/CONTRIBUTING.md",
     ".github/CONTRIBUTING.rst",
     ".github/CONTRIBUTING.adoc",
+    ".github/CONTRIBUTING.markdown",
     "docs/CONTRIBUTING.md",
     "docs/CONTRIBUTING.rst",
     "docs/CONTRIBUTING.adoc",
+    "docs/CONTRIBUTING.markdown",
+    "doc/CONTRIBUTING.md",
+    "doc/CONTRIBUTING.rst",
+    "doc/CONTRIBUTING.adoc",
+    "doc/CONTRIBUTING.markdown",
     // A folder of guides (roc's `CONTRIBUTING/`) is entered through its README.
     "CONTRIBUTING/README.md",
 ];
@@ -1462,13 +1494,11 @@ exports.cursorRules = void 0;
 const node_fs_1 = __nccwpck_require__(24);
 const node_path_1 = __nccwpck_require__(760);
 const helpers_1 = __nccwpck_require__(742);
+const nearby_1 = __nccwpck_require__(280);
 const LABEL = "Cursor rules (.cursor/rules)";
 // Grok Build's desktop app reads `.mdc` (not `.md`) in `.cursor/rules/`, its
-// subfolders, and any subdirectory's `.cursor/rules/` (Cursor CLI changelog). The
-// search stops at the tests check's depth so a repo without rules doesn't cost a full walk.
-const PARENT_DEPTH = 3;
+// subfolders, and any subdirectory's `.cursor/rules/` (Cursor CLI changelog).
 const SUBFOLDER_DEPTH = 3;
-const SKIP = new Set(["node_modules", ".git", "vendor", "target"]);
 function list(repo, rel) {
     try {
         // Sorted: readdir order is filesystem-dependent, and the first hit becomes matchedPath.
@@ -1491,36 +1521,13 @@ function mdcFiles(repo, rel, depth, out) {
         }
     }
 }
-/** Every `.cursor/rules/` folder, the root one first. */
-function rulesDirs(repo) {
-    const found = [];
-    // One resolver for the whole scan: a fresh one re-lists every parent per folder,
-    // which is quadratic on a root with thousands of folders.
-    const resolve = (0, helpers_1.createResolver)(repo);
-    const visit = (rel, depth) => {
-        const dir = resolve(rel ? `${rel}/.cursor/rules` : ".cursor/rules");
-        if (dir && (0, helpers_1.entryKind)(repo, (0, node_path_1.join)(repo, dir)) === "dir")
-            found.push(dir);
-        if (depth >= PARENT_DEPTH)
-            return;
-        for (const e of list(repo, rel || ".")) {
-            if (SKIP.has(e) || e.toLowerCase() === ".cursor")
-                continue;
-            const child = rel ? `${rel}/${e}` : e;
-            if ((0, helpers_1.isRealDir)((0, node_path_1.join)(repo, child)))
-                visit(child, depth + 1);
-        }
-    };
-    visit("", 0);
-    return found;
-}
 exports.cursorRules = {
     label: LABEL,
     id: "cursor_rules",
     description: "Grok Build's project rules: `.cursor/rules/*.mdc`, or the legacy `.cursorrules`.",
     improveSuggestion: "Add `.cursor/rules/*.mdc` files describing how Grok Build should work in this repo (architecture, conventions, naming). Its docs call the single `.cursorrules` file legacy and say it will be deprecated.",
     check: (repo) => {
-        const dirs = rulesDirs(repo);
+        const dirs = (0, nearby_1.foldersNamed)(repo, [".cursor/rules"]);
         const mdc = [];
         for (const d of dirs)
             mdcFiles(repo, d, 0, mdc);
@@ -1665,7 +1672,7 @@ exports.depsManifest = {
             names: [...CANDIDATES, ...exports.CONDA],
             patterns: PATTERNS,
             accept: (rel) => !isConda(rel) || CONDA_RE.test((0, helpers_1.readSafe)((0, node_path_1.join)(repo, rel), repo)),
-        });
+        }) ?? (0, nearby_1.findInWorkspaces)(repo, { names: CANDIDATES, patterns: PATTERNS });
         if (m) {
             return {
                 pass: 1,
@@ -1719,6 +1726,7 @@ const ARTIFACTS = [
     ["tox.ini"],
     ["noxfile.py"],
     ["pixi.toml"],
+    ["mise.toml", ".mise.toml", ".config/mise.toml", ".tool-versions"],
     ["mvnw"],
     ["gradlew"],
     ["bin/setup"],
@@ -1751,6 +1759,8 @@ const TOOLCHAIN_FILES = [
     "build.sbt",
     "MODULE.bazel",
     "uv.lock",
+    "poetry.lock",
+    "pdm.lock",
 ];
 const TOOLCHAIN_PATTERNS = /\.(sln|slnx|csproj|fsproj|vbproj|cabal|nimble)$/i;
 // `mix compile` does not fetch deps; a `setup` alias is the one-command path.
@@ -1996,7 +2006,6 @@ exports.entryKind = entryKind;
 exports.isRealDir = isRealDir;
 exports.createResolver = createResolver;
 exports.resolveRelative = resolveRelative;
-exports.resolveAllRelative = resolveAllRelative;
 exports.firstExisting = firstExisting;
 exports.isFileEntry = isFileEntry;
 exports.firstFile = firstFile;
@@ -2104,19 +2113,6 @@ function createResolver(repo) {
 // callers surface it as `matchedPath`, so it has to be the real name.
 function resolveRelative(repo, rel) {
     return resolveWith(repo, rel, new Map());
-}
-// Deduped by resolved path: a candidate list carrying two spellings of one
-// file (Makefile / makefile) must not count as two hits.
-function resolveAllRelative(repo, candidates) {
-    const cache = new Map();
-    const hits = new Set();
-    for (const c of candidates) {
-        const hit = resolveWith(repo, c, cache);
-        if (hit) {
-            hits.add(hit);
-        }
-    }
-    return [...hits];
 }
 // Absolute, unlike the resolve* helpers above: callers feed the result straight
 // to readSafe, and scorer.ts relativises it before it is stored or rendered.
@@ -2305,10 +2301,28 @@ const CANDIDATES = [
     "UNLICENSE",
     "LICENSE-MIT",
     "LICENSE-APACHE",
+    "MIT-LICENSE",
+    "MIT-LICENSE.txt",
+    "MIT-LICENSE.md",
 ];
 // A folder named like the file (kotlin's `license/`) is not one, but the
 // licence it holds is.
 const IN_FOLDER = ["license", "licence"].flatMap((d) => CANDIDATES.map((c) => `${d}/${c}`));
+// Tried last. PostgreSQL's licence is its COPYRIGHT file; others name theirs in the file name
+// (`LICENSE-ScyllaDB-Source-Available.md`), beside notices for bundled code and license-check tooling.
+const NAMED_RE = /^(copyright|licen[cs]e-[\w.-]+)$/i;
+const NOTICE_RE = /third|3rd|binary|header|template|history|notice|check|report|\.([cm]?[jt]s|json|ya?ml|toml|sh|py|rb|go|xml|csv)$/i;
+function namedLicense(repo) {
+    try {
+        const hit = (0, node_fs_1.readdirSync)(repo)
+            .sort()
+            .find((f) => NAMED_RE.test(f) && !NOTICE_RE.test(f) && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, f)));
+        return hit ?? null;
+    }
+    catch {
+        return null;
+    }
+}
 // REUSE keeps one SPDX-named file per licence in `LICENSES/` and makes a root
 // LICENSE optional. Exact spelling: a `licenses/` folder is often vendored notices.
 function reuseLicenses(repo) {
@@ -2332,7 +2346,7 @@ exports.license = {
     description: "A license, so it's clear what may be done with the code.",
     improveSuggestion: "Add a LICENSE (or COPYING) file — MIT, Apache-2.0, BSD, GPL, etc. — at the repo root.",
     check: (repo) => {
-        const m = (0, helpers_1.firstFile)(repo, CANDIDATES) ?? (0, helpers_1.firstFile)(repo, IN_FOLDER) ?? reuseLicenses(repo);
+        const m = (0, helpers_1.firstFile)(repo, CANDIDATES) ?? (0, helpers_1.firstFile)(repo, IN_FOLDER) ?? reuseLicenses(repo) ?? namedLicense(repo);
         if (m) {
             return {
                 pass: 1,
@@ -2449,6 +2463,8 @@ exports.LINTER_FILES = [
     ".golangci.yaml",
     ".golangci.toml",
     ".golangci.json",
+    "golangci.yml",
+    "golangci.yaml",
     "staticcheck.conf",
     // Ruby, Swift, PHP
     ".rubocop.yml",
@@ -2468,6 +2484,7 @@ exports.LINTER_FILES = [
     ".php-cs-fixer.php",
     ".php-cs-fixer.dist.php",
     "pint.json",
+    ".styleci.yml",
     "ecs.php",
     ".phan/config.php",
     // JVM
@@ -2490,6 +2507,7 @@ exports.LINTER_FILES = [
     "fourmolu.yaml",
     ".stylish-haskell.yaml",
     ".ocamlformat",
+    ".ocplint",
     ".credo.exs",
     ".formatter.exs",
     "elvis.config",
@@ -2500,6 +2518,7 @@ exports.LINTER_FILES = [
     ".clang-format",
     "_clang-format",
     ".clang-tidy",
+    ".clang-tidy.yml",
     "CPPLINT.cfg",
     "analysis_options.yaml",
     "stylua.toml",
@@ -2624,11 +2643,12 @@ exports.linter = {
         }
         // Not under a skipped folder: CI writes `build/logs/checkstyle.xml` as a report.
         const [checkstyle] = (0, helpers_1.walkFind)(repo, (rel) => CHECKSTYLE_RE.test(rel) && !rel.split("/").slice(0, -1).some(nearby_1.isSkippedDir), 2, 1);
-        if (checkstyle) {
+        const late = checkstyle ?? (0, nearby_1.findInWorkspaces)(repo, { names: linter_files_1.LINTER_FILES, kind: "any" });
+        if (late) {
             return {
                 pass: 1,
                 id: "linter",
-                matchedPath: checkstyle,
+                matchedPath: late,
                 detail: "Config detected",
                 label: "Linter / formatter config",
             };
@@ -2654,6 +2674,8 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.MAX_CHILD_DIRS = exports.isSkippedDir = void 0;
 exports.childDirs = childDirs;
 exports.findNear = findNear;
+exports.findInWorkspaces = findInWorkspaces;
+exports.foldersNamed = foldersNamed;
 const node_fs_1 = __nccwpck_require__(24);
 const node_path_1 = __nccwpck_require__(760);
 const helpers_1 = __nccwpck_require__(742);
@@ -2726,11 +2748,26 @@ function childDirs(repo) {
     }
     return dirs;
 }
+// Where monorepos keep their packages, one folder further down than `childDirs` looks.
+const WORKSPACES = new Set(["apps", "crates", "libs", "modules", "packages", "services"]);
+function workspaceDirs(repo) {
+    return childDirs(repo)
+        .filter((d) => WORKSPACES.has(d.toLowerCase()))
+        .flatMap((d) => childDirs((0, node_path_1.join)(repo, d)).map((c) => `${d}/${c}`))
+        .slice(0, exports.MAX_CHILD_DIRS);
+}
 /**
  * The first match at the root, else in a top-level folder. Root first, so a repo's
  * own file always wins over a subproject's. Returns the on-disk relative path.
  */
 function findNear(repo, spec) {
+    return findIn(repo, ["", ...childDirs(repo)], spec);
+}
+/** The same search in a monorepo's packages (`packages/core/`). By name only: Live Score fetches no contents there. */
+function findInWorkspaces(repo, spec) {
+    return findIn(repo, workspaceDirs(repo), spec);
+}
+function findIn(repo, bases, spec) {
     const resolve = (0, helpers_1.createResolver)(repo);
     const kind = spec.kind ?? "file";
     const accept = spec.accept ?? (() => true);
@@ -2742,7 +2779,7 @@ function findNear(repo, spec) {
             return false;
         return accept(rel);
     };
-    for (const base of ["", ...childDirs(repo)]) {
+    for (const base of bases) {
         for (const name of spec.names ?? []) {
             const rel = resolve(base ? `${base}/${name}` : name);
             if (rel && fits(rel)) {
@@ -2769,6 +2806,40 @@ function findNear(repo, spec) {
         }
     }
     return null;
+}
+// Bounded, so a repo without the folder doesn't cost a full walk.
+const PARENT_DEPTH = 3;
+const NO_DESCENT = new Set(["node_modules", ".git", "vendor", "target"]);
+/** Every folder at one of these paths (`.cursor/rules`) in the repo or a subdirectory, the root's first. */
+function foldersNamed(repo, names) {
+    const found = [];
+    const own = new Set(names.map((n) => n.split("/")[0]));
+    // One resolver for the whole scan: a fresh one re-lists every parent per folder,
+    // which is quadratic on a root with thousands of folders.
+    const resolve = (0, helpers_1.createResolver)(repo);
+    const visit = (rel, depth) => {
+        for (const name of names) {
+            const dir = resolve(rel ? `${rel}/${name}` : name);
+            if (dir && (0, helpers_1.entryKind)(repo, (0, node_path_1.join)(repo, dir)) === "dir")
+                found.push(dir);
+        }
+        if (depth >= PARENT_DEPTH)
+            return;
+        let entries = [];
+        try {
+            entries = (0, node_fs_1.readdirSync)(rel ? (0, node_path_1.join)(repo, rel) : repo).sort();
+        }
+        catch { }
+        for (const e of entries) {
+            if (NO_DESCENT.has(e) || own.has(e.toLowerCase()))
+                continue;
+            const child = rel ? `${rel}/${e}` : e;
+            if ((0, helpers_1.isRealDir)((0, node_path_1.join)(repo, child)))
+                visit(child, depth + 1);
+        }
+    };
+    visit("", 0);
+    return found;
 }
 
 
@@ -2832,6 +2903,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.preCommit = void 0;
 const node_path_1 = __nccwpck_require__(760);
 const helpers_1 = __nccwpck_require__(742);
+const nearby_1 = __nccwpck_require__(280);
 const LEFTHOOK = ["yml", "yaml", "toml", "json", "jsonc"].flatMap((ext) => [
     `lefthook.${ext}`,
     `.lefthook.${ext}`,
@@ -2843,6 +2915,7 @@ const CANDIDATES = [
     ".pre-commit-config.yml",
     "prek.toml",
     ".husky",
+    ".vite-hooks",
     ".huskyrc",
     ".huskyrc.json",
     ...LEFTHOOK,
@@ -2878,6 +2951,21 @@ function packageJsonHooks(text) {
 }
 // [ \t], not \s: with `m`, \s spans newlines and a file of blank lines goes quadratic.
 const CARGO_HUSKY_RE = /^[ \t]*cargo-husky[ \t]*=/m;
+// Git never runs a hook from the tree, so a repo without a framework commits the script
+// (`.githooks/pre-commit`, `tools/pre-push`) and a setup step copies, links or points
+// `core.hooksPath` at it. The name is git's own, so it is enough without
+// reading the file, except that a source extension also needs a hooks folder: `src/commands/pre-commit.ts` is a program.
+const HOOK_SCRIPT_RE = /(^|\/)(pre-(commit|push)(\.(sh|bash|ps1))?|(\.[\w-]*hooks|git-?hooks|hooks)\/pre-(commit|push)\.(py|rb|pl|[cm]?js|ts)|(\.[\w-]*hooks|git-?hooks)\/pre-(commit|push)\/[^/]+)$/;
+// Scripts here are run by an agent or a CI job, not by git.
+const NOT_GIT = new Set([".agents", ".claude", ".codex", ".cursor", ".gemini", ".openhands", ".github", "skills"]);
+function hookScript(repo) {
+    const [hit] = (0, helpers_1.walkFind)(repo, (rel) => HOOK_SCRIPT_RE.test(rel) &&
+        !rel
+            .split("/")
+            .slice(0, -1)
+            .some((d) => (0, nearby_1.isSkippedDir)(d) || NOT_GIT.has(d)), 4, 1);
+    return hit ?? null;
+}
 exports.preCommit = {
     id: "pre_commit",
     label: "Pre-commit / git hooks",
@@ -2905,11 +2993,21 @@ exports.preCommit = {
                 detail: "Hook framework configured",
             };
         }
+        const script = hookScript(repo);
+        if (script) {
+            return {
+                pass: 1,
+                id: "pre_commit",
+                matchedPath: script,
+                label: "Pre-commit / git hooks",
+                detail: "Hook script committed",
+            };
+        }
         return {
             pass: 0,
             id: "pre_commit",
             label: "Pre-commit / git hooks",
-            detail: "No pre-commit / husky / lefthook found",
+            detail: "No hook config or committed hook script detected",
         };
     },
 };
@@ -2932,6 +3030,7 @@ exports.CANDIDATES = [
     "README.rst",
     "README.adoc",
     "README.asciidoc",
+    "README.asc",
     "README.markdown",
     "README.txt",
     "README",
@@ -3188,7 +3287,13 @@ const TEST_FILE_RES = [
 ];
 // Perl's `t/*.t`, the root `test.js` of a small npm package, and anything Jest
 // runs by default from a `__tests__/` folder (react-router's `*-test.tsx`).
-const PATH_RES = [/(^|\/)t\/[^/]+\.t$/, /^test\.[cm]?[jt]s$/, /(^|\/)__tests__\/[^/]+\.[cm]?[jt]sx?$/];
+// Git's own suite is `t/t0000-basic.sh`.
+const PATH_RES = [
+    /(^|\/)t\/[^/]+\.t$/,
+    /(^|\/)t\/t\d+-[^/]+\.sh$/,
+    /^test\.[cm]?[jt]s$/,
+    /(^|\/)__tests__\/[^/]+\.[cm]?[jt]sx?$/,
+];
 function isTestFile(rel) {
     const name = rel.slice(rel.lastIndexOf("/") + 1);
     return TEST_FILE_RES.some((re) => re.test(name)) || PATH_RES.some((re) => re.test(rel));
@@ -3236,6 +3341,26 @@ function testDir(repo) {
     }
     return null;
 }
+const NESTED_DEPTH = 4;
+// A workspace member's suite, deeper than its test files are searched for: Rust's
+// `crates/<name>/tests/`, Gradle's `modules/<name>/src/test/`, Symfony's
+// `src/Symfony/Component/<Name>/Tests/`. A bare `test/` this deep is as often a route or a command.
+function nestedTestDir(repo, rel = "", depth = 0) {
+    const dirs = listDirs((0, node_path_1.join)(repo, rel)).filter((d) => !d.startsWith(".") && (0, helpers_1.isRealDir)((0, node_path_1.join)(repo, rel, d)));
+    const inSrc = /(^|\/)src$/.test(rel);
+    const at = (d) => (rel ? `${rel}/${d}` : d);
+    const hit = dirs.find((d) => /^([Tt]ests|__tests__)$/.test(d) || (inSrc && (d === "test" || SOURCE_SET_RE.test(d))));
+    if (hit)
+        return at(hit);
+    if (depth >= NESTED_DEPTH)
+        return null;
+    for (const d of dirs) {
+        const found = (0, nearby_1.isSkippedDir)(d) ? null : nestedTestDir(repo, at(d), depth + 1);
+        if (found)
+            return found;
+    }
+    return null;
+}
 // npm writes this placeholder into every new package.json.
 // Tested against the trimmed script: a trailing \s* after `[^&|;]*` backtracks quadratically.
 const PLACEHOLDER_RE = /no test specified|^(exit\s+\d+|true|echo\b[^&|;]*)$/i;
@@ -3277,6 +3402,16 @@ exports.tests = {
                 label: "Test suite",
                 matchedPath: file,
                 detail: `${details_1.TESTS_FILES_DETAIL_PREFIX} (${file})`,
+            };
+        }
+        const nested = nestedTestDir(repo);
+        if (nested) {
+            return {
+                pass: 1,
+                id: "tests",
+                label: "Test suite",
+                matchedPath: nested,
+                detail: `${details_1.TESTS_DIR_DETAIL_PREFIX}${nested}`,
             };
         }
         if (testScript(repo)) {
@@ -3328,6 +3463,7 @@ const CONFIGS = [
     "phpstan.neon",
     "phpstan.neon.dist",
     "phpstan.dist.neon",
+    "phpstan/config.neon",
     "psalm.xml",
     "psalm.xml.dist",
     ".luaurc",
@@ -3391,11 +3527,13 @@ function langOf(rel) {
     const name = baseName(rel);
     return TYPED_LANG_FILES[name.toLowerCase()] ?? TYPED_LANG_PATTERNS.find((p) => p.re.test(name))?.lang ?? "typed";
 }
-function typedLanguage(repo) {
+function buildsPythonPackage(repo) {
     // numpy and scipy build their C extensions through a native build backend; the repo is still
     // Python. A pyproject.toml for helper scripts (llama.cpp) leaves a C++ repo C++.
     const pyproject = (0, helpers_1.createResolver)(repo)("pyproject.toml");
-    const pythonPackage = !!pyproject && NATIVE_PY_BACKEND_RE.test((0, helpers_1.readSafe)((0, node_path_1.join)(repo, pyproject), repo));
+    return !!pyproject && NATIVE_PY_BACKEND_RE.test((0, helpers_1.readSafe)((0, node_path_1.join)(repo, pyproject), repo));
+}
+function typedLanguage(repo, pythonPackage) {
     const file = (0, nearby_1.findNear)(repo, {
         names: Object.keys(TYPED_LANG_FILES),
         patterns: TYPED_LANG_PATTERNS.map((p) => p.re),
@@ -3436,7 +3574,8 @@ exports.typeConfig = {
                 };
             }
         }
-        const typed = typedLanguage(repo);
+        const pythonPackage = buildsPythonPackage(repo);
+        const typed = typedLanguage(repo, pythonPackage);
         if (typed) {
             return {
                 pass: 1,
@@ -3444,6 +3583,21 @@ exports.typeConfig = {
                 label: "Type configuration",
                 matchedPath: typed.rel,
                 detail: `${details_1.TYPED_LANGUAGE_DETAIL_PREFIX} (${typed.lang})`,
+            };
+        }
+        const counts = (name) => !(pythonPackage && langOf(name) === "C/C++");
+        const nested = (0, nearby_1.findInWorkspaces)(repo, {
+            names: [...CONFIGS, ...Object.keys(TYPED_LANG_FILES)].filter(counts),
+            patterns: [...CONFIG_PATTERNS, ...TYPED_LANG_PATTERNS.map((p) => p.re)],
+        });
+        if (nested) {
+            const lang = langOf(nested);
+            return {
+                pass: 1,
+                id: "type_config",
+                label: "Type configuration",
+                matchedPath: nested,
+                detail: lang === "typed" ? "Type config present" : `${details_1.TYPED_LANGUAGE_DETAIL_PREFIX} (${lang})`,
             };
         }
         return {
@@ -3524,7 +3678,7 @@ exports.MODELS = [
     {
         id: "devin",
         label: "Devin",
-        rationale: "Works in a Linux virtual machine booted from a snapshot that already has the repo cloned and its tools, dependencies, environment variables and secrets set up, then installs, lints, builds and tests like any developer, per Cognition's environment docs; a committed `.devin/blueprint.yaml` defines that environment. CI config files alone aren't what the docs ask for — a runnable dev environment is. Reads AGENTS.md before it starts coding, up to 16 KiB of each file automatically, per its AGENTS.md docs. Pulls Cursor rule files into its Knowledge and discovers skills in `.agents/skills/` and nine other agents' skill folders, such as `.devin/skills/` and `.claude/skills/`.",
+        rationale: "Works in a Linux virtual machine booted from a snapshot that already has the repo cloned and its tools, dependencies, environment variables and secrets set up, then installs, lints, builds and tests like any developer, per Cognition's environment docs; a committed `.devin/blueprint.yaml` defines that environment. CI config files alone aren't what the docs ask for — a runnable dev environment is. Reads AGENTS.md before it starts coding, up to 64 KiB of each file automatically, per its AGENTS.md docs. Pulls Cursor rule files into its Knowledge and discovers skills in `.agents/skills/` and nine other skill folders, such as `.devin/skills/` and `.claude/skills/`.",
         sources: [
             "https://docs.devin.ai/onboard-devin/environment",
             "https://docs.devin.ai/onboard-devin/environment/blueprint-reference",

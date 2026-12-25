@@ -51,7 +51,7 @@ const FACTS: { id: string; line: (p: string, s: SignalResult) => string }[] = [
         : `Type checking is configured in \`${p}\`.`,
   },
   { id: "ci", line: (p) => `CI is defined in \`${p}\`; read it for the exact install, lint and test steps.` },
-  { id: "pre_commit", line: (p) => `Commit hooks are set up in \`${p}\`; don't skip them.` },
+  { id: "pre_commit", line: (p) => `Git hooks are defined in \`${p}\`; don't skip them.` },
   { id: "dev_env", line: devEnvLine },
   { id: "contributing", line: (p) => `Follow the conventions in \`${p}\`.` },
 ];

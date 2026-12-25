@@ -1,8 +1,8 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { TESTS_DIR_DETAIL_PREFIX, TESTS_FILES_DETAIL_PREFIX, TESTS_SCRIPT_DETAIL } from "../details";
-import { createResolver, entryKind, readSafe, walkFind } from "./helpers";
-import { childDirs } from "./nearby";
+import { createResolver, entryKind, isRealDir, readSafe, walkFind } from "./helpers";
+import { childDirs, isSkippedDir } from "./nearby";
 import type { Signal } from "./types";
 
 const DIRS = ["tests", "test", "__tests__", "spec", "specs", "src/test", "testsuite"];
@@ -30,7 +30,13 @@ const TEST_FILE_RES = [
 ];
 // Perl's `t/*.t`, the root `test.js` of a small npm package, and anything Jest
 // runs by default from a `__tests__/` folder (react-router's `*-test.tsx`).
-const PATH_RES = [/(^|\/)t\/[^/]+\.t$/, /^test\.[cm]?[jt]s$/, /(^|\/)__tests__\/[^/]+\.[cm]?[jt]sx?$/];
+// Git's own suite is `t/t0000-basic.sh`.
+const PATH_RES = [
+  /(^|\/)t\/[^/]+\.t$/,
+  /(^|\/)t\/t\d+-[^/]+\.sh$/,
+  /^test\.[cm]?[jt]s$/,
+  /(^|\/)__tests__\/[^/]+\.[cm]?[jt]sx?$/,
+];
 
 function isTestFile(rel: string): boolean {
   const name = rel.slice(rel.lastIndexOf("/") + 1);
@@ -86,6 +92,27 @@ function testDir(repo: string): string | null {
   return null;
 }
 
+const NESTED_DEPTH = 4;
+
+// A workspace member's suite, deeper than its test files are searched for: Rust's
+// `crates/<name>/tests/`, Gradle's `modules/<name>/src/test/`, Symfony's
+// `src/Symfony/Component/<Name>/Tests/`. A bare `test/` this deep is as often a route or a command.
+function nestedTestDir(repo: string, rel = "", depth = 0): string | null {
+  const dirs = listDirs(join(repo, rel)).filter((d) => !d.startsWith(".") && isRealDir(join(repo, rel, d)));
+  const inSrc = /(^|\/)src$/.test(rel);
+  const at = (d: string) => (rel ? `${rel}/${d}` : d);
+
+  const hit = dirs.find((d) => /^([Tt]ests|__tests__)$/.test(d) || (inSrc && (d === "test" || SOURCE_SET_RE.test(d))));
+  if (hit) return at(hit);
+  if (depth >= NESTED_DEPTH) return null;
+
+  for (const d of dirs) {
+    const found = isSkippedDir(d) ? null : nestedTestDir(repo, at(d), depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+
 // npm writes this placeholder into every new package.json.
 // Tested against the trimmed script: a trailing \s* after `[^&|;]*` backtracks quadratically.
 const PLACEHOLDER_RE = /no test specified|^(exit\s+\d+|true|echo\b[^&|;]*)$/i;
@@ -131,6 +158,17 @@ export const tests: Signal = {
         label: "Test suite",
         matchedPath: file,
         detail: `${TESTS_FILES_DETAIL_PREFIX} (${file})`,
+      };
+    }
+
+    const nested = nestedTestDir(repo);
+    if (nested) {
+      return {
+        pass: 1,
+        id: "tests",
+        label: "Test suite",
+        matchedPath: nested,
+        detail: `${TESTS_DIR_DETAIL_PREFIX}${nested}`,
       };
     }
 

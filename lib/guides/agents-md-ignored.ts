@@ -15,9 +15,9 @@ export const AGENTS_MD_IGNORED: Guide = {
   title: "Why is my coding agent ignoring AGENTS.md?",
   description:
     "Which files Claude Code, Codex, Grok Build, Gemini CLI, Aider and others read, what outranks AGENTS.md, size caps, and how to check what each agent loaded.",
-  lead: "Usually one of four things: the agent doesn't read AGENTS.md without a setting (Gemini CLI, Aider); another file outranks it (a CLAUDE.md in Claude Code, an AGENTS.override.md in Codex or Pi); it sits outside the directories the agent searches; or it's past the agent's size cap (Codex 32 KiB combined, Devin 16 KiB per file). Ask the agent what it loaded before you rewrite the file.",
+  lead: "Usually one of four things: the agent doesn't read AGENTS.md without a setting (Gemini CLI, Aider); another file outranks it (a CLAUDE.md in Claude Code, an AGENTS.override.md in Codex or Pi); it sits outside the directories the agent searches; or it's past the agent's size cap (Codex 32 KiB combined, Devin 64 KiB per file). Ask the agent what it loaded before you rewrite the file.",
   published: "2026-11-25",
-  updated: "2026-12-23",
+  updated: "2026-12-25",
   about: ["AGENTS.md", "CLAUDE.md", "AI coding agents", "Troubleshooting"],
   sections: [
     {
@@ -53,7 +53,7 @@ export const AGENTS_MD_IGNORED: Guide = {
             "Check the name and place: `AGENTS.md`, upper case, at the repo root. In Grok Build's Agents Window a rule must be an `.mdc` file in `.cursor/rules/`; its terminal UI also reads plain `.md` rules.",
             "Look for a file that outranks it: a CLAUDE.md or CLAUDE.local.md on the path (Claude Code), an AGENTS.override.md (Codex, Pi), an empty AGENTS.md beside the CLAUDE.md you meant (Pi).",
             "Start the agent where it searches. Codex and Pi read only the directories on the path to where you started, so a package's file loads only when you start inside that package.",
-            "Check the size: Codex stops at 32 KiB across the path, Devin reads the first 16 KiB of each file.",
+            "Check the size: Codex stops at 32 KiB across the path, Devin reads the first 64 KiB of each file.",
             "Start a new session after editing, or reload: Codex rebuilds its instructions only at launch.",
             "Ask the agent what loaded, using the commands below.",
           ],
@@ -95,7 +95,7 @@ export const AGENTS_MD_IGNORED: Guide = {
             `A CLAUDE.md that says "read AGENTS.md" in words isn't an import: Claude sees AGENTS.md only if it decides to open it. Write \`@AGENTS.md\` instead ([docs](${CLAUDE}#remove-an-earlier-agents-md-workaround)).`,
             "A CLAUDE.local.md counts as a CLAUDE.md, so adding one for your own notes hides the team's AGENTS.md from you.",
             `Or set Project instructions in \`/config\` to \`claude-md-and-agents-md\`, which loads both and skips an AGENTS.md already imported ([docs](${CLAUDE}#choose-which-instruction-files-load)).`,
-            `Claude Code before v2.1.277, or a session where the built-in AGENTS.md plugin is disabled, reads CLAUDE.md only; the Project instructions setting is then missing from \`/config\` ([docs](${CLAUDE}#when-agents-md-support-is-unavailable)).`,
+            `Claude Code before v2.1.277, or a session where the built-in AGENTS.md plugin is disabled, reads CLAUDE.md only, as did Bedrock and telemetry-disabled sessions before v2.1.281; the Project instructions setting is then missing from \`/config\` ([docs](${CLAUDE}#when-agents-md-support-is-unavailable)).`,
           ],
         },
       ],
@@ -126,7 +126,7 @@ export const AGENTS_MD_IGNORED: Guide = {
         },
         {
           kind: "p",
-          text: `The other agents' docs don't cover symlinks. Pi's loader accepts a link that resolves to a regular file. If you rely on a link, check it on each OS your contributors use, or use the [one-file setup](${guidePath("one-file-for-all-agents")}) that suits your agents.`,
+          text: `Kimi Code CLI's changelog fixes linked AGENTS.md files being ignored by its web backend; the other agents' docs don't cover symlinks. Pi's loader accepts a link that resolves to a regular file. If you rely on a link, check it on each OS your contributors use, or use the [one-file setup](${guidePath("one-file-for-all-agents")}) that suits your agents.`,
         },
       ],
     },
@@ -181,7 +181,7 @@ export const AGENTS_MD_IGNORED: Guide = {
     },
     {
       q: "Do I need to restart the agent after editing AGENTS.md?",
-      a: "For Codex, yes: it builds its instructions once per run. Gemini CLI has `/memory reload`, Pi has `/reload`, and Kimi Code CLI reloads AGENTS.md on its own. The other agents' docs don't say, so start a new session to be sure.",
+      a: "For Codex, yes: it builds its instructions once per run. Claude Code re-reads the root CLAUDE.md after `/compact`, Gemini CLI has `/memory reload`, Pi has `/reload`, Aider takes `/read AGENTS.md`, and Kimi Code CLI reloads AGENTS.md on its own. The other agents' docs don't say, so start a new session to be sure.",
     },
     {
       q: "Is AGENTS.md case-sensitive?",

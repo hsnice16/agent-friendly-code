@@ -87,7 +87,7 @@ export function RepoReport({
 
       {missing.length > 0 && (
         <div className="mt-5">
-          <SubHeading>Missing here, and how many repos have it</SubHeading>
+          <SubHeading>Not found here, and how many repos have it</SubHeading>
           <ul className="m-0 list-none space-y-2.5 p-0 text-[14px]">
             {missing.map((m) => (
               <RateRow

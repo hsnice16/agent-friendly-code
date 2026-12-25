@@ -119,6 +119,9 @@ export async function activatePromotion(pendingId: string, paymentId: string): P
     if (await kv.get(paymentKey(paymentId))) return "live";
     const pending = parseRecord<PendingPromotion>(await kv.get(pendingKey(pendingId)));
     if (!pending) return "unknown";
+    // Paid twice, with the booking left behind by a failed cleanup: saving would overwrite the first buyer's run.
+    const earlier = parseRecord<PromotionRecord>(await kv.get(liveKey(pendingId)));
+    if (earlier && earlier.paymentId !== paymentId) return "unknown";
     await withRepoLock(repoKey(pending), paymentId, async () => {
       const now = Date.now();
       // A repo already showing gets its days after the current run, not alongside it.

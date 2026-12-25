@@ -45,7 +45,7 @@ export type Practice = { label: string; text: string; link?: { href: string; lab
 export const AGENTS_MD_PRACTICES: Practice[] = [
   {
     label: "Keep it short",
-    text: "Claude Code's docs target under 200 lines per CLAUDE.md, Codex stops adding files at 32 KiB combined, and Devin reads the first 16 KiB of each.",
+    text: "Claude Code's docs target under 200 lines per CLAUDE.md, Codex stops adding files at 32 KiB combined, and Devin reads the first 64 KiB of each.",
     link: { href: SIZE_REPORT_PATH, label: "How long real ones are" },
     sources: [
       "https://code.claude.com/docs/en/memory",

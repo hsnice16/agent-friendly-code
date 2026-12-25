@@ -9,7 +9,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
     "Yes, AGENTS.md can be nested. How Claude Code, Codex, Grok Build, Copilot, Gemini CLI and others resolve per-package files, and what goes at the root.",
   lead: "Put one AGENTS.md at the repo root for what every package shares, and one in each package for its own commands and rules. Most agents read the file nearest the code they touch, but each finds nested files differently, and a few never look below the root.",
   published: "2026-11-16",
-  updated: "2026-12-23",
+  updated: "2026-12-25",
   about: ["AGENTS.md", "CLAUDE.md", "Monorepo", "AI coding agents"],
   sections: [
     {
@@ -57,7 +57,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
             [
               "Claude Code",
               "CLAUDE.md, `.claude/CLAUDE.md` and CLAUDE.local.md from the working directory and every directory above it, joined root first ([docs](https://code.claude.com/docs/en/memory#how-claude-md-files-load)). AGENTS.md and `.claude/AGENTS.md` the same way, but only when none of those CLAUDE.md files exist ([docs](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)).",
-              "A subdirectory's CLAUDE.md loads once Claude reads, writes or edits a file there ([docs](https://code.claude.com/docs/en/memory#how-claude-md-files-load)); its AGENTS.md loads when Claude reads a file there and that directory has no CLAUDE.md ([docs](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)).",
+              "A subdirectory's CLAUDE.md loads once Claude reads, writes or edits a file there ([docs](https://code.claude.com/docs/en/memory#how-claude-md-files-load)); its AGENTS.md loads when Claude reads a file there and there is no CLAUDE.md in that directory, the working directory or any directory above it ([docs](https://code.claude.com/docs/en/memory#when-claude-code-reads-agents-md)).",
             ],
             [
               "Codex",
@@ -81,7 +81,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
             ],
             [
               "Copilot in VS Code",
-              "Copilot harness: root, working directory, intermediate directories and paths to files it works with, combined. Local harness: the root file needs `chat.useAgentsMdFile` ([docs](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference#_nested-project-instructions)).",
+              "Copilot harness: root, working directory, intermediate directories and paths to files it works with, combined. Local harness (deprecated, removed in February 2027): the root file needs `chat.useAgentsMdFile` ([docs](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference#_nested-project-instructions)).",
               "Local harness: only with `chat.useNestedAgentsMdFiles` on as well, which is experimental and off by default ([docs](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference#_nested-project-instructions)).",
             ],
             [
@@ -96,7 +96,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
             ],
             [
               "Devin",
-              'Looks for AGENTS.md before it starts coding, at the root "or anywhere else", and includes the first 16 KiB of each file ([docs](https://docs.devin.ai/onboard-devin/agents-md#creating-an-agents-md-file)).',
+              'Looks for AGENTS.md before it starts coding, at the root "or anywhere else", and includes the first 64 KiB of each file ([docs](https://docs.devin.ai/onboard-devin/agents-md#creating-an-agents-md-file)).',
               "Which file wins between nested ones is not documented.",
             ],
             [
@@ -133,7 +133,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
         },
         {
           kind: "p",
-          text: "Devin caps each file instead, at its first 16 KiB ([docs](https://docs.devin.ai/onboard-devin/agents-md#creating-an-agents-md-file)). Claude Code caps files it loads on demand at 40,000 characters each on a 200K context window ([docs](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md)), and Anthropic suggests under 200 lines per CLAUDE.md ([docs](https://code.claude.com/docs/en/memory#write-effective-instructions)).",
+          text: "Devin caps each file instead, at its first 64 KiB ([docs](https://docs.devin.ai/onboard-devin/agents-md#creating-an-agents-md-file)). Claude Code caps files it loads on demand at 40,000 characters each on a 200K context window ([docs](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md)), and Anthropic suggests under 200 lines per CLAUDE.md ([docs](https://code.claude.com/docs/en/memory#write-effective-instructions)).",
         },
       ],
     },

@@ -40,6 +40,16 @@ describe("supportMatrix", () => {
     assert.equal(cell("GitHub Copilot", ".github/copilot-instructions.md"), "yes");
   });
 
+  it("links a cell to the page that states it, not just the agent's first source", () => {
+    const doc = (label: string, column: string) => rows.find((r) => r.label === label)?.cells[col(column)].doc ?? "";
+    assert.match(doc("Devin", "CLAUDE.md"), /agents-md$/);
+    assert.match(doc("Devin", ".cursor/rules"), /knowledge/);
+    assert.match(doc("Aider", "AGENTS.md"), /conventions/);
+    assert.match(doc("Google Antigravity", ".agents/skills"), /migration/);
+    assert.match(doc("Devin Desktop (formerly Windsurf)", "CLAUDE.md"), /extensibility\/rules$/);
+    assert.match(doc("Devin Desktop (formerly Windsurf)", ".agents/skills"), /customizations$/);
+  });
+
   it("points a skills cell at the skills doc when the agent has one", () => {
     const grokBuild = rows.find((r) => r.label === "Grok Build");
     assert.equal(grokBuild?.cells[col(".agents/skills")].doc, "https://docs.grok.com/build/agents-window/skills");

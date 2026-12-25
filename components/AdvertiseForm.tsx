@@ -3,18 +3,21 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics-events";
 import { type CheckoutOutcome, checkoutOutcome } from "@/lib/sponsors/checkout-return";
-import { LOGO_MAX_BYTES, LOGO_TYPES, NAME_MAX, SPONSOR_SLOTS, TAGLINE_MAX, URL_MAX } from "@/lib/sponsors/config";
+import { NAME_MAX, SPONSOR_SLOTS, TAGLINE_MAX, URL_MAX } from "@/lib/sponsors/config";
 import { clearDraft, readDraft, saveDraft } from "@/lib/sponsors/draft";
 import type { PublicSlot } from "@/lib/sponsors/slots";
-import { type FieldErrors, LOGO_MAX_SIDE, logoError, validateFields } from "@/lib/sponsors/validate";
+import { type FieldErrors, logoBytesError, logoError, validateFields } from "@/lib/sponsors/validate";
+import { useMounted } from "@/lib/use-mounted";
 import { usePageRestored } from "@/lib/use-page-restored";
 
 import { CheckoutReturn, PayButton, SlotsFull } from "./AdvertiseNotices";
 import { Field, Required } from "./FormField";
+import { LogoField } from "./LogoField";
+import { ReturnNotice } from "./ReturnNotice";
 import { SlotPicker } from "./SlotPicker";
 import { SponsorPreview } from "./SponsorPreview";
 
-type Status = "idle" | "sending" | CheckoutOutcome;
+type Status = "idle" | "sending" | "cancelled" | CheckoutOutcome;
 
 /** `open` is false until the Dodo keys are set: the form still previews, but can't pay. */
 export function AdvertiseForm({ open }: { open: boolean }) {
@@ -27,6 +30,8 @@ export function AdvertiseForm({ open }: { open: boolean }) {
   const [url, setUrl] = useState("");
   const [logo, setLogo] = useState<File | null>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoIssue, setLogoIssue] = useState<string | undefined>();
+  const picked = useRef<File | null>(null);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [serverErrors, setServerErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<string | null>(null);
@@ -34,14 +39,25 @@ export function AdvertiseForm({ open }: { open: boolean }) {
   const [hold, setHold] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
   const [restored, setRestored] = useState(false);
-  // Kept from the first read: the URL is cleaned below, and a second run of the effect
-  // (React's dev double-run, or a remount) would otherwise see it empty.
+  // Kept from the first read: the URL is cleaned below, and React's dev double-run would see it empty.
   const landing = useRef<URLSearchParams | null>(null);
   const started = useRef(false);
+  const mounted = useMounted();
 
   function pickLogo(file: File | null) {
+    picked.current = file;
     setLogo(file);
-    setLogoUrl(file ? URL.createObjectURL(file) : null);
+    setLogoUrl(null);
+    setLogoIssue(undefined);
+    if (!file || logoError(file.size, file.type)) return;
+    const show = (issue?: string) => {
+      if (picked.current === file) setLogoIssue(issue);
+      if (picked.current === file && !issue) setLogoUrl(URL.createObjectURL(file));
+    };
+    file.arrayBuffer().then(
+      (buf) => show(logoBytesError(new Uint8Array(buf))),
+      () => show("Couldn't read that file. Choose it again."),
+    );
   }
 
   function loadSlots(wanted: number) {
@@ -71,9 +87,13 @@ export function AdvertiseForm({ open }: { open: boolean }) {
     }
     // Not after a checkout: if the payment cleared but its webhook hasn't landed, resending the
     // hold would release the paid booking and the webhook would refund it.
-    if (!returned) setHold(params.get("hold") ?? "");
-    // Dodo's ids stay out of analytics page URLs and out of a later reload.
-    if (params.has("checkout") || params.has("hold")) window.history.replaceState(null, "", window.location.pathname);
+    const back = returned ? null : params.get("hold");
+    if (back) {
+      setHold(back);
+      setStatus("cancelled");
+    }
+    // Dodo's ids stay out of analytics page URLs and a later reload. Without Next's state, Back wouldn't change the page.
+    if (returned || back) window.history.replaceState(window.history.state, "", window.location.pathname);
 
     const draft = readDraft();
     setRestored(draft !== null);
@@ -95,7 +115,7 @@ export function AdvertiseForm({ open }: { open: boolean }) {
 
   // The same checks the server runs, so the button only wakes for a form it will accept.
   const fieldErrors = validateFields({ slot: slot ?? 0, name: name.trim(), tagline: tagline.trim(), url: url.trim() });
-  const logoProblem = logo ? logoError(logo.size, logo.type) : "Add a logo.";
+  const logoProblem = logo ? (logoError(logo.size, logo.type) ?? logoIssue) : "Add a logo.";
   if (logoProblem) fieldErrors.logo = logoProblem;
   const ready = open && Object.keys(fieldErrors).length === 0 && status !== "sending";
   // Shown once a field has been left, or the server disagreed; never on an untouched form.
@@ -127,6 +147,7 @@ export function AdvertiseForm({ open }: { open: boolean }) {
         error?: string;
         checkoutUrl?: string;
       };
+      if (!mounted.current) return;
       if (data.checkoutUrl) {
         track({ name: "advertise_checkout", slot });
         window.location.assign(data.checkoutUrl);
@@ -159,12 +180,18 @@ export function AdvertiseForm({ open }: { open: boolean }) {
     >
       <div className="grid max-w-[440px] gap-4">
         {status === "failed" && (
-          <p role="alert" className="callout m-0 text-[14px] text-ink-dim">
+          <ReturnNotice role="alert">
             The payment didn&apos;t go through, so nothing was charged. Check the form and try again.
-          </p>
+          </ReturnNotice>
+        )}
+        {status === "cancelled" && (
+          <ReturnNotice role="status">
+            You left checkout, so nothing was charged.{restored && " Your text is still here; choose the logo again."}
+          </ReturnNotice>
         )}
         <p className="m-0 text-[12.5px] text-muted">
-          All fields are required <Required />.{restored && !logo && " We kept your text; choose the logo again."}
+          All fields are required <Required />.
+          {restored && status !== "cancelled" && !logo && " We kept your text; choose the logo again."}
         </p>
 
         <SlotPicker
@@ -241,39 +268,17 @@ export function AdvertiseForm({ open }: { open: boolean }) {
           />
         </Field>
 
-        <Field
+        <LogoField
           id={ids.logo}
-          label="Logo"
-          hint={`PNG, JPG or WebP, under ${LOGO_MAX_BYTES / 1024} KB and ${LOGO_MAX_SIDE} px a side; square works best`}
+          fileName={logo?.name}
           error={shown("logo")}
-        >
-          {/* Styled as a field: the browser's own file button can't be made to match the other inputs. */}
-          <div className="field relative flex w-full items-center gap-3 focus-within:border-accent">
-            <input
-              id={ids.logo}
-              type="file"
-              required
-              accept={LOGO_TYPES.join(",")}
-              onChange={(e) => {
-                pickLogo(e.target.files?.[0] ?? null);
-                setTouched((t) => ({ ...t, logo: true }));
-                edited("logo");
-              }}
-              className="absolute inset-0 cursor-pointer opacity-0"
-              {...invalid("logo", ids.logo)}
-            />
-            {/* btn-sm is position: relative, which would stack it above the input and swallow the click. */}
-            <span aria-hidden="true" className="btn-secondary btn-sm pointer-events-none shrink-0">
-              Choose file
-            </span>
-            <span
-              aria-hidden="true"
-              className={`pointer-events-none truncate text-[14px] ${logo ? "text-ink" : "text-muted"}`}
-            >
-              {logo ? logo.name : "No file chosen"}
-            </span>
-          </div>
-        </Field>
+          invalid={invalid("logo", ids.logo)}
+          onPick={(file) => {
+            pickLogo(file);
+            setTouched((t) => ({ ...t, logo: true }));
+            edited("logo");
+          }}
+        />
 
         {error && (
           <p role="alert" className="m-0 text-[13px] text-bad">
@@ -281,14 +286,15 @@ export function AdvertiseForm({ open }: { open: boolean }) {
           </p>
         )}
 
-        <PayButton open={open} ready={ready} sending={status === "sending"} />
+        <PayButton
+          open={open}
+          ready={ready}
+          sending={status === "sending"}
+          slotOnly={Object.keys(fieldErrors).join() === "slot"}
+        />
       </div>
 
-      <SponsorPreview
-        name={name.trim()}
-        tagline={tagline.trim()}
-        logoUrl={logoUrl && !fieldErrors.logo ? logoUrl : null}
-      />
+      <SponsorPreview name={name.trim()} tagline={tagline.trim()} logoUrl={logoUrl} />
     </form>
   );
 }

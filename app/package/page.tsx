@@ -41,7 +41,8 @@ export default function PackageIndexPage() {
         <PackageLookupForm />
 
         <p className="mt-3 text-[13.5px] text-muted">
-          Want JSON instead? <code className="text-ink-dim">/api/package/&lt;registry&gt;/&lt;name&gt;</code>
+          Want JSON instead?{" "}
+          <code className="wrap-anywhere text-ink-dim">/api/package/&lt;registry&gt;/&lt;name&gt;</code>
         </p>
       </Panel>
 

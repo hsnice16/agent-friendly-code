@@ -103,7 +103,7 @@ describe("repoDescription", () => {
 
   it("names this repo's missing cross-agent checks, not single-agent files", () => {
     const d = repoDescription("o/r", summary, 81, signals);
-    assert.match(d, /Missing: .*Test suite/);
+    assert.match(d, /Not found: .*Test suite/);
     assert.match(d, /Pre-commit \/ git hooks/);
     assert.doesNotMatch(d, /aider/);
   });

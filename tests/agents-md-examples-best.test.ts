@@ -95,7 +95,7 @@ describe("pickBestExample", () => {
     const best = pickBestExample([row(1)], c);
     assert.equal(best?.rawUrl, "https://raw.githubusercontent.com/o/r1/main/AGENTS.md");
     assert.deepEqual(best?.notes, [
-      "About 4.9 KiB: inside the 16 KiB Devin reads and the 32 KiB Codex reads",
+      "About 4.9 KiB: inside the 32 KiB Codex reads and the 64 KiB Devin reads",
       "2 more AGENTS.md files in subfolders, for the code below them",
       "CLAUDE.md is a symlink to it, so Claude Code reads the same file",
       "Long task steps live in 4 skills under .agents/skills/, not here",

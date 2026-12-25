@@ -2,7 +2,7 @@ import type { LanguageGuide } from "../framework-guides/types";
 
 export const SWIFT: LanguageGuide = {
   slug: "swift",
-  updated: "2026-12-19",
+  updated: "2026-12-25",
   label: "Swift",
   intro:
     "Say whether the code builds as a Swift package (`Package.swift`) or an Xcode project: they take different commands. For Xcode, give the scheme and the simulator tests run on.",
@@ -15,10 +15,10 @@ export const SWIFT: LanguageGuide = {
       cmd: "swift test --filter ParserTests.LexerTests/testEmpty",
       note: "a regex over `Target.Case` or `Target.Case/test`; `--skip` excludes the same way",
     },
-    { cmd: "swift test --list-tests", note: "prints test names in the form `--filter` takes" },
+    { cmd: "swift test list", note: "prints test names in the form `--filter` takes" },
     {
       cmd: "xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=<device>'",
-      note: "for an Xcode project; `-only-testing AppTests/LoginTests/testValid` runs one test",
+      note: "for an Xcode project; `-only-testing:AppTests/LoginTests/testValid` runs one test",
     },
     {
       cmd: "swift format lint --strict --recursive .",

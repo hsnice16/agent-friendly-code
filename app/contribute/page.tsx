@@ -164,7 +164,7 @@ export default function ContributePage() {
                 AGENTS.md or CLAUDE.md
               </IntentLink>{" "}
               our check found, at the root or in .claude/. Dev setup means a Makefile, devcontainer, Docker file or
-              similar. Pre-commit means a pre-commit, husky, lefthook or similar hook config.
+              similar. Pre-commit means a pre-commit, husky, lefthook or similar config, or a committed git hook script.
             </li>
             <li>
               Languages get a section once {LANGUAGE_AGENTS_MIN_REPOS} repos on the board use them. Our own repos are
@@ -185,7 +185,7 @@ export default function ContributePage() {
             <IntentLink href="/score" className="arrow-link">
               Score a repo that isn&apos;t listed →
             </IntentLink>
-            <IntentLink href={GUIDE_PATH} className="arrow-link">
+            <IntentLink href={GUIDE_PATH} className="arrow-link whitespace-normal!">
               Make your own repo agent-friendly →
             </IntentLink>
           </div>

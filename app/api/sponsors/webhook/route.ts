@@ -7,6 +7,7 @@ import {
   refundPayment,
   verifyWebhook,
 } from "@/lib/sponsors/dodo";
+import { bodyTooLarge } from "@/lib/sponsors/request";
 import { claimRefund, markRefunded } from "@/lib/sponsors/slots";
 import { handlePaymentEvent } from "@/lib/sponsors/webhook";
 
@@ -17,6 +18,8 @@ const HANDLED = /^(payment|refund|dispute)\./;
 export async function POST(req: Request) {
   const cfg = dodoConfig();
   if (!cfg) return new Response("Not configured", { status: 503 });
+
+  if (bodyTooLarge(req, 1_000_000)) return new Response("Too large", { status: 413 });
 
   // The signature covers the raw bytes, so parse only after verifying.
   const body = await req.text();

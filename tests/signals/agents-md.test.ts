@@ -138,9 +138,19 @@ describe("agentsMd signal", () => {
       assert.equal(agentsMd.check(fixture).byModel, undefined);
     });
 
-    test("AGENTS.override.md counts for Codex only; .kimi-code/AGENTS.md for Kimi only", () => {
+    test("AGENTS.override.md counts for Codex and Pi; .kimi-code/AGENTS.md for Kimi only", () => {
       fixture = makeFixture({ "AGENTS.override.md": full, ".kimi-code/AGENTS.md": full });
-      assert.deepEqual(agentsMd.check(fixture).byModel, { "gpt-5-codex": 1, "kimi-cli": 1 });
+      assert.deepEqual(agentsMd.check(fixture).byModel, { "gpt-5-codex": 1, "kimi-cli": 1, pi: 1 });
+    });
+
+    test("an empty AGENTS.md hides CLAUDE.md from Pi", () => {
+      fixture = makeFixture({ "AGENTS.md": "", "CLAUDE.md": full });
+      assert.equal(agentsMd.check(fixture).byModel?.pi, 0.2);
+    });
+
+    test("Claude Code reads .claude/AGENTS.md when there is no CLAUDE.md", () => {
+      fixture = makeFixture({ ".claude/AGENTS.md": full });
+      assert.equal(agentsMd.check(fixture).byModel?.["claude-code"], undefined);
     });
   });
 });

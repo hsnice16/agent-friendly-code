@@ -8,17 +8,18 @@ export type MatrixColumn = {
   label: string;
   /** Repos in the census with this file, of `CensusSummary.repos`. */
   repos: (c: CensusSummary) => number;
-  /** Prefers the agent's doc whose URL contains this, for the cell's link. */
+  /** Prefers the agent's doc whose URL contains this, for the cell's link; CELL_DOC wins over it. */
   doc?: string;
 };
 
 type Agent = { files: string[]; agentsMd: MatrixCell; claudeMd: boolean; nested: boolean };
 
 export const MATRIX_COLUMNS: (MatrixColumn & { cell: (a: Agent) => MatrixCell })[] = [
-  { label: "AGENTS.md", repos: (c) => c.rootAgentsMd, cell: (a) => a.agentsMd },
+  { label: "AGENTS.md", repos: (c) => c.rootAgentsMd, doc: "agents-md", cell: (a) => a.agentsMd },
   {
     label: "AGENTS.md in subfolders",
     repos: (c) => c.nestedAgentsMd,
+    doc: "agents-md",
     // A subfolder's CLAUDE.md hides its AGENTS.md too.
     cell: (a) => (a.nested ? (a.agentsMd === "fallback" ? "fallback" : "yes") : null),
   },
@@ -41,6 +42,7 @@ const NESTED = new Set<string>([
   "claude-code",
   "gpt-5-codex",
   "cursor",
+  "devin",
   "pi",
   "GitHub Copilot",
   "Google Antigravity",
@@ -48,6 +50,14 @@ const NESTED = new Set<string>([
   "Devin Desktop (formerly Windsurf)",
   "Kiro",
 ]);
+
+// Cells whose doc the column's own hint doesn't find, by a part of that doc's URL.
+const CELL_DOC: Record<string, Record<string, string>> = {
+  devin: { "CLAUDE.md": "agents-md", ".cursor/rules": "knowledge" },
+  aider: { "AGENTS.md": "conventions" },
+  "Google Antigravity": { ".agents/skills": "gcli-migration" },
+  "Devin Desktop (formerly Windsurf)": { "CLAUDE.md": "extensibility/rules", ".agents/skills": "customizations" },
+};
 
 const USE_CELL: Record<AgentsMdUse, MatrixCell> = { always: "yes", fallback: "fallback", setting: "setting", no: null };
 
@@ -63,7 +73,7 @@ function row(label: string, modelId: ModelId | null, agent: Agent, sources: stri
     modelId,
     cells: MATRIX_COLUMNS.map((col) => {
       const value = col.cell(agent);
-      return { value, doc: value ? pickDoc(sources, col.doc) : null };
+      return { value, doc: value ? pickDoc(sources, CELL_DOC[modelId ?? label]?.[col.label] ?? col.doc) : null };
     }),
   };
 }

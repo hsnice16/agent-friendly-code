@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import { TYPED_LANGUAGE_DETAIL_PREFIX } from "../details";
 import { createResolver, readSafe } from "./helpers";
-import { findNear } from "./nearby";
+import { findInWorkspaces, findNear } from "./nearby";
 import type { Signal } from "./types";
 
 // Type-checker configs for languages that are not typed by default.
@@ -22,6 +22,7 @@ const CONFIGS = [
   "phpstan.neon",
   "phpstan.neon.dist",
   "phpstan.dist.neon",
+  "phpstan/config.neon",
   "psalm.xml",
   "psalm.xml.dist",
   ".luaurc",
@@ -92,11 +93,14 @@ function langOf(rel: string): string {
   return TYPED_LANG_FILES[name.toLowerCase()] ?? TYPED_LANG_PATTERNS.find((p) => p.re.test(name))?.lang ?? "typed";
 }
 
-function typedLanguage(repo: string): { rel: string; lang: string } | null {
+function buildsPythonPackage(repo: string): boolean {
   // numpy and scipy build their C extensions through a native build backend; the repo is still
   // Python. A pyproject.toml for helper scripts (llama.cpp) leaves a C++ repo C++.
   const pyproject = createResolver(repo)("pyproject.toml");
-  const pythonPackage = !!pyproject && NATIVE_PY_BACKEND_RE.test(readSafe(join(repo, pyproject), repo));
+  return !!pyproject && NATIVE_PY_BACKEND_RE.test(readSafe(join(repo, pyproject), repo));
+}
+
+function typedLanguage(repo: string, pythonPackage: boolean): { rel: string; lang: string } | null {
   const file = findNear(repo, {
     names: Object.keys(TYPED_LANG_FILES),
     patterns: TYPED_LANG_PATTERNS.map((p) => p.re),
@@ -142,7 +146,8 @@ export const typeConfig: Signal = {
       }
     }
 
-    const typed = typedLanguage(repo);
+    const pythonPackage = buildsPythonPackage(repo);
+    const typed = typedLanguage(repo, pythonPackage);
     if (typed) {
       return {
         pass: 1,
@@ -150,6 +155,22 @@ export const typeConfig: Signal = {
         label: "Type configuration",
         matchedPath: typed.rel,
         detail: `${TYPED_LANGUAGE_DETAIL_PREFIX} (${typed.lang})`,
+      };
+    }
+
+    const counts = (name: string) => !(pythonPackage && langOf(name) === "C/C++");
+    const nested = findInWorkspaces(repo, {
+      names: [...CONFIGS, ...Object.keys(TYPED_LANG_FILES)].filter(counts),
+      patterns: [...CONFIG_PATTERNS, ...TYPED_LANG_PATTERNS.map((p) => p.re)],
+    });
+    if (nested) {
+      const lang = langOf(nested);
+      return {
+        pass: 1,
+        id: "type_config",
+        label: "Type configuration",
+        matchedPath: nested,
+        detail: lang === "typed" ? "Type config present" : `${TYPED_LANGUAGE_DETAIL_PREFIX} (${lang})`,
       };
     }
 

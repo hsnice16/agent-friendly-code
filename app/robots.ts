@@ -42,12 +42,12 @@ const LOW_RETURN = ["GoogleOther", "meta-webindexer", "YandexBot", "Baiduspider"
 // blocked URL's canonical is never read.
 //
 // `_rsc` is the payload Next.js fetches when it prefetches a link. Googlebot
-// follows those too: they were 94% of its requests here, against 5% for HTML.
+// follows those too, and they crowd out its HTML requests.
 const DISALLOW = ["/api/", "/score/", "/og/score/", "/*?_rsc=", "/*&_rsc="];
 
 // A shared Live Score link is only worth sharing with its card, and these
 // unfurlers obey robots.txt: a Disallow leaves the post with a bare URL. They
-// fetch only what someone pasted, so /score/ costs nothing to open to them.
+// fetch only what someone pasted, so opening /score/ to them costs little.
 // An assistant's user fetcher is the same case: a pasted Live Score link it may not open goes uncited.
 const LINK_PREVIEW = [
   "Claude-User",

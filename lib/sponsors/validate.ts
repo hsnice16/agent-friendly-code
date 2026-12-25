@@ -9,6 +9,9 @@ export type FieldErrors = Partial<Record<keyof SponsorFields | "logo", string>>;
 // fillers count as letters but draw nothing, as do blank braille and the Khmer inherent vowels.
 const UNSAFE_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u2800\u115f\u1160\u3164\uffa0]|\u034f|\u17b4|\u17b5|\p{M}{3}/u;
 
+// Cyrillic or Greek letters inside a Latin word ("Pаypal") pass one brand off as another.
+const MIXED_WORD = /(?=\p{L}*\p{Script=Latin})(?=\p{L}*[\p{Script=Cyrillic}\p{Script=Greek}])\p{L}+/u;
+
 // `randomUUID()`, as the checkout route mints booking ids.
 export const BOOKING_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -17,6 +20,7 @@ function text(value: string, max: number, label: string): string | undefined {
   if (value.length > max) return `Keep the ${label} to ${max} characters.`;
   if (UNSAFE_TEXT.test(value) || !/[\p{L}\p{N}]/u.test(value))
     return `The ${label} has characters that can't be shown.`;
+  if (MIXED_WORD.test(value)) return `The ${label} mixes alphabets in one word.`;
   return undefined;
 }
 
@@ -151,6 +155,15 @@ export function logoAnimated(bytes: Uint8Array, type: LogoType): boolean {
     if (chunk === "IDAT") return false;
   }
   return false;
+}
+
+/** What the bytes themselves rule out; the form runs it before the upload, the route after. */
+export function logoBytesError(bytes: Uint8Array): string | undefined {
+  const type = sniffLogo(bytes);
+  if (!type) return "Use a PNG, JPG or WebP logo.";
+  if (logoTooLarge(bytes, type)) return `Keep the logo within ${LOGO_MAX_SIDE} × ${LOGO_MAX_SIDE} pixels.`;
+  if (logoAnimated(bytes, type)) return "Use a still logo, not an animated one.";
+  return undefined;
 }
 
 export function logoError(size: number, declared: string): string | undefined {

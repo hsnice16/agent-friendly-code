@@ -15,7 +15,7 @@ import { ScoreNumber } from "./ScoreNumber";
 const MARK = {
   ok: { cls: "tint-ok", ch: "✓", label: "Has" },
   partial: { cls: "tint-warn", ch: "~", label: "Partly has" },
-  bad: { cls: "tint-bad", ch: "✗", label: "Missing" },
+  bad: { cls: "tint-bad", ch: "✗", label: "Not found" },
 } as const;
 
 function mark(pass: number) {

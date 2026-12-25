@@ -200,7 +200,7 @@ export default async function AgentsMdVsClaudeMdPage({ params }: { params: Promi
             <IntentLink href={checkPath(SIGNAL_ID)} className="prose-link">
               AGENTS.md check
             </IntentLink>{" "}
-            passes either name, but each agent's score counts only a file it reads: a CLAUDE.md alone earns nothing from
+            passes either name, but some agents are graded on their own files: a CLAUDE.md alone earns nothing from
             Codex, Gemini CLI or Kimi Code CLI.{" "}
             <IntentLink href={checkSubPath(SIGNAL_ID, "examples")} className="prose-link">
               Read both kinds

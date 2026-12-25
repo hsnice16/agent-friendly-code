@@ -11,7 +11,7 @@ import { getTopPackagesByRegistry } from "@/lib/db";
 import { GUIDES } from "@/lib/guides";
 import { fillStats, getGuideStats } from "@/lib/guides/stats";
 import { getAgentsMdExamples } from "@/lib/leaderboard-files";
-import { compareLines, keyFacts, languageLines } from "@/lib/llms-sections";
+import { compareLines, keyFacts, languageLines, safe } from "@/lib/llms-sections";
 import { PAGE_COPY } from "@/lib/page-meta";
 import { SIGNALS } from "@/lib/scoring/signals";
 import { MODELS } from "@/lib/scoring/weights";
@@ -77,9 +77,8 @@ export function GET(): Response {
     .filter(Boolean)
     .join("\n\n");
 
-  // Labels come from host APIs; stripping link syntax keeps one from forging a link.
   const languageLinks = examplesByLanguage(getAgentsMdExamples())
-    .map((l) => `[${l.label.replace(/[[\]()\n]/g, "")}](${APP_URL}${languageExamplesPath(l.slug)})`)
+    .map((l) => `[${safe(l.label)}](${APP_URL}${languageExamplesPath(l.slug)})`)
     .join(", ");
   const frameworkLinks = examplesByFramework(getAgentsMdExamples())
     .map((f) => `[${f.guide.label}](${APP_URL}${frameworkExamplesPath(f.guide.slug)})`)
@@ -119,7 +118,7 @@ ${SIGNALS.map((s) => `- [${s.label}](${APP_URL}${checkPath(s.id)}): ${CHECK_CONT
 ${vsLines}
 - [AGENTS.md examples](${APP_URL}${checkSubPath("agents_md", "examples")}): Every AGENTS.md and CLAUDE.md on the leaderboard, linked to the file, with length, stars and score${languageLinks ? `; by language: ${languageLinks}` : ""}${frameworkLinks ? `; by framework, with what to put in the file: ${frameworkLinks}` : ""}
 ${GUIDES.map((g) => `- [${g.name}](${APP_URL}${guidePath(g.slug)}): ${fillStats(g.description, guideStats)}`).join("\n")}
-- [AGENTS.md sizes](${APP_URL}${SIZE_REPORT_PATH}): How long real AGENTS.md and CLAUDE.md files are, and how many pass Devin's 16 KiB and Codex's 32 KiB limits
+- [AGENTS.md sizes](${APP_URL}${SIZE_REPORT_PATH}): How long real AGENTS.md and CLAUDE.md files are, and how many pass Codex's 32 KiB and Devin's 64 KiB limits
 - [What's in an AGENTS.md](${APP_URL}${CONTENTS_REPORT_PATH}): Which sections ${CONTENTS_REPORT.files} real AGENTS.md and CLAUDE.md files have, how many give a test command, and how they point to other files; CSV (${APP_URL}${CONTENTS_REPORT_CSV_PATH})
 - [AI contribution policies](${APP_URL}${AI_POLICY_REPORT_PATH}): What ${AI_POLICY.policies.length} open source projects' own policies say about AI-assisted contributions, each classified on its own
 - [Agent skills in repos](${APP_URL}${SKILLS_REPORT_PATH}): Which popular repos ship SKILL.md files in .agents/skills or .claude/skills, with counts per repo; CSV (${APP_URL}${SKILLS_REPORT_CSV_PATH})

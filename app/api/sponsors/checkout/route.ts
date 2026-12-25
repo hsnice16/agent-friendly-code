@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { ADVERTISE_PATH } from "@/lib/sponsors/config";
+import { ADVERTISE_PATH, LOGO_MAX_BYTES } from "@/lib/sponsors/config";
 import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
-import { noStoreJson, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
+import { bodyTooLarge, noStoreJson, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
 import {
   checkoutAllowed,
   holdSlot,
   lockVisitor,
   type PendingSponsor,
+  refundAttempt,
   releaseHold,
   releaseOwnHold,
   releaseVisitorHold,
@@ -15,10 +16,8 @@ import {
 import {
   BOOKING_ID,
   type FieldErrors,
-  LOGO_MAX_SIDE,
-  logoAnimated,
+  logoBytesError,
   logoError,
-  logoTooLarge,
   sniffLogo,
   sponsorUrl,
   validateFields,
@@ -33,6 +32,11 @@ export async function POST(req: Request) {
   const cfg = dodoConfig();
   if (!cfg) return reply(503, { error: "Sponsorships aren't open yet." });
   if (!sameOrigin(req)) return reply(403, { error: "Start checkout from the advertise page." });
+
+  // Twice the logo leaves room for the text fields and the multipart framing.
+  if (bodyTooLarge(req, 2 * LOGO_MAX_BYTES)) {
+    return reply(413, { errors: { logo: `Keep the logo under ${LOGO_MAX_BYTES / 1024} KB.` } });
+  }
 
   let form: FormData;
   try {
@@ -49,11 +53,8 @@ export async function POST(req: Request) {
   const sizeError = logoError(logoFile?.size ?? 0, logoFile?.type ?? "");
   const bytes = logoFile && !sizeError ? new Uint8Array(await logoFile.arrayBuffer()) : null;
   const logoType = bytes ? sniffLogo(bytes) : null;
-  if (sizeError) errors.logo = sizeError;
-  else if (!logoType) errors.logo = "Use a PNG, JPG or WebP logo.";
-  else if (bytes && logoTooLarge(bytes, logoType)) {
-    errors.logo = `Keep the logo within ${LOGO_MAX_SIDE} × ${LOGO_MAX_SIDE} pixels.`;
-  } else if (bytes && logoAnimated(bytes, logoType)) errors.logo = "Use a still logo, not an animated one.";
+  const logoProblem = sizeError ?? (bytes ? logoBytesError(bytes) : undefined);
+  if (logoProblem) errors.logo = logoProblem;
   if (Object.keys(errors).length > 0 || !bytes || !logoType) return reply(400, { errors });
 
   const visitor = visitorKey(req.headers, cfg.webhookSecret);
@@ -92,6 +93,7 @@ export async function POST(req: Request) {
     if (visitor && locked) await unlockVisitor(visitor).catch(() => undefined);
   }
   if (!held) {
+    if (visitor) await refundAttempt(visitor).catch(() => undefined);
     return reply(409, { errors: { slot: "That slot was just taken. Pick another." } });
   }
 

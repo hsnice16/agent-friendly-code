@@ -62,7 +62,10 @@ export function HomeLeaderboard({ view, stats }: Props) {
               <span className="icon-link" />
             </span>
             {/* A label, so the click visitors aimed at this line lands in the field. */}
-            <label htmlFor={HOME_REPO_INPUT} className="m-0 cursor-text text-[15px] font-semibold text-ink">
+            <label
+              htmlFor={HOME_REPO_INPUT}
+              className="m-0 cursor-text text-[15px] leading-snug font-semibold text-ink"
+            >
               Is your repo ready for AI agents? Paste a GitHub URL to score it.
             </label>
           </div>

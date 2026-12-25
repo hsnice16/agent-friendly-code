@@ -155,7 +155,7 @@ export default function SkillPage() {
                 {SCORE_BANDS.map((b) => (
                   <tr key={b.band}>
                     <td className="font-medium text-ink">{b.band}</td>
-                    <td className="tabular-nums text-ink-dim">{b.range}</td>
+                    <td className="whitespace-nowrap tabular-nums text-ink-dim">{b.range}</td>
                     <td className="text-ink-dim">{b.recommendation}</td>
                   </tr>
                 ))}

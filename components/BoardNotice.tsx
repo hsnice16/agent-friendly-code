@@ -7,7 +7,7 @@ export function BoardNotice({ reason }: { reason: "error" | "stale" }) {
   if (reason === "stale") {
     return (
       <>
-        The leaderboard was just updated.{" "}
+        <span role="alert">The leaderboard was just updated.</span>{" "}
         <button type="button" onClick={() => window.location.reload()} className={BUTTON}>
           Reload the page
         </button>
@@ -17,8 +17,16 @@ export function BoardNotice({ reason }: { reason: "error" | "stale" }) {
   }
   return (
     <>
-      Couldn&rsquo;t load the leaderboard.{" "}
-      <button type="button" onClick={prefetchBoardData} className={BUTTON}>
+      <span role="alert">Couldn&rsquo;t load the leaderboard.</span>{" "}
+      <button
+        type="button"
+        onClick={(e) => {
+          prefetchBoardData();
+          // This button goes away. From the keyboard only: on a phone the focus would open its keyboard.
+          if (e.detail === 0) document.getElementById("repo-search")?.focus({ preventScroll: true });
+        }}
+        className={BUTTON}
+      >
         Try again
       </button>
       .

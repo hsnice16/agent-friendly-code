@@ -51,7 +51,7 @@ export const VS_AGENTS_MD: Record<string, VsAgentsMd> = {
       {
         aspect: "Size",
         theirs: "Keep each rule under 500 lines; split a large one.",
-        agentsMd: "Up to each agent: Codex reads 32 KiB combined, Devin the first 16 KiB of each.",
+        agentsMd: "Up to each agent: Codex reads 32 KiB combined, Devin the first 64 KiB of each.",
       },
     ],
     steps: [

@@ -26,7 +26,7 @@ export function SupportMatrixView({ columns, docs, rows, reposLabel }: Props) {
           <tr>
             <th scope="col">Agent</th>
             {columns.map((c) => (
-              <th key={c.label} scope="col" className="normal-case font-mono text-[12px]">
+              <th key={c.label} scope="col" className="normal-case font-mono">
                 {c.label}
               </th>
             ))}
@@ -35,9 +35,9 @@ export function SupportMatrixView({ columns, docs, rows, reposLabel }: Props) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.label}>
-              <th scope="row" className="font-medium whitespace-nowrap">
+              <th scope="row" className="font-medium sm:whitespace-nowrap">
                 {r.href ? (
-                  <IntentLink href={r.href} className={LINK}>
+                  <IntentLink href={r.href} className={`${LINK} cover-link`}>
                     {r.label}
                   </IntentLink>
                 ) : (

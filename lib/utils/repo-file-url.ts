@@ -12,7 +12,7 @@ const DIRECTORY_MATCHES: Record<string, RegExp> = {
   ci: /(^|\/)(workflows|\.woodpecker|\.builds|\.?zuul\.d|\.tekton)$/i,
   linter: /(^|\/)\.github\/linters$/i,
   license: /^LICENSES$/,
-  pre_commit: /^\.husky$/i,
+  pre_commit: /^\.(husky|vite-hooks)$/i,
   type_config: /\.xcodeproj$/i,
 };
 

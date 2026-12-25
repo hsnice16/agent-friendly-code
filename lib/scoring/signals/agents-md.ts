@@ -8,13 +8,16 @@ import type { Signal, SignalResult } from "./types";
 const CANDIDATES = ["AGENTS.md", "CLAUDE.md", "AGENT.md", ".claude/CLAUDE.md", ".claude/AGENTS.md"];
 const LABEL = "AGENTS.md / CLAUDE.md";
 
-// Agents whose docs name only these files; the rest read CLAUDE.md as well, or
-// are scored on the shared list. AGENTS.override.md replaces AGENTS.md for Codex.
-const AGENTS_MD_ONLY: Record<string, string[]> = {
+// Agents whose docs name only these files; the rest are scored on the shared list.
+// AGENTS.override.md replaces AGENTS.md for Codex.
+const OWN_FILES: Record<string, string[]> = {
   "gpt-5-codex": ["AGENTS.override.md", "AGENTS.md"],
   "kimi-cli": ["AGENTS.md", ".kimi-code/AGENTS.md"],
   "gemini-cli": ["AGENTS.md"],
 };
+
+// Pi stops at the first file that exists, so an empty one hides the next.
+const PI_FILES = ["AGENTS.override.md", "AGENTS.md", "CLAUDE.md"];
 
 // Claude Code reads AGENTS.md only when there is no CLAUDE.md, or through a CLAUDE.md
 // import: a CLAUDE.md that just links to AGENTS.md leaves it unread.
@@ -42,12 +45,17 @@ function firstWithContent(repo: string, candidates: string[]): Found {
   return { matched, len };
 }
 
+function piReads(repo: string): Found {
+  const matched = firstFile(repo, PI_FILES);
+  return { matched, len: matched ? readSafe(matched, repo).trim().length : 0 };
+}
+
 function claudeReads(repo: string): Found {
   const files = CLAUDE_FILES.flatMap((c) => {
     const rel = resolveRelative(repo, c);
     return rel && isFileEntry(repo, join(repo, rel)) ? [join(repo, rel)] : [];
   });
-  if (files.length === 0) return firstWithContent(repo, ["AGENTS.md"]);
+  if (files.length === 0) return firstWithContent(repo, ["AGENTS.md", ".claude/AGENTS.md"]);
 
   const len = files.reduce((n, f) => n + withImports(repo, readSafe(f, repo)).trim().length, 0);
   return { matched: files[0], len };
@@ -76,8 +84,9 @@ export const agentsMd: Signal = {
 
     const byModel: Record<string, number> = {};
     const own: [string, Found][] = [
-      ...Object.entries(AGENTS_MD_ONLY).map(([id, files]): [string, Found] => [id, firstWithContent(repo, files)]),
+      ...Object.entries(OWN_FILES).map(([id, files]): [string, Found] => [id, firstWithContent(repo, files)]),
       ["claude-code", claudeReads(repo)],
+      ["pi", piReads(repo)],
     ];
     for (const [id, found] of own) {
       const pass = grade(found).pass;

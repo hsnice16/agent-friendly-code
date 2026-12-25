@@ -34,18 +34,18 @@ export function pageModified(copy: string, rows: Dated[] = [], ...also: (string 
 
 // The last copy edit on each page; bump one with the edit.
 const COPY = {
-  frameworkGuides: "2026-12-19",
+  frameworkGuides: "2026-12-25",
   languageGuides: "2026-11-16",
   examples: "2026-12-19",
-  vsClaudeMd: "2026-12-19",
-  vsAgentsMd: "2026-12-19",
-  agents: "2026-12-19",
-  sizeReport: "2026-12-19",
-  contribute: "2026-12-19",
+  vsClaudeMd: "2026-12-25",
+  vsAgentsMd: "2026-12-25",
+  agents: "2026-12-25",
+  sizeReport: "2026-12-25",
+  contribute: "2026-12-25",
   languageHub: "2026-12-23",
   topicHub: "2026-12-23",
   guideHub: "2026-12-23",
-  modelSetup: "2026-12-19",
+  modelSetup: "2026-12-25",
 };
 
 export const frameworkModified = (f: { rows: Dated[] }) => pageModified(COPY.frameworkGuides, f.rows);

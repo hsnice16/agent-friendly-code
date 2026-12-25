@@ -1,8 +1,8 @@
 {
   "skills": {
     "agent-friendly": {
-      "commit": "330b6ea886118cbb60b0a33a5c9eed66c40a0b1a",
-      "computedHash": "94cd351094ade9b13761083feb4ccea8b0ac1258a3c234d0a098c7369a4352a8",
+      "commit": "a2dd55ffff449357026fc67a03d95ba4957890e7",
+      "computedHash": "60855bc5393495b9e4fb78f2793fcc2189f59e1dd116afe9e8288f5ef743d330",
       "ref": "v0",
       "skillPath": "skills/agent-friendly/SKILL.md",
       "source": "hsnice16/agent-friendly-skill",

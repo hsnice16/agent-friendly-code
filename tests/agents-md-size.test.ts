@@ -49,11 +49,11 @@ describe("percentile", () => {
 
 describe("buildAgentsMdSize", () => {
   it("buckets on half-open edges that meet the agents' caps", () => {
-    const rows = [500, 1024, 4095, 8192, DEVIN_CAP, CODEX_CAP, CODEX_CAP + 1].map((n, i) => row(i + 1, n));
+    const rows = [500, 1024, 4095, 8192, 16 * 1024, CODEX_CAP, DEVIN_CAP].map((n, i) => row(i + 1, n));
     const s = buildAgentsMdSize(rows, rows);
     assert.deepEqual(
       s.buckets.map((b) => b.count),
-      [1, 2, 0, 1, 1, 2],
+      [1, 2, 0, 1, 1, 1, 1],
     );
     assert.equal(s.measured, 7);
   });
@@ -66,8 +66,8 @@ describe("buildAgentsMdSize", () => {
       row(4, 100, { file: "agents.md" }),
     ];
     const s = buildAgentsMdSize(rows, rows);
-    assert.deepEqual(s.devin, { over: 2, of: 3 });
-    assert.deepEqual(s.codex, { over: 1, of: 3 });
+    assert.deepEqual(s.devin, { over: 1, of: 3 });
+    assert.deepEqual(s.codex, { over: 2, of: 3 });
     assert.deepEqual(
       s.byFile.map((f) => [f.label, f.count]),
       [

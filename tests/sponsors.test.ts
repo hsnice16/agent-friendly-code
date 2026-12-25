@@ -14,7 +14,14 @@ import {
   publicSlots,
   slotRecord,
 } from "../lib/sponsors/slots";
-import { logoAnimated, logoDimensions, sniffLogo, sponsorUrl, validateFields } from "../lib/sponsors/validate";
+import {
+  logoAnimated,
+  logoBytesError,
+  logoDimensions,
+  sniffLogo,
+  sponsorUrl,
+  validateFields,
+} from "../lib/sponsors/validate";
 import { handlePaymentEvent } from "../lib/sponsors/webhook";
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
@@ -93,6 +100,17 @@ describe("sponsor input", () => {
     const name = (n: string) => validateFields({ slot: 1, name: n, tagline: "Tools", url: "https://acme.dev" }).name;
     for (const hidden of ["\u2800", "\u034f", "\u17b4", "\u2028", "\u3164"]) assert.ok(name(`a${hidden}b`), hidden);
     for (const real of ["Acme ☁️", "Zoë", "日本", "ខ្មែរ"]) assert.equal(name(real), undefined, real);
+  });
+
+  it("rejects a word that mixes Latin with Cyrillic or Greek letters", () => {
+    const name = (n: string) => validateFields({ slot: 1, name: n, tagline: "Tools", url: "https://acme.dev" }).name;
+    for (const fake of ["P\u0430ypal", "\u0420\u0430\u0443\u0440\u0430l", "Goοgle"]) assert.ok(name(fake), fake);
+    for (const real of ["Яндекс Cloud", "λ-tools", "Σ Labs"]) assert.equal(name(real), undefined, real);
+  });
+
+  it("refuses logo bytes the page shouldn't show", () => {
+    assert.match(logoBytesError(new TextEncoder().encode("not an image")) ?? "", /PNG, JPG or WebP/);
+    assert.match(logoBytesError(PNG) ?? "", /1024/, "no readable size");
   });
 
   it("rejects bidi overrides and over-long text", () => {

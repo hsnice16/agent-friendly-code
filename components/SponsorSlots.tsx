@@ -22,8 +22,10 @@ let request: Promise<PublicSlot[]> | null = null;
  * per page load, shared by the rail and whichever strip is showing.
  */
 function useSlots(): { slots: PublicSlot[]; loaded: boolean } {
+  const path = usePathname();
   const [slots, setSlots] = useState<PublicSlot[]>(OPEN);
   const [loaded, setLoaded] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `path` retries on the next page; the layout's rail never remounts.
   useEffect(() => {
     // A failure isn't kept, so the next page tries again instead of showing nothing all visit.
     request ??= fetch("/api/sponsors")
@@ -36,7 +38,7 @@ function useSlots(): { slots: PublicSlot[]; loaded: boolean } {
       if (data.length === SPONSOR_SLOTS) setSlots(data);
       setLoaded(true);
     });
-  }, []);
+  }, [path]);
   return { slots, loaded };
 }
 

@@ -69,7 +69,12 @@ async function scoreCommand(target: string): Promise<void> {
 
     console.log(`[clone] ${parsed.cloneUrl} → ${repoPath}`);
     cloned = repoPath;
-    await shallowClone(parsed.cloneUrl, repoPath);
+    try {
+      await shallowClone(parsed.cloneUrl, repoPath);
+    } catch (err) {
+      rmSync(repoPath, { recursive: true, force: true });
+      throw err;
+    }
 
     defaultBranch = meta.defaultBranch;
     stars = meta.stars;

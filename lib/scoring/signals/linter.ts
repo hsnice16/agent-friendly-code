@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import { readSafe, walkFind } from "./helpers";
 import { BUILD_FILE_LINTERS, LINTER_FILES } from "./linter-files";
-import { findNear, isSkippedDir } from "./nearby";
+import { findInWorkspaces, findNear, isSkippedDir } from "./nearby";
 import type { Signal } from "./types";
 
 // A plain .editorconfig (indent, charset) is tool-neutral and stays a fail; these
@@ -102,11 +102,12 @@ export const linter: Signal = {
       2,
       1,
     );
-    if (checkstyle) {
+    const late = checkstyle ?? findInWorkspaces(repo, { names: LINTER_FILES, kind: "any" });
+    if (late) {
       return {
         pass: 1,
         id: "linter",
-        matchedPath: checkstyle,
+        matchedPath: late,
         detail: "Config detected",
         label: "Linter / formatter config",
       };
