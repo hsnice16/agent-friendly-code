@@ -29,18 +29,30 @@ const FETCH_TIMEOUT_MS = 15_000;
 // first 401 and keep going unauthenticated — slower, but it still answers.
 let githubToken = process.env.GITHUB_TOKEN;
 
+// One blip would otherwise open an issue naming a healthy repo.
+async function get(url: string, headers: Record<string, string>): Promise<Response | null> {
+  for (const wait of [2_000, 0]) {
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).catch(() => null);
+    if (res && res.status !== 429 && res.status < 500) return res;
+    // GitHub's 429 ends its checks; a retry would only spend more quota.
+    if (res?.status === 429 && url.startsWith("https://api.github.com/")) return res;
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+  }
+  return null;
+}
+
+type Checked = Flag[] | "rate-limited" | "unreachable";
+
 async function body(res: Response): Promise<unknown> {
   return res.ok ? res.json() : null;
 }
 
-async function checkGithub(p: ParsedRepo): Promise<Flag[] | "rate-limited"> {
+async function checkGithub(p: ParsedRepo): Promise<Checked> {
   const headers: Record<string, string> = { ...UA, Accept: "application/vnd.github+json" };
   if (githubToken) headers.Authorization = `Bearer ${githubToken}`;
 
-  const res = await fetch(`https://api.github.com/repos/${p.owner}/${p.name}`, {
-    headers,
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
+  const res = await get(`https://api.github.com/repos/${p.owner}/${p.name}`, headers);
+  if (!res) return "unreachable";
   if (res.status === 401 && githubToken) {
     console.warn("  ! GITHUB_TOKEN rejected (401) — continuing unauthenticated at 60 req/hr.");
     githubToken = undefined;
@@ -53,23 +65,19 @@ async function checkGithub(p: ParsedRepo): Promise<Flag[] | "rate-limited"> {
   return githubFlags(p, res.status, await body(res));
 }
 
-async function checkGitlab(p: ParsedRepo): Promise<Flag[]> {
+async function checkGitlab(p: ParsedRepo): Promise<Checked> {
   const headers: Record<string, string> = { ...UA };
   if (process.env.GITLAB_TOKEN) headers.Authorization = `Bearer ${process.env.GITLAB_TOKEN}`;
 
   const slug = encodeURIComponent(`${p.owner}/${p.name}`);
-  const res = await fetch(`https://gitlab.com/api/v4/projects/${slug}`, {
-    headers,
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
+  const res = await get(`https://gitlab.com/api/v4/projects/${slug}`, headers);
+  if (!res) return "unreachable";
   return gitlabFlags(p, res.status, await body(res));
 }
 
-async function checkBitbucket(p: ParsedRepo): Promise<Flag[]> {
-  const res = await fetch(`https://api.bitbucket.org/2.0/repositories/${p.owner}/${p.name}`, {
-    headers: UA,
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
+async function checkBitbucket(p: ParsedRepo): Promise<Checked> {
+  const res = await get(`https://api.bitbucket.org/2.0/repositories/${p.owner}/${p.name}`, UA);
+  if (!res) return "unreachable";
   return bitbucketFlags(p, res.status, await body(res));
 }
 
@@ -90,13 +98,13 @@ async function remoteFindings(): Promise<{ findings: Finding[]; checked: number;
       continue;
     }
 
-    let flags: Flag[] | "rate-limited" = [];
+    let flags: Checked = [];
     if (p.host === "github") flags = await checkGithub(p);
     else if (p.host === "gitlab") flags = await checkGitlab(p);
     else if (p.host === "bitbucket") flags = await checkBitbucket(p);
 
-    if (flags === "rate-limited") {
-      githubExhausted = true;
+    if (flags === "rate-limited" || flags === "unreachable") {
+      if (flags === "rate-limited") githubExhausted = true;
       skipped++;
       continue;
     }
@@ -117,7 +125,7 @@ function report(open: Finding[], accepted: Finding[], skipped: number): string {
 
   if (accepted.length > 0)
     lines.push("", "Accepted in the seed list:", "", ...accepted.map((f) => `- ${formatFinding(f)}`));
-  if (skipped > 0) lines.push("", `${skipped} repo(s) were not checked — the host API rate limit ran out.`);
+  if (skipped > 0) lines.push("", `${skipped} repo(s) were not checked — the host API was down or out of quota.`);
 
   return `${lines.join("\n")}\n`;
 }
@@ -130,7 +138,7 @@ async function main(): Promise<void> {
   const remote = await remoteFindings();
   const { open, accepted } = partitionAccepted(SEEDS, [...local, ...remote.findings]);
 
-  console.log(`${SEEDS.length} seeds — ${remote.checked} checked remotely, ${remote.skipped} skipped (rate limit).`);
+  console.log(`${SEEDS.length} seeds — ${remote.checked} checked remotely, ${remote.skipped} skipped.`);
   console.log(`\n${open.length} finding(s):`);
   for (const f of open) console.log(`  ✗ ${formatFinding(f)}`);
 
@@ -140,7 +148,9 @@ async function main(): Promise<void> {
   }
 
   if (remote.skipped > 0) {
-    console.log(`\n${remote.skipped} repo(s) unchecked — set a valid GITHUB_TOKEN in .env and re-run.`);
+    console.log(
+      `\n${remote.skipped} repo(s) unchecked — the host was down, or GITHUB_TOKEN in .env is missing or spent. Re-run.`,
+    );
   }
 
   if (reportPath) writeFileSync(reportPath, report(open, accepted, remote.skipped));

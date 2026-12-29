@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { type ShareNetwork as Network, track } from "@/lib/analytics-events";
 import { useCopy } from "@/lib/use-copy";
+import { useDismiss } from "@/lib/use-dismiss";
 
 import { BlueskyBrandLogo, LinkedInBrandLogo, XBrandLogo } from "./BrandLogos";
 
@@ -59,26 +60,7 @@ export function ShareScore({ slug, score, url, align }: Props) {
     },
   ];
 
-  useEffect(() => {
-    if (!open) return;
-
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-    };
-  }, [open]);
+  useDismiss(open, wrapRef, btnRef, setOpen);
 
   // `inert` on the closed menu would drop focus held inside it to <body>.
   function closeFromMenu() {

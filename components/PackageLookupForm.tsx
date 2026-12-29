@@ -58,10 +58,12 @@ export function PackageLookupForm() {
       <label htmlFor="package-name" className="sr-only">
         Package name
       </label>
+      {/* Not `disabled` while pending, here or on the button: that drops keyboard focus. */}
       <input
         ref={input}
         type="text"
         value={name}
+        readOnly={pending}
         id="package-name"
         autoComplete="off"
         spellCheck={false}
@@ -70,10 +72,18 @@ export function PackageLookupForm() {
         className="field w-full sm:flex-1"
       />
 
-      <button type="submit" disabled={!canSubmit} className="btn-primary w-full sm:w-auto">
+      <button
+        type="submit"
+        disabled={!pending && !trimmed}
+        aria-disabled={pending}
+        className="btn-primary w-full sm:w-auto"
+      >
         <MagnifyingGlass size={15} weight="bold" aria-hidden="true" />
         {pending ? "Looking up…" : "Look up"}
       </button>
+      <p role="status" className="sr-only">
+        {pending ? "Looking up the package." : ""}
+      </p>
     </form>
   );
 }

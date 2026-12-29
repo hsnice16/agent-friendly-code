@@ -2,6 +2,7 @@
 
 import { List, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { useDismiss } from "@/lib/use-dismiss";
 import { IntentLink } from "./IntentLink";
 import { VersionPill } from "./VersionPill";
 
@@ -13,42 +14,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
-    };
-
-    // Tabbing past the last link would otherwise leave the menu open over the page.
-    const onFocusOut = (e: FocusEvent) => {
-      // Null in Safari when a button or link is pressed: closing then would undo the press.
-      const to = e.relatedTarget as Node | null;
-      if (to && !wrapRef.current?.contains(to)) setOpen(false);
-    };
-    const wrap = wrapRef.current;
-
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onDown);
-    wrap?.addEventListener("focusout", onFocusOut);
-
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onDown);
-      wrap?.removeEventListener("focusout", onFocusOut);
-    };
-  }, [open]);
+  useDismiss(open, wrapRef, btnRef, setOpen);
 
   useEffect(() => {
     if (open) firstLinkRef.current?.focus();

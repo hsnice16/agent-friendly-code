@@ -1,7 +1,7 @@
 import type { ExampleRow } from "./agents-md-examples";
 import { SIZE_GROUP_MIN, SIZE_LANGUAGE_LIMIT } from "./constants/scoring";
 import type { LeaderboardRow } from "./types/db";
-import { languageSlug } from "./utils/language";
+import { groupByLanguage } from "./utils/language";
 import { median } from "./utils/median";
 import { fitDescription } from "./utils/page-title";
 
@@ -79,12 +79,6 @@ export function buildAgentsMdSize(rows: ExampleRow[], board: LeaderboardRow[]): 
   const agentsMd = measured.filter((r) => isFile(r, "AGENTS.md"));
   const withFile = new Set(rows.map((r) => r.id));
 
-  const languages = new Map<string, Measured[]>();
-  for (const r of measured) {
-    if (r.language == null) continue;
-    languages.set(r.language, [...(languages.get(r.language) ?? []), r]);
-  }
-
   return {
     measured: measured.length,
     quantiles:
@@ -117,10 +111,9 @@ export function buildAgentsMdSize(rows: ExampleRow[], board: LeaderboardRow[]): 
         measured.filter((r) => (r.stars ?? 0) >= t.min && (r.stars ?? 0) < t.max),
       ),
     ).filter((g) => g.count > 0),
-    byLanguage: [...languages.entries()]
-      .filter(([, rs]) => rs.length >= SIZE_GROUP_MIN)
-      .map(([label, rs]) => ({ ...group(label, rs), slug: languageSlug(label) }))
-      .sort((a, b) => b.count - a.count)
+    byLanguage: groupByLanguage(measured)
+      .filter((g) => g.rows.length >= SIZE_GROUP_MIN)
+      .map((g) => ({ ...group(g.label, g.rows), slug: g.slug }))
       .slice(0, SIZE_LANGUAGE_LIMIT),
     medianScoreWithout: median(scores(board.filter((r) => !withFile.has(r.id)))),
   };

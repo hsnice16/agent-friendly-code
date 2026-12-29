@@ -13,14 +13,13 @@ import { HomeJsonLd } from "./HomeJsonLd";
 import { HomeRecents } from "./HomeRecents";
 import { IntentLink } from "./IntentLink";
 import { LeaderboardBoard } from "./LeaderboardBoard";
-import { LiveScoreForm } from "./LiveScoreForm";
 import { PAGE_LEAD, PageHeader } from "./PageHeader";
 import { ReleaseAnnouncement } from "./ReleaseAnnouncement";
+import { ScoreRepoCallout } from "./ScoreRepoCallout";
 import { SponsorMarquee } from "./SponsorSlots";
 import { TrackedLink } from "./TrackedLink";
 
 const CTA = "font-medium text-tip hover:text-ink";
-const HOME_REPO_INPUT = "home-repo-url";
 
 type Props = {
   view: LeaderboardView;
@@ -44,7 +43,7 @@ export function HomeLeaderboard({ view, stats }: Props) {
             </>
           }
         />
-        <LeaderboardBoard view={view} stats={stats} rationale={false} />
+        <LeaderboardBoard view={view} stats={stats} title="More repos" />
       </>
     );
   }
@@ -56,20 +55,11 @@ export function HomeLeaderboard({ view, stats }: Props) {
       <PageHeader title="Which public repos are easiest for AI coding agents to work in?">
         {/* Under the h1, not the subtitle: heatmaps showed the form below it went unseen.
             It stacks below `sm`, so the copy stays short to keep the board near the fold. */}
-        <div className="callout mt-3 max-w-[640px]">
-          <div className="flow-root sm:flex sm:items-center sm:gap-3">
-            <span aria-hidden="true" className="glyph size-8 bg-tip/10 text-tip max-sm:float-left max-sm:mr-2.5">
-              <span className="icon-link" />
-            </span>
-            {/* A label, so the click visitors aimed at this line lands in the field. */}
-            <label
-              htmlFor={HOME_REPO_INPUT}
-              className="m-0 cursor-text text-[15px] leading-snug font-semibold text-ink"
-            >
-              Is your repo ready for AI agents? Paste a GitHub URL to score it.
-            </label>
-          </div>
-          <LiveScoreForm page="home" className="mt-3" inputId={HOME_REPO_INPUT} />
+        <ScoreRepoCallout
+          page="home"
+          label="Is your repo ready for AI agents? Paste a GitHub URL to score it."
+          className="mt-3 max-w-[640px]"
+        >
           <HomeRecents>
             <p className="m-0 mt-2.5 text-[13px] text-muted">
               No AGENTS.md yet?{" "}
@@ -83,7 +73,7 @@ export function HomeLeaderboard({ view, stats }: Props) {
               </TrackedLink>
             </p>
           </HomeRecents>
-        </div>
+        </ScoreRepoCallout>
         <SponsorMarquee inline className="mt-4" />
 
         {/* This and the two below are hidden on phones, where they pushed the board below the fold. */}

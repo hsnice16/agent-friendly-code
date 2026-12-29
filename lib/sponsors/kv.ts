@@ -26,9 +26,10 @@ class RestKv implements Kv {
   ) {}
 
   // A preview or local server sharing production's store must not show a test-card booking
-  // there. Only for a test key: with none set, paid slots must still show.
+  // there. With no key set, paid slots must still show.
   private key(key: string): string {
-    return process.env.DODO_PAYMENTS_API_KEY?.startsWith("dodo_test_") ? `test:${key}` : key;
+    const apiKey = process.env.DODO_PAYMENTS_API_KEY;
+    return apiKey && !apiKey.startsWith("dodo_live_") ? `test:${key}` : key;
   }
 
   private async run<T>(command: Command): Promise<T> {

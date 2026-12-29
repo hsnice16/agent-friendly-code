@@ -1,4 +1,5 @@
 import { GUIDE_PATH, guidePath } from "../utils/guide-path";
+import { modelPath } from "../utils/leaderboard-href";
 import type { Guide } from "./types";
 
 const SYMLINK = ["ln -s AGENTS.md CLAUDE.md", "git add CLAUDE.md", 'git commit -m "Link CLAUDE.md to AGENTS.md"'].join(
@@ -14,12 +15,12 @@ const AIDER = "read: AGENTS.md";
 export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
   slug: "one-file-for-all-agents",
   name: "One file for every agent",
-  title: "One instructions file for every AI coding agent",
+  title: "One AGENTS.md for Claude Code, Codex, Copilot and Gemini",
   description:
-    "Keep one AGENTS.md for Claude Code, Codex, Grok Build, Copilot, Gemini CLI and Aider: symlink or @import CLAUDE.md, and the settings the rest need.",
+    "Copy-paste setup for one shared AGENTS.md: import or symlink it from CLAUDE.md, add the Gemini CLI and Aider settings, and know when Copilot needs its own.",
   lead: "Write the rules once in AGENTS.md. Most agents read it as is; for Claude Code, add a CLAUDE.md that contains `@AGENTS.md` (or is a symlink to it); for Gemini CLI and Aider, name AGENTS.md in their settings. Of {{censusRepos}} popular GitHub repos, {{claudeImportsAgents}} import AGENTS.md from CLAUDE.md and {{claudeLinksToAgents}} symlink it.",
   published: "2026-11-16",
-  updated: "2026-12-23",
+  updated: "2026-12-29",
   about: ["AGENTS.md", "CLAUDE.md", "Symlink", "AI coding agents"],
   sections: [
     {
@@ -224,6 +225,7 @@ export const ONE_FILE_FOR_ALL_AGENTS: Guide = {
     "https://agents.md/",
   ],
   related: [
+    { href: modelPath("claude-code"), label: "Best repos for Claude Code" },
     { href: "/check/agents-md/vs-claude-md", label: "CLAUDE.md vs AGENTS.md" },
     { href: "/check/gemini-md/vs-agents-md", label: "GEMINI.md vs AGENTS.md" },
     { href: "/check/cursor-rules/vs-agents-md", label: "Cursor rules vs AGENTS.md" },

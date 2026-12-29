@@ -60,6 +60,9 @@
 
   --radius-card: 10px;
 
+  --color-medal-gold: rgb(232 198 106 / 0.22);
+  --color-medal-silver: rgb(184 184 184 / 0.18);
+
   --animate-pop-in: afc-pop-in 200ms ease-out;
 
   @keyframes afc-pop-in {
@@ -194,7 +197,7 @@
     center / contain no-repeat;
 }
 
-/* Heading and callout icons (PanelHeading `icon`, the home callout): Phosphor duotone paths as masks. */
+/* Heading and callout icons (PanelHeading `icon`, ScoreRepoCallout): Phosphor duotone paths as masks. */
 @utility icon-download {
   width: 16px;
   height: 16px;
@@ -746,7 +749,7 @@
 @utility bar-fill {
   height: 100%;
   border-radius: var(--radius-sm);
-  transition-property: width;
+  transition-property: translate;
   --tw-ease: var(--ease-out);
   transition-timing-function: var(--ease-out);
   --tw-duration: 0.3s;
@@ -1320,6 +1323,12 @@
 
   @media (width >= 40rem) {
     min-width: 180px;
+
+    /* Room for 100.0, so its bar lines up with the rest. */
+    & > .score-num {
+      min-width: 4.6ch;
+      text-align: right;
+    }
   }
 }
 

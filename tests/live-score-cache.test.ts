@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 const repo = (owner: string, name: string): ParsedRepo =>
-  ({ host: "github", owner, name, cloneUrl: "", canonicalUrl: "" }) as ParsedRepo;
+  ({ host: "github", owner, name, cloneUrl: "", canonicalUrl: `https://github.com/${owner}/${name}` }) as ParsedRepo;
 
 // A public repo whose truncated root has more subtrees than listTree will walk.
 function serveTooLarge(): string[] {

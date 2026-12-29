@@ -44,8 +44,11 @@ const headNow = cache(async (host: RepoHost, owner: string, name: string) => {
 // instead. Throws aren't cached; too-large is costly to rediscover, so it is
 // stored as a value and re-thrown. The version is in the key because a release
 // can change the scoring of an unchanged commit.
-async function scoreAt(parsed: ParsedRepo, sha: string | null) {
-  if (!sha) return null;
+// Once per request as well: unstable_cache lets a cold page and its metadata both score.
+// Keyed by URL because cache() compares arguments by identity.
+const scoreCommit = cache(async (url: string, sha: string) => {
+  const parsed = parseRepoUrl(url);
+  if (!parsed) return null;
   const result = await unstable_cache(
     () =>
       liveScore(parsed, sha).catch((err: unknown) => {
@@ -57,7 +60,9 @@ async function scoreAt(parsed: ParsedRepo, sha: string | null) {
   )();
   if (typeof result === "string") throw new TooLargeError(parsed.host);
   return result;
-}
+});
+
+const scoreAt = async (parsed: ParsedRepo, sha: string | null) => (sha ? scoreCommit(parsed.canonicalUrl, sha) : null);
 
 /**
  * The score of the latest commit. The commit is looked up at most seconds ago: an expired

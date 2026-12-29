@@ -10,6 +10,7 @@ export type AnalyticsEvent =
       name: "copy_install";
       tool: "npx" | "skill" | "skill_hook" | "action" | "starter_agents_md" | "example_agents_md";
     }
+  | { name: "skills_sh_click"; placement: "rail" | "footer" }
   | { name: "package_lookup"; registry: string }
   | { name: "select_agent"; agent: string }
   | { name: "copy_fixes"; agent: string }
@@ -43,11 +44,10 @@ export type AnalyticsEvent =
   | { name: "advertise_interest" };
 
 // `page` is the GA "Page" dimension: a new value needs no setup there, a new param would.
-export type LiveScoreFormPage = "home" | "score" | "generator";
+export type LiveScoreFormPage = "home" | "score" | "generator" | "model" | "examples" | "language" | "framework";
 export type ScoreNudgePage =
   | "repo"
   | "model"
-  | "model_header"
   | "guide"
   | "check"
   | "report"

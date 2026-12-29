@@ -103,12 +103,12 @@ describe("materialize keeps links inside the tree", () => {
     const tree = Array.from({ length: 300 }, (_, i) => link(`l${i}`));
     serve(tree, {}, {}, calls);
     await materialize("github", "o", "n", "abc", dest());
-    assert.equal(calls.filter((u) => u.includes("/git/blobs/")).length, 200);
+    assert.equal(calls.filter((u) => u.includes("/git/blobs/")).length, 50);
   });
 
   it("encodes path segments in raw URLs", async () => {
     const calls: string[] = [];
-    serve([file("README.md")], {}, {}, calls);
+    serve([file("README.md")], {}, { "README.md": "hi" }, calls);
     await materialize("github", "o", "n", "abc", dest());
     assert.ok(calls.includes("https://raw.githubusercontent.com/o/n/abc/README.md"));
   });

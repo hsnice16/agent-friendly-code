@@ -123,10 +123,19 @@ export function LeaderboardTable({
                     <strong data-clarity-mask="true" className="wrap-anywhere text-ink">
                       {q}
                     </strong>
-                    &rdquo;.{" "}
+                    &rdquo;{badge && " with the badge on"}.{" "}
                     <IntentLink href={clearSearchHref} onClick={clearSearch} className="prose-link">
                       Clear search
                     </IntentLink>
+                    {badge && clearBadgeHref && (
+                      <>
+                        {" "}
+                        or{" "}
+                        <IntentLink href={clearBadgeHref} onClick={inPlace(onClearBadge)} className="prose-link">
+                          include repos without it
+                        </IntentLink>
+                      </>
+                    )}
                     .
                   </>
                 ) : badge ? (
@@ -154,7 +163,7 @@ export function LeaderboardTable({
                 const rank = r.rank ?? startIdx + i + 1;
                 return (
                   <tr
-                    // biome-ignore lint/suspicious/noArrayIndexKey: stable position keeps ScoreBar mounted so width transitions animate across re-renders
+                    // biome-ignore lint/suspicious/noArrayIndexKey: stable position keeps ScoreBar mounted so its transition runs across re-renders
                     key={i}
                   >
                     <td>

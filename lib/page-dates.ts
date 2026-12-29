@@ -1,6 +1,7 @@
 import { getAgentSkillsReport } from "./agent-skills-data";
 import { AGENT_DOCS_CHECKED } from "./agents-faq";
 import { AI_POLICY } from "./ai-policy";
+import { languageLeaders } from "./best-by-language";
 import { pageSlice } from "./board";
 import { CHECK_CONTENT } from "./check-content";
 import { VS_AGENTS_MD } from "./check-content/vs-agents-md";
@@ -39,16 +40,17 @@ const COPY = {
   examples: "2026-12-19",
   vsClaudeMd: "2026-12-25",
   vsAgentsMd: "2026-12-25",
-  agents: "2026-12-25",
+  agents: "2026-12-29",
   sizeReport: "2026-12-25",
   contribute: "2026-12-25",
   languageHub: "2026-12-23",
   topicHub: "2026-12-23",
   guideHub: "2026-12-23",
-  modelSetup: "2026-12-25",
+  modelSetup: "2026-12-29",
 };
 
-export const frameworkModified = (f: { rows: Dated[] }) => pageModified(COPY.frameworkGuides, f.rows);
+export const frameworkModified = (f: { rows: Dated[]; guide: { published: string } }) =>
+  pageModified(COPY.frameworkGuides, f.rows, f.guide.published);
 
 // A language without a guide has no prose of its own, so only its rows date it.
 export function languageExamplesModified(lang: { rows: Dated[]; guide: { updated?: string } | null }): string | null {
@@ -88,9 +90,9 @@ export const agentsModified = () => pageModified(COPY.agents, [], AGENT_DOCS_CHE
 
 export const guideHubModified = () => pageModified(COPY.guideHub);
 
-/** An agent board's first page: its setup panel's copy, or a repo entering or moving on it (that row was rescored). */
+/** An agent board's first page: its setup panel's copy, or a rescored repo in its rows or its best-by-language table. */
 export function modelBoardModified(model: ModelId): string {
   const rows = listLeaderboard({ model });
   const { startIdx, endIdx } = pageSlice(rows.length, 1);
-  return pageModified(COPY.modelSetup, rows.slice(startIdx, endIdx));
+  return pageModified(COPY.modelSetup, [...rows.slice(startIdx, endIdx), ...languageLeaders(rows).map((l) => l.top)]);
 }

@@ -11,6 +11,7 @@ import { LinkedText } from "@/components/LinkedText";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
+import { ScoreRepoCallout } from "@/components/ScoreRepoCallout";
 import { StatList } from "@/components/StatList";
 import {
   type AgentsMdExamples,
@@ -163,6 +164,8 @@ export default async function AgentsMdExamplesPage({ params }: { params: Promise
           </Panel>
         </div>
       )}
+
+      <ScoreRepoCallout page="examples" className="mb-3.5" />
 
       <Panel>
         <PanelHeading>Most-starred repos with an AGENTS.md or CLAUDE.md</PanelHeading>

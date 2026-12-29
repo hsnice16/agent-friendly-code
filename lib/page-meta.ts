@@ -26,9 +26,9 @@ export const PAGE_COPY = {
     type: "article",
   },
   "/agents": {
-    title: "Does Claude Code read AGENTS.md? Files each AI agent reads",
+    title: "Does Claude Code read AGENTS.md? Agent-by-agent table",
     description:
-      "Claude Code reads AGENTS.md only without a CLAUDE.md. What Codex, Grok Build (formerly Cursor), Copilot, Gemini CLI and other agents read, per their docs.",
+      "Yes, but only in some setups. See which file Claude Code, Codex, Copilot, Gemini CLI, Grok Build and others read, what to change, and links to their docs.",
     type: "article",
   },
   "/guide": {

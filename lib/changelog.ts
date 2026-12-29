@@ -10,6 +10,17 @@ type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    label: "0.10.2",
+    date: "2026-12-29",
+    title: "Score your repo from any ranking",
+    highlights: [
+      "Score your repo straight from any agent's ranking or AGENTS.md examples page: paste the link there.",
+      "See the best repo in each language on every agent's ranking.",
+      "What to put in an AGENTS.md for Electron and PyTorch, with real files from each.",
+      "Live Score reads every folder it can of very large repos such as Kotlin, and asks you to retry when a host fails to send a file instead of scoring it as empty.",
+    ],
+  },
+  {
     label: "0.10.1",
     date: "2026-12-25",
     title: "More files recognised",

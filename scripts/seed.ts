@@ -3,8 +3,8 @@ import "./load-env";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
-import { reconcileSeeds } from "../lib/db";
-import { PRIVATE_EXIT_CODE, seedTargets } from "../lib/seeds";
+import { listScoreTimes, reconcileSeeds } from "../lib/db";
+import { oldestFirst, PRIVATE_EXIT_CODE, seedTargets } from "../lib/seeds";
 import { SEEDS } from "./seed-list";
 import { seedPackages } from "./seed-packages";
 
@@ -12,6 +12,10 @@ import { seedPackages } from "./seed-packages";
 // run aborts with no row changed. Set SEED_MAX_PRUNE for a deliberate bulk removal.
 const override = process.env.SEED_MAX_PRUNE?.trim();
 const MAX_PRUNE = override && /^\d+$/.test(override) ? Number(override) : 10;
+
+// CI only: past this the rest keep their old scores, so the job can still publish what it has.
+const minutes = Number(process.env.SEED_DEADLINE_MINUTES);
+const deadline = minutes > 0 ? Date.now() + minutes * 60_000 : Number.POSITIVE_INFINITY;
 
 async function main() {
   // Before scoring, not after: scoring a renamed seed while its row still holds
@@ -23,7 +27,10 @@ async function main() {
   const failed: string[] = [];
   const skipped: string[] = [];
 
-  for (const s of SEEDS) {
+  let left = SEEDS.length;
+  for (const s of oldestFirst(SEEDS, listScoreTimes())) {
+    if (Date.now() > deadline) break;
+    left--;
     console.log(`\n━━━ seeding ${s.url}${s.note ? ` — ${s.note}` : ""} ━━━`);
 
     // This runtime and its loader flags (tsx's under Node), so the seed run needs no second toolchain.
@@ -39,8 +46,8 @@ async function main() {
     }
   }
 
-  const ok = SEEDS.length - failed.length - skipped.length;
-  console.log(`\nseed done — ${ok} ok / ${failed.length} failed / ${skipped.length} private.`);
+  const ok = SEEDS.length - failed.length - skipped.length - left;
+  console.log(`\nseed done — ${ok} ok / ${failed.length} failed / ${skipped.length} private / ${left} not reached.`);
 
   if (skipped.length > 0) {
     console.error("\nPrivate, not rescored — remove these from the seed list:");
@@ -48,6 +55,12 @@ async function main() {
       console.error(`  ✗ ${url}`);
       if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Seed is private::${url}`);
     }
+  }
+
+  if (left > 0) {
+    const text = `${left} seed(s) not reached before the deadline; the next run starts with them`;
+    console.error(`\n${text}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Seed run cut short::${text}`);
   }
 
   if (failed.length > 0) {

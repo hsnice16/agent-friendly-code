@@ -55,11 +55,13 @@ describe("page dates", () => {
     assert.equal(pageModified("2026-11-16", [], "2026-11-21"), "2026-11-21T00:00:00.000Z");
   });
 
-  it("frameworkModified never predates the guide text", () => {
-    const guide = frameworkModified({ rows: [] });
-    assert.ok(Date.parse(guide) > 0);
-    assert.equal(frameworkModified({ rows: [at("2020-01-01T00:00:00Z")] }), guide);
-    assert.equal(frameworkModified({ rows: [at("2030-01-01T00:00:00Z")] }), "2030-01-01T00:00:00.000Z");
+  it("frameworkModified never predates the guide text or its first publication", () => {
+    const old = { published: "2020-01-01" };
+    const copy = frameworkModified({ rows: [], guide: old });
+    assert.ok(Date.parse(copy) > 0);
+    assert.equal(frameworkModified({ rows: [at("2020-01-01T00:00:00Z")], guide: old }), copy);
+    assert.equal(frameworkModified({ rows: [at("2030-01-01T00:00:00Z")], guide: old }), "2030-01-01T00:00:00.000Z");
+    assert.equal(frameworkModified({ rows: [], guide: { published: "2030-01-01" } }), "2030-01-01T00:00:00.000Z");
   });
 
   it("languageExamplesModified dates a guide page by its prose, a bare list by its rows", () => {

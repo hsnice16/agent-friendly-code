@@ -153,6 +153,21 @@ export function bitbucketFlags(p: RepoName, status: number, body: unknown): Flag
   return flags;
 }
 
+/** Never-scored seeds first, then the longest unscored, so a run cut short leaves different ones each time. */
+export function oldestFirst(seeds: Seed[], rows: ScoreTime[]): Seed[] {
+  const scored = new Map(
+    rows.map((r) => {
+      const p = parseRepoUrl(r.url);
+      return [p && repoKey(p), r.lastScoredAt ?? 0];
+    }),
+  );
+  const at = (s: Seed) => {
+    const p = parseRepoUrl(s.url);
+    return (p && scored.get(repoKey(p))) ?? 0;
+  };
+  return [...seeds].sort((a, b) => at(a) - at(b));
+}
+
 /**
  * Seeds the rescore is no longer refreshing. Age is measured against the
  * freshest row, not the clock: the workflow skips the commit when nothing but

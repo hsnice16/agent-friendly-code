@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ADVERTISE_PATH, LOGO_MAX_BYTES } from "@/lib/sponsors/config";
 import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
-import { bodyTooLarge, noStoreJson, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
+import { noStoreJson, parseForm, readBody, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
 import {
   checkoutAllowed,
   holdSlot,
@@ -34,13 +34,15 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return reply(403, { error: "Start checkout from the advertise page." });
 
   // Twice the logo leaves room for the text fields and the multipart framing.
-  if (bodyTooLarge(req, 2 * LOGO_MAX_BYTES)) {
+  const body = await readBody(req, 2 * LOGO_MAX_BYTES).catch(() => undefined);
+  if (body === undefined) return reply(400, { error: "Couldn't read the form." });
+  if (!body) {
     return reply(413, { errors: { logo: `Keep the logo under ${LOGO_MAX_BYTES / 1024} KB.` } });
   }
 
   let form: FormData;
   try {
-    form = await req.formData();
+    form = await parseForm(req, body);
   } catch {
     return reply(400, { error: "Couldn't read the form." });
   }

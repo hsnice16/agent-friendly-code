@@ -43,19 +43,21 @@ export function useSearchTracking(
 }
 
 /** Rows change in place, with no page load to tell a screen reader. */
-export function useResultAnnouncement(recut: boolean, total: number | undefined): string {
+export function useResultAnnouncement(
+  recut: boolean,
+  { total, page = 1, totalPages = 1 }: { total?: number; page?: number; totalPages?: number } = {},
+): string {
   const [text, setText] = useState("");
   useEffect(() => {
     if (!recut || total == null) {
       setText("");
       return;
     }
-    const t = setTimeout(
-      () => setText(total === 0 ? "No repos match." : `${total} ${total === 1 ? "repo" : "repos"} shown.`),
-      SEARCH_SETTLE_MS,
-    );
+    const found = total === 0 ? "No repos match." : `${total} ${total === 1 ? "repo" : "repos"} match`;
+    const where = totalPages > 1 ? `, page ${page} of ${totalPages}.` : ".";
+    const t = setTimeout(() => setText(total === 0 ? found : found + where), SEARCH_SETTLE_MS);
     return () => clearTimeout(t);
-  }, [recut, total]);
+  }, [recut, total, page, totalPages]);
   return text;
 }
 

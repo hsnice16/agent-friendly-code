@@ -138,7 +138,7 @@ export function logoDimensions(bytes: Uint8Array, type: LogoType): [number, numb
   return null;
 }
 
-export function logoTooLarge(bytes: Uint8Array, type: LogoType): boolean {
+function logoTooLarge(bytes: Uint8Array, type: LogoType): boolean {
   const size = logoDimensions(bytes, type);
   return !size || size[0] > LOGO_MAX_SIDE || size[1] > LOGO_MAX_SIDE;
 }

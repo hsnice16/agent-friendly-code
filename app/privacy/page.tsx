@@ -55,10 +55,10 @@ export default function PrivacyPage() {
               addresses, to measure aggregate traffic patterns — page views, leaderboard searches (the words searched
               and how many repos matched), filter and sort changes, Live Score submissions and results, package lookups,
               clicks on the share, badge, copy, agent, theme switch, Promote, Advertise, &ldquo;Score your repo&rdquo;,
-              skill, Action, AGENTS.md generator, starter-draft, &ldquo;See what to fix&rdquo; and booking-notice
-              buttons, starting the sponsor form, starting or returning from a checkout, referrers, approximate
-              location, device and browser type, and time on page. This data is not used to identify individual
-              visitors.
+              skill, skills.sh, Action, AGENTS.md generator, starter-draft, &ldquo;See what to fix&rdquo; and
+              booking-notice buttons, starting the sponsor form, starting or returning from a checkout, referrers,
+              approximate location, device and browser type, and time on page. This data is not used to identify
+              individual visitors.
             </li>
             <li className="mt-2">
               <strong className="text-ink">Heatmaps and session recordings.</strong> We use Microsoft Clarity to see
@@ -173,8 +173,9 @@ export default function PrivacyPage() {
             so the sponsor can count visits from here; nothing that identifies you is sent to them.
           </p>
           <p className="mt-3 text-[14.5px] leading-relaxed text-ink-dim">
-            If you promote a repo, we store the repo, its public description, scores, ranks and star count, and your
-            payment id, on the same deletion schedule. Views and clicks of promoted repos are counted the same way.
+            If you promote a repo, we store the repo, its public description, scores, ranks and star count, whether it
+            shows our badge, and your payment id, on the same deletion schedule. Views and clicks of promoted repos are
+            counted the same way.
           </p>
         </Panel>
       </div>

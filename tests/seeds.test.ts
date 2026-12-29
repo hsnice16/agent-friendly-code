@@ -8,6 +8,7 @@ import {
   githubFlags,
   gitlabFlags,
   localFindings,
+  oldestFirst,
   partitionAccepted,
   STALE_AFTER_SECONDS,
   seedTargets,
@@ -170,6 +171,20 @@ describe("partitionAccepted", () => {
     assert.deepEqual(
       open.map((f) => `${f.url} ${f.kind}`),
       ["https://github.com/minio/minio renamed", "https://github.com/a/b archived"],
+    );
+  });
+});
+
+describe("oldestFirst", () => {
+  test("puts never-scored seeds first, then the longest unscored", () => {
+    const seeds = ["a", "b", "c"].map((n) => ({ url: `https://github.com/o/${n}` }));
+    const rows = [
+      { url: "https://github.com/o/a", lastScoredAt: 300 },
+      { url: "https://github.com/o/b", lastScoredAt: 100 },
+    ];
+    assert.deepEqual(
+      oldestFirst(seeds, rows).map((s) => s.url.at(-1)),
+      ["c", "b", "a"],
     );
   });
 });

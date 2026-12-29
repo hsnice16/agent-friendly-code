@@ -59,8 +59,9 @@ type Props = {
 };
 
 // Set when a page link is followed to another prerendered page; the board
-// there scrolls itself into view on mount instead of the page landing on its hero.
-let scrollToBoardOnMount = false;
+// there scrolls itself into view on mount instead of the page landing on its hero,
+// and takes the keyboard focus lost with the followed link.
+let arriving: { byKeyboard: boolean } | null = null;
 
 export function BoardClient({ model, agents, activeLabel, intro, server, summary, afterToolbar, promoted }: Props) {
   // Starts as the prerendered page so hydration matches; the address is read
@@ -132,9 +133,11 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     // One address per view: drop unknown or default values a link carried.
     writeBoardLocation(leaderboardHref({ model, ...read }), "replace");
 
-    if (scrollToBoardOnMount) {
-      scrollToBoardOnMount = false;
+    if (arriving) {
       scrollToBoard();
+      if (arriving.byKeyboard)
+        document.querySelector<HTMLElement>("[data-board-pager] nav")?.focus({ preventScroll: true });
+      arriving = null;
     }
   }, []);
 
@@ -169,7 +172,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
 
   useSearchTracking(settledQ, stale ? null : rows, model, queryRef);
   const recut = isRecut(query);
-  const announcement = useResultAnnouncement(recut, computed?.total);
+  const announcement = useResultAnnouncement(recut, computed ?? undefined);
 
   function scrollToBoard() {
     const el = toolbarRef.current;
@@ -228,10 +231,10 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     // a cleared search left this route showing a different page: following a
     // link to this same route would remount nothing.
     if (!recut && query.page === server.page) {
-      scrollToBoardOnMount = true;
+      arriving = { byKeyboard: e.detail === 0 };
       // In case no board mounts to consume it, e.g. the navigation failed.
       setTimeout(() => {
-        scrollToBoardOnMount = false;
+        arriving = null;
       }, 5000);
       return;
     }

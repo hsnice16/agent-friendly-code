@@ -13,7 +13,7 @@ export function ScoreBar({ score }: { score: number }) {
       aria-label={`Score ${score.toFixed(1)} out of 100`}
       className="relative bar-track w-[100px]"
     >
-      <div style={{ width: `${pct}%` }} className={`bar-fill ${TIER_BG_CLASS[tier]}`} />
+      <div style={{ translate: `${pct - 100}%` }} className={`bar-fill ${TIER_BG_CLASS[tier]}`} />
     </div>
   );
 }

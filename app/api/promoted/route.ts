@@ -7,9 +7,7 @@ import { liveScorePath } from "@/lib/utils/repo-path";
 
 export const dynamic = "force-dynamic";
 
-// A query string misses the CDN; this keeps such requests off the store's quota.
-// Keyed by the minute: past `revalidate` alone, the first reader after a quiet spell is
-// served the old value, which could bring back an ended or refunded placement.
+// Keyed by the minute for the reason in lib/sponsors/cached.ts.
 const cachedPromotions = unstable_cache((_minute: number) => publicPromotions(), ["promoted:public"], {
   revalidate: 60,
 });

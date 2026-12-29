@@ -66,7 +66,7 @@ export function PerModelScoresView({ rows }: { rows: AgentScoreRow[] }) {
               // progressbars restated it in every repo page's HTML.
               <div aria-hidden className="relative bar-track bar-place w-[180px]">
                 <div
-                  style={{ width: `${Math.max(0, Math.min(100, s))}%` }}
+                  style={{ translate: `${Math.max(0, Math.min(100, s)) - 100}%` }}
                   className={`bar-fill ${TIER_BG_CLASS[scoreTier(s)]}`}
                 />
               </div>

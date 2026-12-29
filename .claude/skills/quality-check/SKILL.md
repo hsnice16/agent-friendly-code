@@ -31,7 +31,7 @@ Run the four checks below on any diff affecting UI or I/O. Report findings group
 
 - **Server components by default.** Client components only when necessary, or as a markup-heavy `*View` fed trimmed data to keep the RSC payload small (AGENTS.md → Conventions); check that the view adds no server module to the browser chunks.
 - **Third-party scripts** load after hydration: `next/script` `afterInteractive` (`GoogleAnalytics.tsx`), or injected on consent (`lib/clarity.ts`). Each origin needs a CSP entry in `next.config.ts`.
-- **No client-side data fetching** for rendering — use the DB in a Server Component or API route. Exceptions, as AGENTS.md → I/O boundary lists: board re-cuts (`/api/board`), sponsor slots and promoted rows (`/api/sponsors`, `/api/promoted`).
+- **No client-side data fetching** for rendering — use the DB in a Server Component or API route. The only exceptions are the ones AGENTS.md → I/O boundary lists.
 - **Images**: plain `<img>`, only for remote badge SVGs and sponsor logos; `next/image` is off (`next.config.ts`).
 - **Bundle weight**: flag any new dep > 50 KB gzipped. Justify or use a smaller alternative.
 - **Database queries** are `prepare`d once and reused where hot.

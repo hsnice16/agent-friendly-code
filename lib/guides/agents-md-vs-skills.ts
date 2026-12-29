@@ -1,4 +1,5 @@
 import { GUIDE_PATH, guidePath } from "../utils/guide-path";
+import { modelPath } from "../utils/leaderboard-href";
 import type { Guide } from "./types";
 
 const SKILL = [
@@ -258,6 +259,7 @@ export const AGENTS_MD_VS_SKILLS: Guide = {
     "https://code.visualstudio.com/docs/agents/reference/agent-skills-reference",
   ],
   related: [
+    { href: modelPath("claude-code"), label: "Best repos for Claude Code" },
     { href: "/check/agent-skills", label: "Check your agent skills" },
     { href: "/report/agent-skills", label: "Agent skills in repos" },
     { href: "/check/agents-md", label: "Check your AGENTS.md" },

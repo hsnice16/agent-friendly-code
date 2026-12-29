@@ -3,6 +3,7 @@
 import { ListBullets, X } from "@phosphor-icons/react";
 import { type RefObject, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { useDismiss } from "@/lib/use-dismiss";
 import { useBeforeFooter, useViewportUpdate } from "@/lib/use-viewport-update";
 import { activeSectionId } from "@/lib/utils/active-section";
 
@@ -202,28 +203,16 @@ export function FloatingSectionMenu({ sections, action }: SectionMenuProps) {
     if (!beforeFooter) setOpen(false);
   }, [beforeFooter]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      btnRef.current?.focus();
-    };
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open]);
+  useDismiss(open, rootRef, btnRef, setOpen);
 
   if (!beforeFooter) return null;
 
   return (
-    <div ref={rootRef} data-fab-stack className="fixed bottom-[4.5rem] right-6 z-30 flex flex-col items-end gap-2">
+    <div
+      ref={rootRef}
+      data-fab-stack
+      className="animate-pop-in fixed bottom-[4.5rem] right-6 z-30 flex flex-col items-end gap-2"
+    >
       {action}
       {/* Anchored just above the toggle, so when open it covers `action` instead of pushing it up the screen. */}
       <nav

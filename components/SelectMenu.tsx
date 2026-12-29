@@ -52,14 +52,15 @@ export function SelectMenu({ label, options, value, onChange }: Props) {
 
     listRef.current?.focus();
 
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
 
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    // Not mousedown: iOS sends none for a tap on plain page.
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
 
   const openMenu = () => {

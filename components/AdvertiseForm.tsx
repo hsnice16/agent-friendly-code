@@ -10,7 +10,7 @@ import { type FieldErrors, logoBytesError, logoError, validateFields } from "@/l
 import { useMounted } from "@/lib/use-mounted";
 import { usePageRestored } from "@/lib/use-page-restored";
 
-import { CheckoutReturn, PayButton, SlotsFull } from "./AdvertiseNotices";
+import { CheckoutReturn, PayButton, SlotsFull, SlotsUnavailable } from "./AdvertiseNotices";
 import { Field, Required } from "./FormField";
 import { LogoField } from "./LogoField";
 import { ReturnNotice } from "./ReturnNotice";
@@ -117,7 +117,9 @@ export function AdvertiseForm({ open }: { open: boolean }) {
   const fieldErrors = validateFields({ slot: slot ?? 0, name: name.trim(), tagline: tagline.trim(), url: url.trim() });
   const logoProblem = logo ? (logoError(logo.size, logo.type) ?? logoIssue) : "Add a logo.";
   if (logoProblem) fieldErrors.logo = logoProblem;
-  const ready = open && Object.keys(fieldErrors).length === 0 && status !== "sending";
+  // The request holds what was sent, so the form must keep showing that.
+  const sending = status === "sending";
+  const ready = open && Object.keys(fieldErrors).length === 0 && !sending;
   // Shown once a field has been left, or the server disagreed; never on an untouched form.
   const shown = (k: keyof FieldErrors) => serverErrors[k] ?? (touched[k] ? fieldErrors[k] : undefined);
   const leave = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
@@ -200,27 +202,18 @@ export function AdvertiseForm({ open }: { open: boolean }) {
           refused={refused}
           error={serverErrors.slot}
           onPick={(n) => {
+            if (sending) return;
             setSlot(n);
             edited("slot");
           }}
         />
-        {loadFailed && (
-          <p role="alert" className="m-0 text-[13px] text-bad">
-            Couldn&apos;t load the slots.{" "}
-            <button
-              type="button"
-              className="tap-target cursor-pointer prose-link"
-              onClick={() => loadSlots(Number(landing.current?.get("slot")))}
-            >
-              Try again
-            </button>
-          </p>
-        )}
+        {loadFailed && <SlotsUnavailable onRetry={() => loadSlots(Number(landing.current?.get("slot")))} />}
 
         <Field id={ids.name} label="Name" hint={`up to ${NAME_MAX} characters`} error={shown("name")}>
           <input
             id={ids.name}
             required
+            readOnly={sending}
             maxLength={NAME_MAX}
             value={name}
             onChange={(e) => {
@@ -237,6 +230,7 @@ export function AdvertiseForm({ open }: { open: boolean }) {
           <input
             id={ids.tagline}
             required
+            readOnly={sending}
             maxLength={TAGLINE_MAX}
             value={tagline}
             onChange={(e) => {
@@ -254,6 +248,7 @@ export function AdvertiseForm({ open }: { open: boolean }) {
             id={ids.url}
             type="url"
             required
+            readOnly={sending}
             maxLength={URL_MAX}
             inputMode="url"
             placeholder="https://"
@@ -274,6 +269,7 @@ export function AdvertiseForm({ open }: { open: boolean }) {
           error={shown("logo")}
           invalid={invalid("logo", ids.logo)}
           onPick={(file) => {
+            if (sending) return;
             pickLogo(file);
             setTouched((t) => ({ ...t, logo: true }));
             edited("logo");
@@ -286,12 +282,7 @@ export function AdvertiseForm({ open }: { open: boolean }) {
           </p>
         )}
 
-        <PayButton
-          open={open}
-          ready={ready}
-          sending={status === "sending"}
-          slotOnly={Object.keys(fieldErrors).join() === "slot"}
-        />
+        <PayButton open={open} ready={ready} sending={sending} slotOnly={Object.keys(fieldErrors).join() === "slot"} />
       </div>
 
       <SponsorPreview name={name.trim()} tagline={tagline.trim()} logoUrl={logoUrl} />

@@ -1,4 +1,5 @@
 import type { ExampleLink } from "@/lib/agents-md-example-links";
+import { bestByLanguage } from "@/lib/best-by-language";
 import { boardLeader, HOSTS_TEXT, modelBoardTitle, pageRanks } from "@/lib/leaderboard-meta";
 import type { ModelPanel } from "@/lib/leaderboard-model-panel";
 import type { LeaderboardView } from "@/lib/leaderboard-view";
@@ -8,6 +9,7 @@ import type { LeaderboardStats } from "@/lib/types/db";
 import { boardItemList } from "@/lib/utils/board-item-list";
 import { modelPath } from "@/lib/utils/leaderboard-href";
 
+import { BestByLanguageView } from "./BestByLanguageView";
 import { BoardIntentBridge } from "./BoardIntentBridge";
 import { BoardKeyStat } from "./BoardKeyStat";
 import { CodeText } from "./CodeText";
@@ -18,6 +20,7 @@ import { LeaderClause } from "./LeaderClause";
 import { LiveScoreNudge } from "./LiveScoreNudge";
 import { ModelReadsPanel } from "./ModelReadsPanel";
 import { PageHeader } from "./PageHeader";
+import { ScoreRepoCallout } from "./ScoreRepoCallout";
 
 type Props = {
   model: ModelId;
@@ -51,7 +54,7 @@ export function ModelLeaderboard({ model, view, stats, panel, examples }: Props)
             </>
           }
         />
-        <LeaderboardBoard view={view} stats={stats} rationale={false} />
+        <LeaderboardBoard view={view} stats={stats} title={`More repos for ${label}`} />
       </>
     );
   }
@@ -75,16 +78,17 @@ export function ModelLeaderboard({ model, view, stats, panel, examples }: Props)
         <BoardKeyStat claudeMd={model === "claude-code"} />
         <BoardIntentBridge model={model} />
         {/* Half of visitors never scroll to the card below the board. */}
-        <p className="mt-2 mb-0 text-[13.5px]">
-          <IntentLink href="/score" className="arrow-link" event={{ name: "score_nudge_click", page: "model_header" }}>
-            Score your own repo for {label} →
-          </IntentLink>
-        </p>
+        <ScoreRepoCallout
+          page="model"
+          label={`How does your repo score for ${label}? Paste a GitHub URL.`}
+          className="mt-3 max-w-[640px]"
+        />
       </PageHeader>
 
-      <h2 className="m-0 mb-3 text-[18px] font-semibold tracking-tight">Top repos for {label}</h2>
-      <LeaderboardBoard view={view} stats={stats} rationale={false} />
+      <LeaderboardBoard view={view} stats={stats} title={`Top repos for ${label}`} />
       <LiveScoreNudge page="model" title={`How does your repo score for ${label}?`} className="mt-5" />
+
+      <BestByLanguageView rows={bestByLanguage(view.allRows)} agent={label} />
 
       <div className="mt-8 mb-4 max-w-[80ch] text-[14px] leading-[1.55] text-muted">
         {panel?.why && <p className="m-0 mb-2 text-ink-dim">{panel.why}</p>}

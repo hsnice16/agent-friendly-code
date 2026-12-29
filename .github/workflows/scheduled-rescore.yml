@@ -20,9 +20,9 @@ jobs:
   # its token is read-only; only publish can push.
   rescore:
     runs-on: ubuntu-latest
-    # The margin keeps a slow host from killing the run, which would throw away
-    # every score it had made.
-    timeout-minutes: 75
+    # Above SEED_DEADLINE_MINUTES by one 10-minute clone and the later steps: a
+    # killed run throws away every score it had made.
+    timeout-minutes: 100
     permissions:
       contents: read
     outputs:
@@ -70,6 +70,7 @@ jobs:
       - name: Rescore curated seeds
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEED_DEADLINE_MINUTES: "75"
         run: bun run seed
 
       # seed exits without closing the database, so its last writes can still

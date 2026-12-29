@@ -44,7 +44,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
 
 function FooterDirectoryView({ rows }: { rows: DirectoryRow[] }) {
   return (
-    // tap-target from the nav, not on each of the ~60 links: every class string ships in every page's HTML.
+    // tap-target from the nav, not on each link: every class string ships in every page's HTML.
     <nav
       aria-label="Directory"
       className="mb-8 flex flex-col gap-4 max-sm:gap-4.5 border-b border-line pb-8 [&_a]:tap-target [&_a]:hover:text-ink-soft"
@@ -77,7 +77,7 @@ export function SiteFooter({ primary, year }: { primary: Item[]; year: number })
         own docs, but how much each check counts is still our best guess, not yet tested.
       </p>
 
-      <SkillsShBadge className="mt-5" />
+      <SkillsShBadge placement="footer" className="mt-5" />
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <ProductHuntBadge />

@@ -3,12 +3,12 @@ import type { Guide } from "./types";
 export const CODING_AGENT_BENCHMARKS: Guide = {
   slug: "coding-agent-benchmarks",
   name: "Coding agent benchmarks",
-  title: "Coding agent benchmarks: what SWE-bench and others measure",
+  title: "SWE-bench vs Terminal-Bench: coding agent benchmarks",
   description:
-    "What SWE-bench Verified, SWE-Bench Pro, Terminal-Bench, Aider Polyglot and Multi-SWE-bench test, how our agents rank there, and what setup can't change.",
+    "SWE-bench tests fixing GitHub issues; Terminal-Bench tests terminal tasks. Compare five benchmarks, where Claude Code and Codex rank, and how to read them.",
   lead: "Coding agent benchmarks run a model, usually inside an agent harness, on a fixed set of tasks and count how many it solves: SWE-bench and its successors use real GitHub issues, Terminal-Bench uses terminal tasks, Aider Polyglot uses programming exercises. They rank models and agents on the benchmark's own repos, not how well yours is set up for one.",
   published: "2026-11-16",
-  updated: "2026-12-25",
+  updated: "2026-12-29",
   about: [
     "SWE-bench",
     "Terminal-Bench",

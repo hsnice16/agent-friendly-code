@@ -21,7 +21,7 @@ import { pooled, readCapped, timedFetch } from "./http";
 // call against the shared token. Past these caps a link keeps its placeholder,
 // which the scorer reads exactly like a link it would not follow.
 const MAX_LINK_LOOKUPS = 1000;
-const MAX_BLOB_LOOKUPS = 200;
+const MAX_BLOB_LOOKUPS = 50;
 
 // One past PATH_MAX, so an over-long target still fails to link as it did uncapped.
 const MAX_LINK_TARGET_BYTES = 4097;
@@ -31,6 +31,12 @@ export function safeAbsolute(dest: string, path: string): string | null {
   if (!path || path.startsWith("/") || path.split("/").includes("..")) return null;
   const abs = join(dest, path);
   return resolve(abs).startsWith(resolve(dest) + sep) ? abs : null;
+}
+
+// A 404 at a pinned commit is final, so it is scored as unreadable and cached. A 5xx says
+// nothing about the file, and an empty one would be cached as a wrong score.
+function assertHostUp(res: Response, path: string): void {
+  if (res.status >= 500) throw new Error(`${res.status} fetching ${path}`);
 }
 
 async function linkTargets(
@@ -57,6 +63,7 @@ async function linkTargets(
 
     const res = await timedFetch(rawUrl(host, owner, name, ref, entry.path), { headers }, deadline);
     assertNotRateLimited(host, res);
+    assertHostUp(res, entry.path);
     if (res.ok) {
       target = await text(res);
     } else if (entry.sha && blobLookups < MAX_BLOB_LOOKUPS) {
@@ -66,6 +73,7 @@ async function linkTargets(
         const blobHeaders = { ...headers, Accept: "application/vnd.github.raw+json" };
         const blobRes = await timedFetch(blob, { headers: blobHeaders }, deadline);
         assertNotRateLimited(host, blobRes);
+        assertHostUp(blobRes, entry.path);
         if (blobRes.ok) target = await text(blobRes);
       }
     }
@@ -158,6 +166,7 @@ async function fetchContent(
     const res = await timedFetch(rawUrl(host, owner, name, ref, path), { headers }, deadline);
     // A swallowed rate limit would cache an empty README as the score for an hour.
     assertNotRateLimited(host, res);
+    assertHostUp(res, path);
     if (!res.ok) return;
     // The scorer reads no further than MAX_READ_BYTES either.
     writeFileSync(join(root, path), await readCapped(res, MAX_READ_BYTES));
@@ -183,22 +192,34 @@ export async function materialize(
   const entries = await listTree(host, owner, name, ref, token, deadline);
 
   mkdirSync(dest, { recursive: true });
-
-  let symlinks: TreeEntry[];
+  onDisk++;
   try {
-    symlinks = writePlaceholders(entries, dest);
-  } catch (err) {
-    // Git allows names the filesystem doesn't, and two that decode to one path. Refused like an oversized tree, so the answer
-    // is cached: any other throw re-lists the tree, hundreds of API calls, on every request.
-    if (UNWRITABLE.has((err as NodeJS.ErrnoException).code ?? "")) throw new TooLargeError(host);
-    throw err;
+    const symlinks = placeholdersOrTooLarge(entries, dest, host);
+    const placeholders = await linkTargets(host, owner, name, ref, dest, symlinks, headers, deadline);
+    await fetchContent(host, owner, name, ref, dest, headers, placeholders, deadline);
+  } finally {
+    onDisk--;
   }
-
-  const placeholders = await linkTargets(host, owner, name, ref, dest, symlinks, headers, deadline);
-  await fetchContent(host, owner, name, ref, dest, headers, placeholders, deadline);
 }
 
+// Trees sharing this instance's disk.
+let onDisk = 0;
+
 const UNWRITABLE = new Set(["ENAMETOOLONG", "EEXIST", "EISDIR", "ENOTDIR"]);
+
+function placeholdersOrTooLarge(entries: TreeEntry[], dest: string, host: RepoHost): TreeEntry[] {
+  try {
+    return writePlaceholders(entries, dest);
+  } catch (err) {
+    // Names the filesystem can't hold, two that decode to one path, or more files than fit.
+    // Refused like an oversized tree, so the answer is cached: any other throw re-lists the
+    // tree, hundreds of API calls, on every request.
+    const code = (err as NodeJS.ErrnoException).code ?? "";
+    // A disk other trees helped fill says nothing about this one.
+    if (UNWRITABLE.has(code) || (code === "ENOSPC" && onDisk === 1)) throw new TooLargeError(host);
+    throw err;
+  }
+}
 
 /** Creates every path empty, and returns the symlinks still to resolve. */
 function writePlaceholders(entries: TreeEntry[], dest: string): TreeEntry[] {

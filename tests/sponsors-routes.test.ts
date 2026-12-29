@@ -41,6 +41,8 @@ let paidAt = "";
 /** Per payment lookup, in order: how long Dodo takes to answer. */
 let lookupDelays: number[] = [];
 let dodoCalls: { method: string; url: string; body: unknown }[] = [];
+const bodyOf = <T>(call: { body: unknown } | undefined) => call?.body as T;
+const lastBody = <T>() => bodyOf<T>(dodoCalls.at(-1));
 
 beforeEach(() => {
   resetMemoryKv();
@@ -128,7 +130,7 @@ async function book(): Promise<string> {
   const res = await checkout(form({}));
   assert.equal(res.status, 200);
   const call = dodoCalls.find((c) => c.url.endsWith("/checkouts"));
-  return (call?.body as { metadata: { sponsor_id: string } }).metadata.sponsor_id;
+  return bodyOf<{ metadata: { sponsor_id: string } }>(call).metadata.sponsor_id;
 }
 
 describe("sponsor flow, end to end", () => {
@@ -243,7 +245,7 @@ describe("sponsor flow, end to end", () => {
       [form({}, png(30000)), "logo"],
       [form({ name: "\u200b\u200b" }), "name"],
       [form({ url: "https://agentfriendlycode.com./" }), "url"],
-      [form({}, new Uint8Array(200 * 1024).fill(0x89)), "logo"],
+      [form({}, new Uint8Array(150 * 1024).fill(0x89)), "logo"],
     ] as const) {
       const res = await checkout(req);
       assert.equal(res.status, 400, field);
@@ -252,6 +254,30 @@ describe("sponsor flow, end to end", () => {
     }
     assert.equal(dodoCalls.length, 0);
     assert.equal((await checkout(form({}))).status, 200, "nothing was held by the rejected attempts");
+  });
+
+  it("stops reading a body past the cap, declared or not", async () => {
+    let sent = 0;
+    const stream = () =>
+      new ReadableStream<Uint8Array>({
+        pull(c) {
+          sent += 64 * 1024;
+          c.enqueue(new Uint8Array(64 * 1024));
+        },
+      });
+    const chunked = (path: string) =>
+      new Request(`https://agentfriendlycode.com${path}`, {
+        method: "POST",
+        body: stream(),
+        duplex: "half",
+        headers: { "Content-Type": "multipart/form-data; boundary=x" },
+      } as RequestInit);
+    assert.equal((await checkout(chunked("/api/sponsors/checkout"))).status, 413);
+    assert.ok(sent < 1_000_000, `${sent} bytes read`);
+    sent = 0;
+    assert.equal((await webhook(chunked("/api/sponsors/webhook"))).status, 413);
+    assert.ok(sent < 2_000_000, `${sent} bytes read`);
+    assert.equal(dodoCalls.length, 0);
   });
 
   it("frees the hold when Dodo fails, so the slot can be bought again", async () => {
@@ -326,7 +352,7 @@ describe("sponsor flow, end to end", () => {
     await sponsorKv().del("sponsor:hold:1");
     for (const n of [1, 2, 3, 4]) {
       await checkout(form({ slot: String(n) }));
-      const id = (dodoCalls.at(-1)?.body as { metadata: { sponsor_id: string } }).metadata.sponsor_id;
+      const id = lastBody<{ metadata: { sponsor_id: string } }>().metadata.sponsor_id;
       await webhook(signed(dodoEvent("payment.succeeded", { payment_id: `pay_${n}`, metadata: { sponsor_id: id } })));
     }
     const lateEvent = dodoEvent("payment.succeeded", { payment_id: "pay_late", metadata: { sponsor_id: late } });
@@ -353,7 +379,7 @@ describe("sponsor flow, end to end", () => {
 
   it("asks Dodo to charge in US dollars, whatever the buyer's country", async () => {
     await book();
-    assert.equal((dodoCalls.at(-1)?.body as { billing_currency: string }).billing_currency, "USD");
+    assert.equal(lastBody<{ billing_currency: string }>().billing_currency, "USD");
   });
 
   it("keeps a slot up through a partial refund", async () => {
@@ -370,7 +396,7 @@ describe("sponsor flow, end to end", () => {
     assert.equal((await webhook(signed(ev))).status, 204);
     assert.equal((await slots())[0]?.open, true);
     assert.equal(
-      (dodoCalls.find((c) => c.url.endsWith("/refunds"))?.body as { payment_id: string }).payment_id,
+      bodyOf<{ payment_id: string }>(dodoCalls.find((c) => c.url.endsWith("/refunds"))).payment_id,
       "pay_cheap",
     );
   });
@@ -383,13 +409,13 @@ describe("sponsor flow, end to end", () => {
     await sponsorKv().del("sponsor:hold:1");
     for (const n of [1, 2, 3, 4]) {
       await checkout(form({ slot: String(n) }));
-      const id = (dodoCalls.at(-1)?.body as { metadata: { sponsor_id: string } }).metadata.sponsor_id;
+      const id = lastBody<{ metadata: { sponsor_id: string } }>().metadata.sponsor_id;
       await pay(`pay_${n}`, id);
     }
     assert.equal((await pay("pay_late", late)).status, 204);
     const refund = dodoCalls.find((c) => c.url.endsWith("/refunds"));
     assert.equal(refund?.url, "https://test.dodopayments.com/refunds");
-    assert.equal((refund?.body as { payment_id: string }).payment_id, "pay_late");
+    assert.equal(bodyOf<{ payment_id: string }>(refund).payment_id, "pay_late");
   });
 
   it("refunds once, and never lets a refunded payment go live on a redelivery", async () => {
@@ -397,7 +423,7 @@ describe("sponsor flow, end to end", () => {
     await sponsorKv().del("sponsor:hold:1");
     for (const n of [1, 2, 3, 4]) {
       await checkout(form({ slot: String(n) }));
-      const id = (dodoCalls.at(-1)?.body as { metadata: { sponsor_id: string } }).metadata.sponsor_id;
+      const id = lastBody<{ metadata: { sponsor_id: string } }>().metadata.sponsor_id;
       await webhook(signed(dodoEvent("payment.succeeded", { payment_id: `pay_${n}`, metadata: { sponsor_id: id } })));
     }
     const lateEvent = dodoEvent("payment.succeeded", { payment_id: "pay_late", metadata: { sponsor_id: late } });
@@ -452,7 +478,7 @@ describe("sponsor flow, end to end", () => {
 
   it("still shows a buyer whose hold another checkout on their network gave up", async () => {
     assert.equal((await checkout(form({ slot: "1" }, PNG, "9.9.9.9"))).status, 200);
-    const id = (dodoCalls.at(-1)?.body as { metadata: { sponsor_id: string } }).metadata.sponsor_id;
+    const id = lastBody<{ metadata: { sponsor_id: string } }>().metadata.sponsor_id;
     assert.equal((await checkout(form({ slot: "2" }, PNG, "9.9.9.9"))).status, 200);
     await webhook(signed(dodoEvent("payment.succeeded", { metadata: { sponsor_id: id } })));
     assert.equal((await slots())[0]?.open, false);

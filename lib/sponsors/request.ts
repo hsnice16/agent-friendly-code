@@ -53,9 +53,34 @@ export function sameOrigin(req: Request): boolean {
   return !origin || origin === new URL(APP_URL).origin || origin === new URL(req.url).origin;
 }
 
-/** Refuses a body before reading it into memory, for a form or event that is never this big. */
-export function bodyTooLarge(req: Request, max: number): boolean {
-  return Number(req.headers.get("content-length") ?? 0) > max;
+/** The body, or null past `max` bytes. Counted as it arrives: a chunked request declares no length. */
+export async function readBody(req: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (Number(req.headers.get("content-length") ?? 0) > max) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = req.body?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    body.set(c, at);
+    at += c.byteLength;
+  }
+  return body;
+}
+
+/** The form in a body `readBody` returned. Throws when it isn't one. */
+export function parseForm(req: Request, body: Uint8Array<ArrayBuffer>): Promise<FormData> {
+  return new Response(body, { headers: { "Content-Type": req.headers.get("content-type") ?? "" } }).formData();
 }
 
 /** Checkout replies carry a visitor's own result; no cache may keep one. */

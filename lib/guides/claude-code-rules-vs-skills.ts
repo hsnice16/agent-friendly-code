@@ -1,4 +1,5 @@
 import { GUIDE_PATH, guidePath } from "../utils/guide-path";
+import { modelPath } from "../utils/leaderboard-href";
 import type { Guide } from "./types";
 
 const MEMORY = "https://code.claude.com/docs/en/memory";
@@ -198,6 +199,7 @@ export const CLAUDE_CODE_RULES_VS_SKILLS: Guide = {
   ],
   sources: [MEMORY, SKILLS, OVERVIEW, PRACTICES, COMPACTION, HOOKS, PERMISSIONS],
   related: [
+    { href: modelPath("claude-code"), label: "Best repos for Claude Code" },
     { href: guidePath("claude-md"), label: "CLAUDE.md guide" },
     { href: guidePath("agents-md-vs-skills"), label: "AGENTS.md vs skills" },
     { href: "/check/agent-skills", label: "Check your agent skills" },

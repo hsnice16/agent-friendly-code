@@ -10,7 +10,8 @@ export function MarqueePauseButton({ paused, onToggle }: { paused: boolean; onTo
       type="button"
       onClick={onToggle}
       aria-label={paused ? "Play sponsors" : "Pause sponsors"}
-      className="tap-target ml-2 inline-flex cursor-pointer align-middle hover:text-ink motion-reduce:hidden"
+      // tap-target stops at phone width; tablets show the strip too.
+      className="relative ml-2 inline-flex pointer-coarse:after:absolute pointer-coarse:after:-inset-[17px] cursor-pointer align-middle hover:text-ink motion-reduce:hidden"
     >
       <Icon size={11} weight="bold" aria-hidden="true" />
     </button>

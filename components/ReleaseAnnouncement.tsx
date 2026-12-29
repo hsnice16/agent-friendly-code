@@ -2,7 +2,7 @@
 
 import { X } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { shouldAnnounceRelease } from "@/lib/release-notice";
 
@@ -17,7 +17,13 @@ export function ReleaseAnnouncement({ version, title }: Props) {
   // deciding at render time would hydrate a mismatch.
   const [isOpen, setIsOpen] = useState(false);
 
-  const dismiss = useCallback(() => setIsOpen(false), []);
+  const card = useRef<HTMLDivElement>(null);
+
+  const dismiss = useCallback(() => {
+    // Focus inside the card would drop to <body> with it.
+    if (card.current?.contains(document.activeElement)) document.getElementById("main")?.focus({ preventScroll: true });
+    setIsOpen(false);
+  }, []);
 
   useEffect(() => {
     // Marked seen on show, not on dismiss: a reload should not repeat it.
@@ -40,7 +46,7 @@ export function ReleaseAnnouncement({ version, title }: Props) {
   return (
     // Zero height, so the card floats over what is above the board instead of pushing the
     // board down. Not sticky: pinned to a short phone's foot it lands on the Score button.
-    <div className="relative z-30">
+    <div ref={card} className="relative z-30">
       <div
         // Not a dialog: it steals no focus and blocks nothing, so it must not
         // announce itself as one. `status` reads it out without interrupting.

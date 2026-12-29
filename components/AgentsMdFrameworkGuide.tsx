@@ -11,6 +11,7 @@ import { DotLinks } from "./DotLinks";
 import { GeneratorCallout } from "./GeneratorCallout";
 import { IntentLink } from "./IntentLink";
 import { Panel, PanelHeading } from "./Panel";
+import { ScoreRepoCallout } from "./ScoreRepoCallout";
 import { SourceLinks } from "./SourceLinks";
 
 const LIST = "m-0 ml-5 list-disc text-[14.5px] leading-relaxed text-ink-dim";
@@ -33,6 +34,8 @@ export function AgentsMdFrameworkGuide({
   return (
     <>
       <AgentsMdGuidePanels guide={guide} related={related} />
+
+      <ScoreRepoCallout page="framework" className="mt-3.5" />
 
       <div className="mt-3.5">
         <Panel>

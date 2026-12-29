@@ -71,7 +71,7 @@ data/agents-md-contents.json  what each board AGENTS.md / CLAUDE.md contains, de
 
 - `lib/scoring/` is pure: it reads the tree it is given, nothing else.
 - External I/O lives in `lib/clients/`, `lib/live-score/`, `lib/sponsors/` and `lib/db*.ts`. All SQL is in `lib/db-*.ts`, parameterised.
-- `app/` and `scripts/` are thin wrappers. Components don't fetch; pages fetch and pass props. Exceptions, since pages are prerendered: sponsor slots and promoted repos are fetched in the browser (`SponsorSlots`, `AdvertiseForm`, `PromotedRepos`) so a sale doesn't re-render them, a board re-cut reads `/api/board` (`lib/use-board-data.ts`), and `lib/utils/cached-redirect.ts` fetches the prerendered 404.
+- `app/` and `scripts/` are thin wrappers. Components don't fetch; pages fetch and pass props. Exceptions, since pages are prerendered: sponsor slots and promoted repos are fetched in the browser (`SponsorSlots`, `AdvertiseForm`, `PromotedRepos`) so a sale doesn't re-render them, a board re-cut, and `LiveScoreForm` for a GitLab or Bitbucket link, read `/api/board` (`lib/use-board-data.ts`), and `lib/utils/cached-redirect.ts` fetches the prerendered 404.
 
 ## Conventions
 

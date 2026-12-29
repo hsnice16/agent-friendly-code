@@ -1,4 +1,5 @@
 import { GUIDE_PATH, guidePath } from "../utils/guide-path";
+import { modelPath } from "../utils/leaderboard-href";
 import type { Guide } from "./types";
 
 const TEMPLATE = [
@@ -271,6 +272,7 @@ export const CLAUDE_MD: Guide = {
   ],
   sources: ["https://code.claude.com/docs/en/memory", "https://github.com/multica-ai/andrej-karpathy-skills"],
   related: [
+    { href: modelPath("claude-code"), label: "Best repos for Claude Code" },
     { href: "/check/agents-md/vs-claude-md", label: "CLAUDE.md vs AGENTS.md" },
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },
     { href: guidePath("claude-code-rules-vs-skills"), label: "Rules vs CLAUDE.md vs skills" },

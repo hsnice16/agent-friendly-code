@@ -82,6 +82,25 @@ describe("sponsor store over Upstash REST", () => {
     assert.equal(sent.length, 0);
   });
 
+  it("treats any key that isn't live as test mode, as checkout does", async () => {
+    process.env.DODO_PAYMENTS_API_KEY = "unprefixed";
+    try {
+      upstash(() => ({ result: null }));
+      await sponsorKv().get("k");
+      process.env.DODO_PAYMENTS_API_KEY = "dodo_live_x";
+      await sponsorKv().get("k");
+      assert.deepEqual(
+        sent.map((s) => s.command),
+        [
+          ["GET", "test:k"],
+          ["GET", "k"],
+        ],
+      );
+    } finally {
+      delete process.env.DODO_PAYMENTS_API_KEY;
+    }
+  });
+
   it("throws on an error reply or a failed request, so a webhook gets a 5xx and is retried", async () => {
     upstash(() => ({ error: "WRONGTYPE" }));
     await assert.rejects(sponsorKv().get("k"), /WRONGTYPE/);

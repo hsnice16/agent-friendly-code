@@ -1,15 +1,16 @@
 import { guidePath } from "../utils/guide-path";
+import { modelPath } from "../utils/leaderboard-href";
 import type { Guide } from "./types";
 
 export const AGENTS_MD_MONOREPO: Guide = {
   slug: "agents-md-monorepo",
   name: "AGENTS.md in a monorepo",
-  title: "AGENTS.md in a monorepo: how each agent reads nested files",
+  title: "Nested AGENTS.md in a monorepo: how each agent reads it",
   description:
     "Yes, AGENTS.md can be nested. How Claude Code, Codex, Grok Build, Copilot, Gemini CLI and others resolve per-package files, and what goes at the root.",
   lead: "Put one AGENTS.md at the repo root for what every package shares, and one in each package for its own commands and rules. Most agents read the file nearest the code they touch, but each finds nested files differently, and a few never look below the root.",
   published: "2026-11-16",
-  updated: "2026-12-25",
+  updated: "2026-12-29",
   about: ["AGENTS.md", "CLAUDE.md", "Monorepo", "AI coding agents"],
   sections: [
     {
@@ -280,6 +281,7 @@ export const AGENTS_MD_MONOREPO: Guide = {
     { href: "/check/agents-md", label: "Check your AGENTS.md" },
     { href: "/check/agents-md/examples", label: "AGENTS.md examples" },
     { href: "/agents-md-generator", label: "AGENTS.md generator" },
+    { href: modelPath("claude-code"), label: "Best repos for Claude Code" },
     { href: guidePath("claude-md"), label: "CLAUDE.md guide" },
     { href: guidePath("one-file-for-all-agents"), label: "One file for every agent" },
     { href: "/agents", label: "What each agent reads" },

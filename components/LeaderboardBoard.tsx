@@ -5,7 +5,6 @@ import { housePromotion } from "@/lib/sponsors/promote-target";
 import type { LeaderboardStats } from "@/lib/types/db";
 import { boardPage } from "@/lib/utils/board-item-list";
 import { BoardClient } from "./BoardClient";
-import { CodeText } from "./CodeText";
 import { PromoteLink } from "./PromotedRepos";
 import { RelativeTime } from "./RelativeTime";
 import { SponsorMarquee } from "./SponsorSlots";
@@ -27,37 +26,40 @@ const DATE = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", tim
 type Props = {
   view: LeaderboardView;
   stats: LeaderboardStats;
-  /** Off where the page shows the rationale elsewhere, or not at all. */
-  rationale?: boolean;
+  /** Heads the board on every page but the home page, which explains the Overall score there. */
+  title?: string;
   /** Off where the page places the sponsor strip itself. */
   sponsors?: boolean;
 };
 
-export function LeaderboardBoard({ view, stats, rationale: showRationale = true, sponsors = true }: Props) {
+export function LeaderboardBoard({ view, stats, title, sponsors = true }: Props) {
   const { page, totalPages, model } = view;
   const { startIdx, rows } = boardPage(view);
 
   const activeLabel = model === "overall" ? "Overall" : MODEL_BY_ID[model].label;
-  const rationale = model === "overall" ? "the average of every agent's score." : MODEL_BY_ID[model].rationale;
 
   return (
     <div data-board>
+      {title && (
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="m-0 text-[18px] font-semibold tracking-tight">{title}</h2>
+          <PromoteLink />
+        </div>
+      )}
       <BoardClient
         key={`${model}:${page}`}
         model={model}
         agents={AGENTS}
         activeLabel={activeLabel}
         intro={
-          <div className="mx-0.5 mb-5 -mt-0.5 flex flex-col gap-x-6 gap-y-1.5 sm:flex-row sm:items-baseline sm:justify-between">
-            {showRationale && (
+          !title && (
+            <div className="mx-0.5 mb-5 -mt-0.5 flex flex-col gap-x-6 gap-y-1.5 sm:flex-row sm:items-baseline sm:justify-between">
               <div className="max-w-[80ch] text-[13px] leading-[1.55] text-muted">
-                <strong className="text-ink-dim">{activeLabel}</strong> — <CodeText text={rationale} />
+                <strong className="text-ink-dim">Overall</strong> — the average of every agent&apos;s score.
               </div>
-            )}
-            <span className="sm:ml-auto">
               <PromoteLink />
-            </span>
-          </div>
+            </div>
+          )
         }
         server={{ page, totalPages, startIdx, rows: rows.map(toBoardRow) }}
         afterToolbar={sponsors && <SponsorMarquee inline className="mb-4" />}

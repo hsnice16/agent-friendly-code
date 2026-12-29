@@ -56,6 +56,17 @@ export function PaymentTerms() {
   );
 }
 
+export function SlotsUnavailable({ onRetry }: { onRetry: () => void }) {
+  return (
+    <p role="alert" className="m-0 text-[13px] text-bad">
+      Couldn&apos;t load the slots.{" "}
+      <button type="button" className="tap-target cursor-pointer prose-link" onClick={onRetry}>
+        Try again
+      </button>
+    </p>
+  );
+}
+
 export function SlotsFull() {
   return (
     <p className="m-0 text-[14.5px] text-ink-dim">

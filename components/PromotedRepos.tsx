@@ -5,6 +5,7 @@ import { track } from "@/lib/analytics-events";
 import type { ModelId } from "@/lib/scoring/weights";
 import { PROMOTE_PATH } from "@/lib/sponsors/config";
 import type { PublicPromotion } from "@/lib/sponsors/promoted";
+import { BadgeAdoptedTag } from "./BadgeAdoptedTag";
 import { BoardRowCells } from "./BoardRowCells";
 import { Medal } from "./Medal";
 import { TrackedLink } from "./TrackedLink";
@@ -108,7 +109,9 @@ export function PromotedRows({ model, house }: { model: ModelId | "overall"; hou
           label={`View ${p.owner}/${p.name} details (promoted)`}
           score={score}
           onClick={() => track({ name: "promoted_click", repo: slug(p), house: Boolean(p.house) })}
-        />
+        >
+          {p.badge && <BadgeAdoptedTag />}
+        </BoardRowCells>
       </tr>
     );
   });

@@ -5,7 +5,8 @@
 
 import type { RepoHost } from "../clients/github";
 import { USER_AGENT } from "../constants/hosts";
-import { pooled, timedFetch } from "./http";
+import { timedFetch } from "./http";
+import { type GitHubNode, walkTruncated } from "./truncated-tree";
 
 export type EntryKind = "dir" | "file" | "symlink";
 
@@ -28,14 +29,10 @@ function nodeKind(type: string, mode: string): EntryKind {
 /** Deepest level any signal inspects is `size`'s MAX_DEPTH; 10 leaves headroom. */
 const BITBUCKET_MAX_DEPTH = 10;
 
-// Refuse rather than hang. Above the largest seed (JetBrains/kotlin, ~97k
+// Refuse rather than hang. Above the largest seed (JetBrains/kotlin, ~148k
 // entries), so only the pathological tail hits it; it bites hardest on GitLab,
 // which paginates at 100 entries per call.
-export const MAX_ENTRIES = 150_000;
-
-// Each is one API call against the shared token on a truncated tree. Far above
-// any fixture (kotlin has ~30); only a tree built to burn the quota gets here.
-const MAX_SUBTREES = 500;
+export const MAX_ENTRIES = 200_000;
 
 export class TooLargeError extends Error {
   constructor(host: RepoHost) {
@@ -108,8 +105,6 @@ async function paginate(
   return bodies;
 }
 
-type GitHubNode = { path: string; type: string; mode: string; sha: string };
-
 async function listGitHub(
   owner: string,
   name: string,
@@ -127,33 +122,16 @@ async function listGitHub(
   }
   let { tree, truncated } = (await res.json()) as { tree: GitHubNode[]; truncated: boolean };
 
-  // `?recursive=1` truncates mid-walk in *sorted* order, so a huge repo loses
-  // whatever sorts last — for JetBrains/kotlin that was gradlew, LICENSE,
-  // CONTRIBUTING.md and tests/, worth 26.8 points. Re-walk one subtree at a
-  // time; each comes back whole. A subtree big enough to truncate on its own
-  // would still lose entries; none of the fixtures reach that, so it is not
-  // recursed further.
   if (truncated) {
-    const rootRes = await timedFetch(`${api}/${pathSegments(ref)}`, init, deadline);
-    assertNotRateLimited("github", rootRes);
-    if (!rootRes.ok) throw new Error(`${rootRes.status} listing root tree`);
-    const root = (await rootRes.json()) as { tree: GitHubNode[] };
-    const merged = new Map<string, GitHubNode>(root.tree.map((e) => [e.path, e]));
-    const dirs = root.tree.filter((e) => e.type === "tree");
-    if (dirs.length > MAX_SUBTREES) throw new TooLargeError("github");
-
-    await pooled(dirs, async (dir) => {
-      const sub = await timedFetch(`${api}/${dir.sha}?recursive=1`, init, deadline);
+    const list = async (sha: string, recursive: boolean) => {
+      const sub = await timedFetch(`${api}/${sha}${recursive ? "?recursive=1" : ""}`, init, deadline);
       assertNotRateLimited("github", sub);
-      if (!sub.ok) throw new Error(`${sub.status} listing subtree ${dir.path}`);
-      for (const e of ((await sub.json()) as { tree: GitHubNode[] }).tree) {
-        const path = `${dir.path}/${e.path}`;
-        merged.set(path, { ...e, path });
-      }
-      if (merged.size > MAX_ENTRIES) throw new TooLargeError("github");
-    });
-
-    tree = [...merged.values()];
+      if (!sub.ok) throw new Error(`${sub.status} listing subtree`);
+      return (await sub.json()) as { tree: GitHubNode[]; truncated?: boolean };
+    };
+    const walked = await walkTruncated(pathSegments(ref), list, MAX_ENTRIES);
+    if (!walked) throw new TooLargeError("github");
+    tree = walked;
   }
 
   if (tree.length > MAX_ENTRIES) throw new TooLargeError("github");

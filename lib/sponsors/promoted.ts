@@ -20,6 +20,8 @@ export type PendingPromotion = {
   scores: PromotedScores;
   /** Its place on each board, by "overall" or agent id; none when it's off the board. */
   ranks: Record<string, number>;
+  /** Its README shows our badge. */
+  badge?: true;
 };
 
 type PromotionRecord = PendingPromotion & {

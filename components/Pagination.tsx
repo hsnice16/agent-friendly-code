@@ -23,13 +23,22 @@ export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageC
   const canPrev = page > 1;
   const canNext = page < totalPages;
 
+  const follow = (to: number) =>
+    onPageClick &&
+    ((e: MouseEvent<HTMLAnchorElement>) => {
+      onPageClick(to, e);
+      // Paged in place to either end, the link becomes a span and drops keyboard focus.
+      const ends = to === 1 || to === totalPages;
+      if (e.detail === 0 && e.defaultPrevented && ends) e.currentTarget.closest("nav")?.focus({ preventScroll: true });
+    });
+
   const Prev = canPrev ? (
     <IntentLink
       rel="prev"
       scroll={!onPageClick}
       href={hrefFor(page - 1)}
       className={`${BASE} ${ACTIVE}`}
-      onClick={onPageClick && ((e) => onPageClick(page - 1, e))}
+      onClick={follow(page - 1)}
     >
       <ArrowLeft size={iconSize} aria-hidden="true" />
       <span>Prev</span>
@@ -47,7 +56,7 @@ export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageC
       scroll={!onPageClick}
       href={hrefFor(page + 1)}
       className={`${BASE} ${ACTIVE}`}
-      onClick={onPageClick && ((e) => onPageClick(page + 1, e))}
+      onClick={follow(page + 1)}
     >
       <span>Next</span>
       <ArrowRight size={iconSize} aria-hidden="true" />
@@ -60,7 +69,7 @@ export function Pagination({ page, hrefFor, totalPages, label = "Pages", onPageC
   );
 
   return (
-    <nav aria-label={label} className="flex items-center gap-2">
+    <nav aria-label={label} tabIndex={-1} className="flex items-center gap-2">
       {Prev}
 
       <span className="text-[13px] tabular-nums text-muted">

@@ -6,8 +6,7 @@ import type { ScoreNudgePage } from "@/lib/analytics-events";
 
 import { TrackedLink } from "./TrackedLink";
 
-// Visitors arrive searching for something other than their own repo; the form
-// lives on the home page and /score, so this only points at it.
+// Visitors arrive searching for something other than their own repo, so this only points at the form.
 // Client: see AGENTS.md → Conventions.
 export function LiveScoreNudge({
   page,

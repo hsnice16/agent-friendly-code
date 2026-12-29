@@ -14,6 +14,7 @@ import { LINK } from "@/components/link-class";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { RepoListJsonLd } from "@/components/RepoListJsonLd";
+import { ScoreRepoCallout } from "@/components/ScoreRepoCallout";
 import { frameworkLinksForLanguage, languageLinksForFramework, relatedGuideLinks } from "@/lib/agents-md-example-links";
 import {
   examplesByLanguage,
@@ -41,6 +42,7 @@ import {
   languageExamplesPath,
 } from "@/lib/utils/check-path";
 import { hubPath } from "@/lib/utils/language";
+import { modelPath } from "@/lib/utils/leaderboard-href";
 import { ogImage } from "@/lib/utils/og-image";
 import { pageTitle } from "@/lib/utils/page-title";
 import { OG_DEFAULTS, TWITTER_DEFAULTS } from "@/lib/version";
@@ -159,8 +161,10 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
 
       {best && <BestAgentsMdExample best={best} language={lang.label} />}
 
+      <ScoreRepoCallout page="language" className={best ? "mt-3.5" : ""} />
+
       {lang.guide && (
-        <div className={best ? "mt-3.5" : undefined}>
+        <div className="mt-3.5">
           <AgentsMdGuidePanels
             guide={lang.guide}
             related={relatedGuideLinks(getAgentsMdExamples(), lang.guide.related)}
@@ -168,7 +172,7 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
         </div>
       )}
 
-      <div className={best || lang.guide ? "mt-3.5" : undefined}>
+      <div className="mt-3.5">
         <Panel>
           <PanelHeading>
             {lang.label} repos with an AGENTS.md or CLAUDE.md ({lang.rows.length})
@@ -212,6 +216,12 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
                 AGENTS.md vs CLAUDE.md
               </IntentLink>
               : which file to write
+            </li>
+            <li className="link-row">
+              <IntentLink href={modelPath("claude-code")} className={`${LINK} cover-link`}>
+                Best repos for Claude Code
+              </IntentLink>
+              : the board ranked by Claude Code score
             </li>
             {frameworks.length > 0 && (
               <li className="py-2">

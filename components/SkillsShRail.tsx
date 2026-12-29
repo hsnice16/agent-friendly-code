@@ -16,7 +16,7 @@ export function SkillsShRail() {
       <div className="absolute left-full ml-10">
         {visible && (
           <div className="fixed bottom-6 z-20 animate-pop-in">
-            <SkillsShBadge />
+            <SkillsShBadge placement="rail" />
           </div>
         )}
       </div>

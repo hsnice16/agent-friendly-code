@@ -33,6 +33,7 @@ export function boardTarget(host: string, owner: string, name: string): PromoteT
       models: Object.fromEntries(getModelScores(row.id).map((m) => [m.modelId, m.score])),
     },
     ranks: Object.fromEntries(Object.entries(boardRanks(row.id)).map(([board, r]) => [board, r.rank])),
+    ...(row.badge_embedded ? { badge: true } : {}),
   };
 }
 

@@ -5,7 +5,7 @@ import { PROMOTE_PATH, URL_MAX } from "@/lib/sponsors/config";
 import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
 import { promoteTarget } from "@/lib/sponsors/promote-target";
 import { savePending } from "@/lib/sponsors/promoted";
-import { bodyTooLarge, noStoreJson, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
+import { noStoreJson, parseForm, readBody, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
 import { checkoutAllowed } from "@/lib/sponsors/slots";
 
 export const dynamic = "force-dynamic";
@@ -19,11 +19,13 @@ export async function POST(req: Request) {
   if (!cfg?.promoteProductId) return reply(503, { error: "Promotions aren't open yet." });
   if (!sameOrigin(req)) return reply(403, { error: "Start checkout from the promote page." });
 
-  if (bodyTooLarge(req, 10_000)) return reply(413, { error: "Paste a GitHub, GitLab or Bitbucket repo link." });
+  const body = await readBody(req, 10_000).catch(() => undefined);
+  if (body === undefined) return reply(400, { error: "Couldn't read the form." });
+  if (!body) return reply(413, { error: "Paste a GitHub, GitLab or Bitbucket repo link." });
 
   let form: FormData;
   try {
-    form = await req.formData();
+    form = await parseForm(req, body);
   } catch {
     return reply(400, { error: "Couldn't read the form." });
   }

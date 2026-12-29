@@ -1,5 +1,6 @@
 import { CHECK_CONTENT } from "./check-content";
 import { GUIDES } from "./guides";
+import { guideModified } from "./guides/modified";
 import { fillStats } from "./guides/stats";
 import type { GuideBlock } from "./guides/types";
 import { SIGNALS } from "./scoring/signals";
@@ -40,7 +41,7 @@ export function guidesMarkdown(stats: Record<string, string>): string {
     const faq = (g.faq ?? []).map((f) => `**${f.q}**\n\n${f.a}`);
     return [
       `## ${g.title}`,
-      `Source: ${url} · updated ${g.updated}`,
+      `Source: ${url} · updated ${guideModified(g)}`,
       g.lead,
       ...sections,
       ...(faq.length > 0 ? ["### FAQ", ...faq] : []),
