@@ -10,6 +10,7 @@ import { writeFileSync } from "node:fs";
 import { USER_AGENT } from "../lib/constants/hosts";
 import { type BoardRepo, readBoardRepos } from "../lib/db-snapshot";
 import { type CensusRepo, summarizeCensus } from "../lib/file-census-summary";
+import { isRateLimited } from "./github-rate-limit";
 
 const token = process.env.GITHUB_TOKEN;
 if (!token) {
@@ -17,7 +18,7 @@ if (!token) {
   process.exit(1);
 }
 
-const DB = process.env.RANK_DB_PATH ?? "data/rank.db";
+const DB = process.env.RANK_DB_PATH || "data/rank.db";
 const OUT = "data/file-census.json";
 const summaryArg = process.argv.indexOf("--summary");
 const SUMMARY_FILE = summaryArg > -1 ? process.argv[summaryArg + 1] : undefined;
@@ -78,11 +79,6 @@ async function gh(path: string, accept = "application/vnd.github+json"): Promise
     }
     return res;
   }
-}
-
-async function isRateLimited(res: Response): Promise<boolean> {
-  if (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after")) return true;
-  return /rate limit/i.test(await res.text());
 }
 
 async function waitForReset(res: Response) {

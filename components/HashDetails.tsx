@@ -38,6 +38,8 @@ export function HashDetails({
       e.preventDefault();
       history.pushState(null, "", `#${id}`);
       reveal();
+      // preventDefault also skipped the browser's own focus move, so Tab would go on from the link.
+      ref.current?.querySelector("summary")?.focus({ preventScroll: true });
     };
     onHash();
     window.addEventListener("hashchange", onHash);

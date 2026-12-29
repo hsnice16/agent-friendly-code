@@ -30,6 +30,18 @@ function segmentStars(line: string): number[] {
   return line.split("/").map((seg) => (seg === "**" ? 0 : (seg.match(/\*/g)?.length ?? 0)));
 }
 
+// `ignore` compiles lazily and throws on a line like `[z-?]`, which would fail the whole check.
+function compiles(line: string): boolean {
+  try {
+    ignore().add(line).ignores("a");
+    // A `!` line is compiled only once something is ignored.
+    ignore().add(["*", line]).ignores("a");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function safeIgnoreLines(text: string): string[] {
   const out: string[] = [];
 
@@ -46,7 +58,11 @@ export function safeIgnoreLines(text: string): string[] {
     const stars = segmentStars(line);
     const globstars = line.split("/").filter((seg) => seg === "**").length;
 
-    if (Math.max(...stars) <= MAX_STARS_PER_SEGMENT && stars.reduce((a, b) => a + b, globstars) <= MAX_WILDCARDS) {
+    if (
+      Math.max(...stars) <= MAX_STARS_PER_SEGMENT &&
+      stars.reduce((a, b) => a + b, globstars) <= MAX_WILDCARDS &&
+      compiles(line)
+    ) {
       out.push(line);
     }
   }

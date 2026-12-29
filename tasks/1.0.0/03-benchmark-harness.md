@@ -40,7 +40,7 @@ agent-friendly-code      agent-friendly-action    agent-friendly-skill     agent
      (web app)           (CI Marketplace action)      (agent skill)        (default weights bundled)
 ```
 
-Keep the **scorer pure** — it takes the model profiles (which carry their weights) as a parameter, never imports them transitively. Agent SDKs (`@anthropic-ai/sdk`, OpenAI, etc.) and sandbox infra live only in this harness; they never reach the scorer, the action, or the web app.
+Keep the **scorer pure** — it takes the model profiles (which carry their weights) as a parameter, defaulting to the bundled ones. Agent SDKs (`@anthropic-ai/sdk`, OpenAI, etc.) and sandbox infra live only in this harness; they never reach the scorer, the action, or the web app.
 
 ## Relation to 0.5.0/02 (PR-diff action)
 

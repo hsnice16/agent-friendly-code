@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 
 import { createResolver, entryKind, isFileEntry, walkFind } from "./helpers";
@@ -45,7 +45,7 @@ const isSkillFile = (p: string) => /(^|\/)skill\.md$/i.test(p);
 function countSkills(
   repo: string,
   { dir, flat, deep }: SkillDir,
-  resolve = createResolver(repo),
+  resolve: (rel: string) => string | null,
 ): { rel: string; first: string; n: number } | null {
   const rel = resolve(dir);
   if (!rel || entryKind(repo, join(repo, rel)) !== "dir") return null;
@@ -69,9 +69,7 @@ function countSkills(
 }
 
 // Grok Build also loads the two folders its docs name from any subdirectory.
-function inSubproject(repo: string): boolean {
-  // One resolver for them all: a fresh one re-lists the root per folder, quadratic on a root with thousands.
-  const resolve = createResolver(repo);
+function inSubproject(repo: string, resolve: (rel: string) => string | null): boolean {
   return foldersNamed(repo, [".agents/skills", ".cursor/skills"]).some((dir) =>
     countSkills(repo, { dir, deep: true }, resolve),
   );
@@ -90,18 +88,22 @@ export const agentSkills: Signal = {
   // The shared result is `.agents/skills`, the folder most agents read; each agent
   // is scored on the folders its own docs name.
   check: (repo) => {
+    const resolve = createResolver(repo);
     const found = new Map<string, boolean>();
     const has = (d: SkillDir) => {
-      const key = `${d.dir}${d.flat ? " flat" : ""}${d.deep ? " deep" : ""}`;
-      if (!found.has(key)) found.set(key, countSkills(repo, d) !== null);
+      const rel = resolve(d.dir);
+      if (!rel || entryKind(repo, join(repo, rel)) !== "dir") return false;
+      // By real path: repos link one agent's skills folder to another's.
+      const key = `${realpathSync.native(join(repo, rel))}${d.flat ? " flat" : ""}${d.deep ? " deep" : ""}`;
+      if (!found.has(key)) found.set(key, countSkills(repo, d, resolve) !== null);
       return found.get(key) === true;
     };
 
-    const shared = countSkills(repo, AGENTS);
+    const shared = countSkills(repo, AGENTS, resolve);
     const pass = shared ? 1 : 0;
     const byModel: Record<string, number> = {};
     for (const [id, dirs] of Object.entries(SKILL_DIRS)) {
-      const own = dirs.some(has) || (id === "cursor" && inSubproject(repo)) ? 1 : 0;
+      const own = dirs.some(has) || (id === "cursor" && inSubproject(repo, resolve)) ? 1 : 0;
       if (own !== pass) byModel[id] = own;
     }
     const extra = Object.keys(byModel).length > 0 ? { byModel } : {};

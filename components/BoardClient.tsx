@@ -227,14 +227,14 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
 
   function onPageClick(page: number, e: MouseEvent) {
     if (!isPlainClick(e)) return;
-    // An uncut page is its own prerendered route, so the link loads it. Not when
-    // a cleared search left this route showing a different page: following a
-    // link to this same route would remount nothing.
+    // An uncut page is its own prerendered route, so the link loads it. Not when a cleared
+    // search left another page showing here: a link to this same route would remount nothing.
     if (!recut && query.page === server.page) {
-      arriving = { byKeyboard: e.detail === 0 };
+      const click = { byKeyboard: e.detail === 0 };
+      arriving = click;
       // In case no board mounts to consume it, e.g. the navigation failed.
       setTimeout(() => {
-        arriving = null;
+        if (arriving === click) arriving = null;
       }, 5000);
       return;
     }

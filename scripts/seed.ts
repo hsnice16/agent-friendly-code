@@ -13,6 +13,9 @@ import { seedPackages } from "./seed-packages";
 const override = process.env.SEED_MAX_PRUNE?.trim();
 const MAX_PRUNE = override && /^\d+$/.test(override) ? Number(override) : 10;
 
+// One hostile repo must not spend the whole job. Above the clone's own 10-minute timeout.
+const SEED_TIMEOUT_MS = 12 * 60_000;
+
 // CI only: past this the rest keep their old scores, so the job can still publish what it has.
 const minutes = Number(process.env.SEED_DEADLINE_MINUTES);
 const deadline = minutes > 0 ? Date.now() + minutes * 60_000 : Number.POSITIVE_INFINITY;
@@ -36,13 +39,15 @@ async function main() {
     // This runtime and its loader flags (tsx's under Node), so the seed run needs no second toolchain.
     const r = spawnSync(process.execPath, [...process.execArgv, join(__dirname, "score.ts"), "score", s.url], {
       stdio: "inherit",
+      timeout: SEED_TIMEOUT_MS,
+      killSignal: "SIGKILL",
     });
 
     if (r.status === PRIVATE_EXIT_CODE) {
       skipped.push(s.url);
     } else if (r.status !== 0) {
       failed.push(s.url);
-      console.error(`  (failed with status ${r.status}, continuing)`);
+      console.error(`  (failed with ${r.signal ?? `status ${r.status}`}, continuing)`);
     }
   }
 

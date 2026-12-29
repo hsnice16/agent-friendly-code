@@ -1,0 +1,59 @@
+import type { ChangelogEntry } from "./changelog";
+
+// Split off to keep lib/changelog.ts under the file-length cap.
+export const OLDER_RELEASES: ChangelogEntry[] = [
+  {
+    label: "0.4.0",
+    date: "2026-04-27",
+    title: "Credible scores + better discoverability",
+    weightChange: "Devin, GPT-5 Codex and Cursor reweighted; four agent-specific checks added",
+    highlights: [
+      "Per-model rationales now cite each agent's official documentation — `/methodology` renders a Sources panel under every model, and the 'illustrative weights' framing is gone. Reweights: Devin CI 1.0 → 0.7, Codex AGENTS.md 0.7 → 0.9, Cursor AGENTS.md 0.6 → 0.8.",
+      "Four new agent-specific instruction-file signals — `.cursor/rules/*.mdc` (Cursor), `GEMINI.md` (Gemini CLI), `.openhands/setup.sh` (OpenHands), `.aider.conf.yml` (Aider). Each is a per-agent boost on the model that reads it.",
+      "`/about` page — independent project, no vendor affiliation, links from the footer; gives the methodology a human face for both readers and LLM crawlers.",
+      "`/llms.txt` markdown manifest — Perplexity / Claude / ChatGPT-search can ingest the site's pages and public API endpoints cleanly.",
+      "Per-repo Open Graph images — sharing a `/repo/:id` URL renders a 1200×630 preview with the repo + score instead of the default site card.",
+    ],
+  },
+  {
+    label: "0.3.0",
+    date: "2026-04-25",
+    title: "Embeddable scores + broader coverage",
+    weightChange: "Gemini CLI, Aider, OpenHands and Pi weight profiles added",
+    highlights: [
+      "Embeddable score badges — `/api/badge/<host>/<owner>/<name>.svg` returns an SVG you can drop into a README; per-model variants via `?model=<id>`. Repo detail pages show a copy-paste markdown snippet.",
+      "Package lookup — `/package` page (registry dropdown + name input) and `/api/package/<registry>/<name>` JSON resolve npm / PyPI / Cargo packages to their source repo's score; unscored ones get a pre-filled GitHub-issue link to request scoring.",
+      "Same-language alternatives — repo detail pages show up to 3 alternative repos (same host + same language) ranked for the selected model.",
+      "Broader agent coverage — Gemini CLI, Aider, OpenHands, and Pi added to the per-model leaderboard with illustrative weights, flagged as such on `/methodology`.",
+      "Smoother leaderboard navigation — `ScoreBar` fills animate between pages instead of popping in.",
+    ],
+  },
+  {
+    label: "0.2.0",
+    date: "2026-04-24",
+    title: "Complete the dogfood",
+    highlights: [
+      "This project scores ≥90 on its own rubric — overall 90.6, with each per-model score within 3 pts of the overall.",
+      "Leaderboard rows are fully clickable — click anywhere in a row to open the repo detail page (the external open link still goes to the host).",
+      "Curated set expanded ~5× — ~125 repos now ranked across JS/TS, Python, Rust, Go, JVM, C/C++, Swift, Ruby, Dart, language runtimes, AI-native models, and coding agents (up from ~25 at 0.1.0).",
+      "Desktop leaderboard shows 32 rows per page (mobile keeps 16), with pagination moved below the list so the toolbar stays clean.",
+      "Floating back-to-top button appears in the bottom-right when you're near the end of a long page.",
+      "Leaderboard footer shows the total number of tracked repos and when they were last scored.",
+    ],
+  },
+  {
+    label: "0.1.0",
+    date: "2026-04-22",
+    title: "First public release",
+    highlights: [
+      "Public leaderboard ranking open-source repos by agent-friendliness across GitHub, GitLab, and Bitbucket.",
+      "Per-model scoring — separate ranking for Claude Code, Cursor, Devin, and GPT-5 Codex, each with its own signal weights.",
+      "Repo detail page — score breakdown per signal and the top improvements ranked by score-gain for the selected model.",
+      "Methodology page explaining what's measured today and what isn't.",
+      "Leaderboard controls — live search, host filter (GitHub / GitLab / Bitbucket), rank + stars sort, paginated results.",
+      "Light + dark theme that follows the OS preference; mobile-friendly layout down to 320-px viewports.",
+      "JSON API — `GET /api/repos` and `GET /api/repo/:id` for programmatic access.",
+      "MIT licensed — free to reuse, adapt, and self-host.",
+    ],
+  },
+];

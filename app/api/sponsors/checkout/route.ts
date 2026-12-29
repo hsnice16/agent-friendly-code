@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ADVERTISE_PATH, LOGO_MAX_BYTES } from "@/lib/sponsors/config";
+import { ADVERTISE_PATH, HOLD_SECONDS, LOGO_MAX_BYTES } from "@/lib/sponsors/config";
 import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
 import { noStoreJson, parseForm, readBody, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
 import {
@@ -107,6 +107,8 @@ export async function POST(req: Request) {
       returnUrl: `${origin}${ADVERTISE_PATH}?checkout=done&slot=${pending.slot}`,
       // Carries the booking, so a buyer who backs out can retry their slot at once.
       cancelUrl: `${origin}${ADVERTISE_PATH}?slot=${pending.slot}&hold=${pending.id}`,
+      // With the hold: paid later, the slot may be gone and the buyer charged only to be refunded.
+      expiresInMinutes: HOLD_SECONDS / 60,
     });
     return reply(200, { checkoutUrl });
   } catch (err) {

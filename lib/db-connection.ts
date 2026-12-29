@@ -7,7 +7,7 @@ import { applySchema } from "./db-schema";
 const BUNDLED_DB = join(process.cwd(), "data", "rank.db");
 // RANK_DB_PATH points tests and local rehearsals at a copy: the bundled file is
 // rewritten by the rescore workflow, so a local write to it conflicts on pull.
-const DB_PATH = process.env.RANK_DB_PATH ?? (process.env.VERCEL ? "/tmp/rank.db" : BUNDLED_DB);
+const DB_PATH = process.env.RANK_DB_PATH || (process.env.VERCEL ? "/tmp/rank.db" : BUNDLED_DB);
 
 if (process.env.VERCEL && !process.env.RANK_DB_PATH) {
   if (!existsSync(DB_PATH)) copyFileSync(BUNDLED_DB, DB_PATH);

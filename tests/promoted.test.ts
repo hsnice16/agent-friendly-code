@@ -104,6 +104,15 @@ describe("repo promotions", () => {
     assert.match(rows[0]?.path ?? "", /^\/repo\/github\/hsnice16\/agent-friendly-code$/);
   });
 
+  it("brings the repo back from checkout, so a declined buyer needn't paste it again", async () => {
+    await book();
+    const body = dodoCalls.findLast((c) => c.url.endsWith("/checkouts"))?.body as { return_url?: string };
+    const back = new URL(String(body.return_url));
+    assert.equal(back.pathname, "/promote");
+    assert.equal(back.searchParams.get("promote"), "done");
+    assert.equal(back.searchParams.get("repo"), REPO_URL);
+  });
+
   it("goes live on a signed payment with the board's scores, and replaces the house row", async () => {
     const id = await book();
     assert.equal((await shown())[0]?.house, true, "nothing shows before payment");
@@ -213,6 +222,23 @@ describe("repo promotions", () => {
     assert.equal((await paid("pay_1", id)).status, 204);
     const record = JSON.parse((await kv.get(`promo:live:${id}`)) ?? "{}") as { paidThrough: string };
     assert.ok(Date.parse(record.paidThrough) - Date.now() <= 30 * DAY);
+  });
+
+  it("keeps a half-saved run's dates when another is bought before its retry", async (t) => {
+    const [a, b] = [await book(), await book()];
+    const kv = sponsorKv();
+    const set = kv.set.bind(kv);
+    const failing = t.mock.method(kv, "set", async (...args: Parameters<typeof set>) => {
+      if (args[0] === "promo:payment:pay_a") throw new Error("store down");
+      return set(...args);
+    });
+    assert.equal((await paid("pay_a", a)).status, 500);
+    failing.mock.restore();
+    assert.equal((await paid("pay_b", b)).status, 204);
+    assert.equal((await paid("pay_a", a)).status, 204);
+    const days = async (id: string) =>
+      Math.round((Date.parse(JSON.parse((await kv.get(`promo:live:${id}`)) ?? "{}").paidThrough) - Date.now()) / DAY);
+    assert.deepEqual([await days(a), await days(b)], [30, 60]);
   });
 
   it("activates a payment delivered twice at once only once", async () => {

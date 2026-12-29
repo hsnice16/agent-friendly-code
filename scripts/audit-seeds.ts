@@ -20,6 +20,7 @@ import {
   localFindings,
   partitionAccepted,
 } from "../lib/seeds";
+import { isRateLimited } from "./github-rate-limit";
 import { SEEDS } from "./seed-list";
 
 const UA = { "User-Agent": USER_AGENT };
@@ -58,9 +59,8 @@ async function checkGithub(p: ParsedRepo): Promise<Checked> {
     githubToken = undefined;
     return checkGithub(p);
   }
-  // 403 and 429 are both how GitHub says "slow down"; the remaining-header is
-  // not always present, so never read them as a repo-level problem.
-  if (res.status === 403 || res.status === 429) return "rate-limited";
+  // GitHub says "slow down" with either; a 403 can also be one blocked repo, and that must not stop the run.
+  if (res.status === 429 || (res.status === 403 && (await isRateLimited(res)))) return "rate-limited";
 
   return githubFlags(p, res.status, await body(res));
 }

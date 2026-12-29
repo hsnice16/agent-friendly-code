@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 
 import { createResolver, entryKind, isFileEntry, isRealDir } from "./helpers";
@@ -160,6 +160,8 @@ const NO_DESCENT = new Set(["node_modules", ".git", "vendor", "target"]);
 /** Every folder at one of these paths (`.cursor/rules`) in the repo or a subdirectory, the root's first. */
 export function foldersNamed(repo: string, names: readonly string[]): string[] {
   const found: string[] = [];
+  // Each real folder once: many links to one would have the caller read it per link, which is quadratic.
+  const seen = new Set<string>();
   const own = new Set(names.map((n) => n.split("/")[0]));
   // One resolver for the whole scan: a fresh one re-lists every parent per folder,
   // which is quadratic on a root with thousands of folders.
@@ -167,7 +169,11 @@ export function foldersNamed(repo: string, names: readonly string[]): string[] {
   const visit = (rel: string, depth: number) => {
     for (const name of names) {
       const dir = resolve(rel ? `${rel}/${name}` : name);
-      if (dir && entryKind(repo, join(repo, dir)) === "dir") found.push(dir);
+      if (!dir || entryKind(repo, join(repo, dir)) !== "dir") continue;
+      const real = realpathSync.native(join(repo, dir));
+      if (seen.has(real)) continue;
+      seen.add(real);
+      found.push(dir);
     }
     if (depth >= PARENT_DEPTH) return;
 

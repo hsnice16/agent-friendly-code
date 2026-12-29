@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { type LiveScoreFormPage, track } from "@/lib/analytics-events";
 import { findBoardRepo } from "@/lib/board";
 import { markSubmitted } from "@/lib/live-score/recents";
@@ -29,16 +29,25 @@ export function LiveScoreForm({
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [checking, setChecking] = useState(false);
+  // A transition, so a click elsewhere that drops this navigation also ends the pending state.
+  const [leaving, startLeaving] = useTransition();
+  const [restored, setRestored] = useState(false);
+  const pending = checking || (leaving && !restored);
   const input = useRef<HTMLInputElement>(null);
   const mounted = useMounted();
   useEarlyInput(input, setValue);
   // A repo that 404s is a full page load, so Back can restore this one mid-submit.
-  usePageRestored(() => setPending(false));
+  usePageRestored(() => setRestored(true));
 
   // The generator's visitor came for the draft, which is well down the result page.
   // A query, not the hash: a board repo's score URL redirects, which drops a hash.
   const query = page === "generator" ? `?${DRAFT_PARAM}=1` : "";
+
+  function leave(path: string) {
+    setRestored(false);
+    startLeaving(() => router.push(path + query));
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,18 +63,20 @@ export function LiveScoreForm({
       // Live Score can't read this host, but the board may already have the
       // repo; /api/board is the static list the boards re-cut anyway.
       setError(null);
-      setPending(true);
-      const onBoard = await loadBoardData().then(
-        (data) => findBoardRepo(data, parsed),
-        () => null,
-      );
+      setChecking(true);
+      const data = await loadBoardData().catch(() => null);
       if (!mounted.current) return;
-      if (onBoard) {
-        markSubmitted(onBoard);
-        router.push(repoPath(onBoard) + query);
+      setChecking(false);
+      if (!data) {
+        setError("Couldn't load the leaderboard. Try again.");
         return;
       }
-      setPending(false);
+      const onBoard = findBoardRepo(data, parsed);
+      if (onBoard) {
+        markSubmitted(onBoard);
+        leave(repoPath(onBoard));
+        return;
+      }
       setError(
         `This ${hostLabel(parsed.host)} repo isn't on the leaderboard yet, and Live Score only reads GitHub for now.`,
       );
@@ -73,10 +84,9 @@ export function LiveScoreForm({
     }
 
     setError(null);
-    setPending(true);
     track({ name: "live_score_submit", host: parsed.host, page });
     markSubmitted(parsed);
-    router.push(liveScorePath(parsed) + query);
+    leave(liveScorePath(parsed));
   }
 
   return (

@@ -83,13 +83,13 @@ export function ScoreDeltaPopover({ current, previous, scoredAt }: Props) {
           setOpen(true);
         }}
         className="tap-target group inline-flex cursor-pointer items-center gap-1 text-[12px] leading-none tabular-nums"
-        aria-label={`${down ? "Down" : "Up"} ${Math.abs(diff).toFixed(1)} points from previous overall ${previous.toFixed(1)}. Activate or focus for score history.`}
       >
         <span className={down ? "font-medium text-bad" : "font-medium text-ok"}>
           {diff > 0 ? "+" : ""}
           {diff.toFixed(1)}
         </span>
         <span className="text-muted group-hover:text-ink"> · was {previous.toFixed(1)}</span>
+        <span className="sr-only">. Score history</span>
         <Info size={12} aria-hidden="true" className="block shrink-0 text-muted group-hover:text-ink" />
       </button>
 

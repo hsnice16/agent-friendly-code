@@ -1088,7 +1088,7 @@ const DEEP = 3;
 const isSkillFile = (p) => /(^|\/)skill\.md$/i.test(p);
 // Presence only: the live-score path materializes the tree without skill
 // contents, so judging a SKILL.md by what it says would score a clone differently.
-function countSkills(repo, { dir, flat, deep }, resolve = (0, helpers_1.createResolver)(repo)) {
+function countSkills(repo, { dir, flat, deep }, resolve) {
     const rel = resolve(dir);
     if (!rel || (0, helpers_1.entryKind)(repo, (0, node_path_1.join)(repo, rel)) !== "dir")
         return null;
@@ -1109,9 +1109,7 @@ function countSkills(repo, { dir, flat, deep }, resolve = (0, helpers_1.createRe
     return skills.length > 0 ? { rel, first: skills[0], n: skills.length } : null;
 }
 // Grok Build also loads the two folders its docs name from any subdirectory.
-function inSubproject(repo) {
-    // One resolver for them all: a fresh one re-lists the root per folder, quadratic on a root with thousands.
-    const resolve = (0, helpers_1.createResolver)(repo);
+function inSubproject(repo, resolve) {
     return (0, nearby_1.foldersNamed)(repo, [".agents/skills", ".cursor/skills"]).some((dir) => countSkills(repo, { dir, deep: true }, resolve));
 }
 exports.agentSkills = {
@@ -1125,18 +1123,23 @@ exports.agentSkills = {
     // The shared result is `.agents/skills`, the folder most agents read; each agent
     // is scored on the folders its own docs name.
     check: (repo) => {
+        const resolve = (0, helpers_1.createResolver)(repo);
         const found = new Map();
         const has = (d) => {
-            const key = `${d.dir}${d.flat ? " flat" : ""}${d.deep ? " deep" : ""}`;
+            const rel = resolve(d.dir);
+            if (!rel || (0, helpers_1.entryKind)(repo, (0, node_path_1.join)(repo, rel)) !== "dir")
+                return false;
+            // By real path: repos link one agent's skills folder to another's.
+            const key = `${node_fs_1.realpathSync.native((0, node_path_1.join)(repo, rel))}${d.flat ? " flat" : ""}${d.deep ? " deep" : ""}`;
             if (!found.has(key))
-                found.set(key, countSkills(repo, d) !== null);
+                found.set(key, countSkills(repo, d, resolve) !== null);
             return found.get(key) === true;
         };
-        const shared = countSkills(repo, AGENTS);
+        const shared = countSkills(repo, AGENTS, resolve);
         const pass = shared ? 1 : 0;
         const byModel = {};
         for (const [id, dirs] of Object.entries(exports.SKILL_DIRS)) {
-            const own = dirs.some(has) || (id === "cursor" && inSubproject(repo)) ? 1 : 0;
+            const own = dirs.some(has) || (id === "cursor" && inSubproject(repo, resolve)) ? 1 : 0;
             if (own !== pass)
                 byModel[id] = own;
         }
@@ -2063,6 +2066,13 @@ function indexDir(dir, cache) {
     }
     let index = null;
     try {
+        // By real path too: a thousand links to one big folder would list it a thousand times.
+        const real = node_fs_1.realpathSync.native(dir);
+        const listed = cache.get(real);
+        if (listed) {
+            cache.set(dir, listed);
+            return listed;
+        }
         const entries = (0, node_fs_1.readdirSync)(dir);
         const lower = new Map();
         // Sorted so that when both README.md and readme.md exist, the pick is
@@ -2074,6 +2084,7 @@ function indexDir(dir, cache) {
             }
         }
         index = { lower, exact: new Set(entries) };
+        cache.set(real, index);
     }
     catch { }
     cache.set(dir, index);
@@ -2813,6 +2824,8 @@ const NO_DESCENT = new Set(["node_modules", ".git", "vendor", "target"]);
 /** Every folder at one of these paths (`.cursor/rules`) in the repo or a subdirectory, the root's first. */
 function foldersNamed(repo, names) {
     const found = [];
+    // Each real folder once: many links to one would have the caller read it per link, which is quadratic.
+    const seen = new Set();
     const own = new Set(names.map((n) => n.split("/")[0]));
     // One resolver for the whole scan: a fresh one re-lists every parent per folder,
     // which is quadratic on a root with thousands of folders.
@@ -2820,8 +2833,13 @@ function foldersNamed(repo, names) {
     const visit = (rel, depth) => {
         for (const name of names) {
             const dir = resolve(rel ? `${rel}/${name}` : name);
-            if (dir && (0, helpers_1.entryKind)(repo, (0, node_path_1.join)(repo, dir)) === "dir")
-                found.push(dir);
+            if (!dir || (0, helpers_1.entryKind)(repo, (0, node_path_1.join)(repo, dir)) !== "dir")
+                continue;
+            const real = node_fs_1.realpathSync.native((0, node_path_1.join)(repo, dir));
+            if (seen.has(real))
+                continue;
+            seen.add(real);
+            found.push(dir);
         }
         if (depth >= PARENT_DEPTH)
             return;
@@ -3125,6 +3143,18 @@ const GLOBSTAR_RUN = /(?<=^|\/)\*\*(?:\/\*\*)+(?=\/|$)/g;
 function segmentStars(line) {
     return line.split("/").map((seg) => (seg === "**" ? 0 : (seg.match(/\*/g)?.length ?? 0)));
 }
+// `ignore` compiles lazily and throws on a line like `[z-?]`, which would fail the whole check.
+function compiles(line) {
+    try {
+        (0, ignore_1.default)().add(line).ignores("a");
+        // A `!` line is compiled only once something is ignored.
+        (0, ignore_1.default)().add(["*", line]).ignores("a");
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
 function safeIgnoreLines(text) {
     const out = [];
     for (const raw of text.split(/\r?\n/)) {
@@ -3137,7 +3167,9 @@ function safeIgnoreLines(text) {
         const line = raw.replace(GLOBSTAR_RUN, "**");
         const stars = segmentStars(line);
         const globstars = line.split("/").filter((seg) => seg === "**").length;
-        if (Math.max(...stars) <= MAX_STARS_PER_SEGMENT && stars.reduce((a, b) => a + b, globstars) <= MAX_WILDCARDS) {
+        if (Math.max(...stars) <= MAX_STARS_PER_SEGMENT &&
+            stars.reduce((a, b) => a + b, globstars) <= MAX_WILDCARDS &&
+            compiles(line)) {
             out.push(line);
         }
     }

@@ -26,7 +26,7 @@ if (!token) {
   process.exit(1);
 }
 
-const DB = process.env.RANK_DB_PATH ?? "data/rank.db";
+const DB = process.env.RANK_DB_PATH || "data/rank.db";
 const OUT = "data/agents-md-contents.json";
 const cacheArg = process.argv.indexOf("--cache");
 const CACHE = cacheArg > -1 ? process.argv[cacheArg + 1] : undefined;

@@ -40,6 +40,28 @@ export function CheckoutReturn({ paid }: { paid: boolean }) {
   );
 }
 
+/** Back without paying. `full`: every slot has sold since, so there is no form to return to. */
+export function CheckoutNotice({
+  outcome,
+  full,
+  restored,
+}: {
+  outcome: "failed" | "cancelled";
+  full: boolean;
+  restored: boolean;
+}) {
+  return outcome === "failed" ? (
+    <ReturnNotice role="alert">
+      The payment didn&apos;t go through, so nothing was charged.{!full && " Check the form and try again."}
+    </ReturnNotice>
+  ) : (
+    <ReturnNotice role="status">
+      You left checkout, so nothing was charged.
+      {restored && !full && " Your text is still here; choose the logo again."}
+    </ReturnNotice>
+  );
+}
+
 export function PaymentTerms() {
   return (
     <p className="m-0 mt-1.5 text-[12.5px] text-muted">
@@ -48,9 +70,9 @@ export function PaymentTerms() {
         Terms
       </Link>{" "}
       and the{" "}
-      <a href={`${ADVERTISE_PATH}#${REFUNDS_ANCHOR}`} className="prose-link">
+      <Link href={`${ADVERTISE_PATH}#${REFUNDS_ANCHOR}`} prefetch={false} className="prose-link">
         Refund policy
-      </a>
+      </Link>
       .
     </p>
   );

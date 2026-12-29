@@ -85,6 +85,14 @@ function indexDir(dir: string, cache: DirCache): DirIndex | null {
   let index: DirIndex | null = null;
 
   try {
+    // By real path too: a thousand links to one big folder would list it a thousand times.
+    const real = realpathSync.native(dir);
+    const listed = cache.get(real);
+    if (listed) {
+      cache.set(dir, listed);
+      return listed;
+    }
+
     const entries = readdirSync(dir);
     const lower = new Map<string, string>();
 
@@ -99,6 +107,7 @@ function indexDir(dir: string, cache: DirCache): DirIndex | null {
     }
 
     index = { lower, exact: new Set(entries) };
+    cache.set(real, index);
   } catch {}
 
   cache.set(dir, index);

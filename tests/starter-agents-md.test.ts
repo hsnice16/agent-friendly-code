@@ -86,6 +86,9 @@ describe("starterAgentsMd", () => {
       "- A reproducible environment is defined in `.devcontainer/devcontainer.json`.",
     );
     assert.equal(line("flake.nix"), "- A reproducible environment is defined in `flake.nix`.");
+    for (const f of ["GNUmakefile", ".justfile", "Taskfile.dist.yaml", "Rakefile"])
+      assert.equal(line(f), `- Common tasks are targets in \`${f}\`.`);
+    for (const f of ["Cargo.toml", "go.mod", "App.csproj"]) assert.equal(line(f), `- Setup starts from \`${f}\`.`);
   });
 
   it("never states a command", () => {

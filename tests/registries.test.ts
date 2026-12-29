@@ -43,6 +43,20 @@ describe("resolvePackageToRepo", () => {
     assert.equal(slug(await resolvePackageToRepo("npm", "c")), "github/a/c");
   });
 
+  test("npm: the owner/name shorthand, with or without a host", async () => {
+    for (const [url, want] of [
+      ["vercel/next.js", "github/vercel/next.js"],
+      ["github:a/b", "github/a/b"],
+      ["gitlab:a/b", "gitlab/a/b"],
+      ["bitbucket:a/b", "bitbucket/a/b"],
+      ["gist:11081aaa281", null],
+      ["../b", null],
+    ] as const) {
+      serve({ repository: { type: "git", url } });
+      assert.equal(slug(await resolvePackageToRepo("npm", "x")), want, url);
+    }
+  });
+
   test("PyPI: the source link wins over a docs homepage, whatever its key's casing", async () => {
     serve({
       info: {

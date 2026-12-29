@@ -40,7 +40,7 @@ export function keyFacts(): string {
       last &&
       `- Repos are best set up for [${first.model.label}](${APP_URL}${modelPath(first.model.id)}) (average ${first.average.toFixed(1)}) and least for [${last.model.label}](${APP_URL}${modelPath(last.model.id)}) (${last.average.toFixed(1)})`,
     gap &&
-      `- Most-missed check that several agents read: [${gap.label}](${APP_URL}${checkPath(gap.id)}), passed by ${Math.round(gap.rate * 100)}%`,
+      `- Most-missed check that 2+ agents read: [${gap.label}](${APP_URL}${checkPath(gap.id)}), passed by ${Math.round(gap.rate * 100)}%`,
   ]
     .filter(Boolean)
     .join("\n");

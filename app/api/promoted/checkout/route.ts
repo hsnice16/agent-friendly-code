@@ -60,7 +60,8 @@ export async function POST(req: Request) {
     const checkoutUrl = await createCheckout(cfg, {
       productId: cfg.promoteProductId,
       metadata: { promo_id: id },
-      returnUrl: `${back}?promote=done`,
+      // With the repo, so a declined buyer needn't paste it again.
+      returnUrl: `${back}?promote=done&repo=${encodeURIComponent(target.url)}`,
       cancelUrl: `${back}?promote=cancelled&repo=${encodeURIComponent(target.url)}`,
     });
     return reply(200, { checkoutUrl });

@@ -53,7 +53,7 @@ lib/
   sponsors/   paid sponsor slots and repo promotions: Upstash store, Dodo Payments checkout and webhook, input checks
   guides/     /guide/<slug> articles as typed data; `{{stat}}` tokens fill from guides/stats.ts
   version.ts  app and sibling constants (APP_URL, SIBLING_VERSION, install snippets, OG defaults)
-  changelog.ts, roadmap.ts  what /changelog and /roadmap render
+  changelog*.ts, roadmap.ts  what /changelog and /roadmap render
 scripts/      CLI entry points (run with tsx)
 public/       README screenshots (demo/) and the IndexNow key file, which must match scripts/indexnow.ts
 proxy.ts      /language/<spelling> and the retired /language/<x>/agents → canonical hub
@@ -142,7 +142,7 @@ A renamed agent keeps its `id`, URLs and signal ids; put the old name in `FORMER
 ## Security
 
 - Clones are `git clone --depth 1 --single-branch`, no submodules. Nothing from a clone is ever executed or installed.
-- Repo contents are untrusted. The scorer never follows a symlink out of the tree, never descends into a linked folder in its walks, reads only regular files, stops at `MAX_READ_BYTES` (1 MiB), and keeps every pattern linear on a hostile file (`gemini-md.ts` says why); the siblings run it on local trees. The materializer writes a placeholder for any link target outside the tree.
+- Repo contents are untrusted. The scorer never follows a symlink out of the tree, never descends into a linked folder in its walks, lists a folder once however many links reach it, reads only regular files, stops at `MAX_READ_BYTES` (1 MiB), and keeps every pattern linear on a hostile file (`gemini-md.ts` says why); the siblings run it on local trees. The materializer writes a placeholder for any link target outside the tree.
 - `/score/[host]/[owner]/[name]`, its OG card, the badge for a repo off the board and `/api/promoted/checkout` turn visitor input into host API calls and a temp directory. `parseRepoUrl` (`lib/repo-url.ts`, wrapped by `parseLiveTarget` in `lib/live-score/cached.ts`) and `safeAbsolute` (`lib/live-score/materialize.ts`) are the guards; `tests/live-*.test.ts` and `tests/symlink-containment.test.ts` cover them. Never weaken either.
 - Private repos are never scored, live or by CLI, even when the token can read them.
 - `dangerouslySetInnerHTML` appears only in `components/JsonLd.tsx` (server-built JSON-LD, `<` escaped) and `BoardPendingScript.tsx` / `ThemeScript.tsx` (constant strings). Owner-written repo descriptions and topics reach JSON-LD only after `lib/utils/repo-about.ts` sanitises them, and never reach OG images.

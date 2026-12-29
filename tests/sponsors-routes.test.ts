@@ -179,6 +179,7 @@ describe("sponsor flow, end to end", () => {
     const body = call?.body as Record<string, unknown> & { metadata: { sponsor_id: string } };
     assert.deepEqual(body.product_cart, [{ product_id: "pdt_test", quantity: 1 }]);
     assert.match(String(body.return_url), /\/advertise\?checkout=done&slot=1$/);
+    assert.equal(body.session_expires_in_minutes, 20, "the checkout closes with the hold");
 
     const id = body.metadata.sponsor_id;
     assert.equal(

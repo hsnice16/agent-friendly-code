@@ -44,13 +44,21 @@ async function call<T>(cfg: DodoConfig, method: string, path: string, body?: unk
 
 export async function createCheckout(
   cfg: DodoConfig,
-  opts: { productId: string; metadata: Record<string, string | number>; returnUrl: string; cancelUrl: string },
+  opts: {
+    productId: string;
+    metadata: Record<string, string | number>;
+    returnUrl: string;
+    cancelUrl: string;
+    /** Dodo allows 15 to 1440, and defaults to a day. */
+    expiresInMinutes?: number;
+  },
 ): Promise<string> {
   const session = await call<{ checkout_url: string | null }>(cfg, "POST", "/checkouts", {
     product_cart: [{ product_id: opts.productId, quantity: 1 }],
     return_url: opts.returnUrl,
     cancel_url: opts.cancelUrl,
     metadata: opts.metadata,
+    session_expires_in_minutes: opts.expiresInMinutes,
     // The page states the price in US dollars, and the webhook refunds any other currency.
     billing_currency: "USD",
     feature_flags: { allow_discount_code: false, allow_currency_selection: false },

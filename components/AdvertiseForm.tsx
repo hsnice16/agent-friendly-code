@@ -10,10 +10,9 @@ import { type FieldErrors, logoBytesError, logoError, validateFields } from "@/l
 import { useMounted } from "@/lib/use-mounted";
 import { usePageRestored } from "@/lib/use-page-restored";
 
-import { CheckoutReturn, PayButton, SlotsFull, SlotsUnavailable } from "./AdvertiseNotices";
+import { CheckoutNotice, CheckoutReturn, PayButton, SlotsFull, SlotsUnavailable } from "./AdvertiseNotices";
 import { Field, Required } from "./FormField";
 import { LogoField } from "./LogoField";
-import { ReturnNotice } from "./ReturnNotice";
 import { SlotPicker } from "./SlotPicker";
 import { SponsorPreview } from "./SponsorPreview";
 
@@ -122,7 +121,11 @@ export function AdvertiseForm({ open }: { open: boolean }) {
   const ready = open && Object.keys(fieldErrors).length === 0 && !sending;
   // Shown once a field has been left, or the server disagreed; never on an untouched form.
   const shown = (k: keyof FieldErrors) => serverErrors[k] ?? (touched[k] ? fieldErrors[k] : undefined);
-  const leave = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
+  const leave = (k: string) => () => {
+    setTouched((t) => ({ ...t, [k]: true }));
+    // Not only on submit: the Terms link under the button leaves the page.
+    if (name || tagline || url) saveDraft({ name, tagline, url });
+  };
   // A server error is about the value that was sent; once edited, the client checks take over.
   const edited = (k: keyof FieldErrors) => setServerErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
   const invalid = (k: keyof FieldErrors, id: string) =>
@@ -167,7 +170,18 @@ export function AdvertiseForm({ open }: { open: boolean }) {
     setStatus("idle");
   }
 
-  if (slots && !slots.some((s) => s.open)) return <SlotsFull />;
+  const full = slots !== null && !slots.some((s) => s.open);
+  const notice = (status === "failed" || status === "cancelled") && (
+    <CheckoutNotice outcome={status} full={full} restored={restored} />
+  );
+
+  if (full)
+    return (
+      <div className="grid gap-4">
+        {notice}
+        <SlotsFull />
+      </div>
+    );
 
   return (
     <form
@@ -181,16 +195,7 @@ export function AdvertiseForm({ open }: { open: boolean }) {
       noValidate
     >
       <div className="grid max-w-[440px] gap-4">
-        {status === "failed" && (
-          <ReturnNotice role="alert">
-            The payment didn&apos;t go through, so nothing was charged. Check the form and try again.
-          </ReturnNotice>
-        )}
-        {status === "cancelled" && (
-          <ReturnNotice role="status">
-            You left checkout, so nothing was charged.{restored && " Your text is still here; choose the logo again."}
-          </ReturnNotice>
-        )}
+        {notice}
         <p className="m-0 text-[12.5px] text-muted">
           All fields are required <Required />.
           {restored && status !== "cancelled" && !logo && " We kept your text; choose the logo again."}

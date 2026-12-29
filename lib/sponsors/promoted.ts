@@ -126,11 +126,12 @@ export async function activatePromotion(pendingId: string, paymentId: string): P
     if (earlier && earlier.paymentId !== paymentId) return "unknown";
     await withRepoLock(repoKey(pending), paymentId, async () => {
       const now = Date.now();
+      const runs = await runsOf(pending);
+      // Left by a save that failed part-way. It keeps its dates: a run bought since is queued behind them.
+      const own = runs.find((r) => r.id === pending.id);
       // A repo already showing gets its days after the current run, not alongside it.
-      // Not this checkout's own record, left by an attempt that failed part-way: it would double the days.
-      const others = (await runsOf(pending)).filter((r) => r.id !== pending.id);
-      const start = Math.max(now, ...others.map(endOf));
-      await saveRun({ ...pending, paymentId, since: new Date(now).toISOString() }, start + RUN_MS);
+      const end = own ? endOf(own) : Math.max(now, ...runs.map(endOf)) + RUN_MS;
+      await saveRun({ ...pending, paymentId, since: new Date(now).toISOString() }, end);
     });
     await kv.del(pendingKey(pending.id));
     return "live";

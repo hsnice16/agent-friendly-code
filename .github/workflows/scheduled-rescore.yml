@@ -20,7 +20,7 @@ jobs:
   # its token is read-only; only publish can push.
   rescore:
     runs-on: ubuntu-latest
-    # Above SEED_DEADLINE_MINUTES by one 10-minute clone and the later steps: a
+    # Above SEED_DEADLINE_MINUTES by one 12-minute seed and the later steps: a
     # killed run throws away every score it had made.
     timeout-minutes: 100
     permissions:

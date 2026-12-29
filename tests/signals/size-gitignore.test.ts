@@ -12,6 +12,10 @@ const HOSTILE_PATHS = Array.from({ length: 10000 }, (_, i) =>
 );
 
 describe("safeIgnoreLines", () => {
+  test("drops a line `ignore` can't compile, which would throw for the whole check", () => {
+    assert.deepEqual(safeIgnoreLines("[z-?]\n!a\\\\)\ndist/\n!keep.me"), ["dist/", "!keep.me"]);
+  });
+
   test("hostile lines no longer stall 10,000 path checks", () => {
     const hostile = [
       "**/**/**/**/**/**/**/**/**/x",

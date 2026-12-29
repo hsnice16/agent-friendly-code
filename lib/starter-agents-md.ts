@@ -11,7 +11,10 @@ import { INVISIBLE } from "./utils/repo-about";
 
 type Repo = { owner: string; name: string; language: string | null; description?: string | null };
 
-const TASK_RUNNERS = new Set(["makefile", "justfile", "taskfile.yml"]);
+const TASK_RUNNER =
+  /^(?:(?:gnu|bsd)?makefile|\.?justfile|taskfile(?:\.dist)?\.ya?ml|rakefile(?:\.rb)?|makefile\.toml)$/;
+const ENVIRONMENT =
+  /devcontainer|dockerfile|containerfile|compose|\.nix$|devbox|vagrantfile|gitpod|environment\.json|blueprint|\.lock$|pixi|mise|tool-versions/;
 const WRAPPERS = new Set(["gradlew", "mvnw"]);
 const TEST_ENVS = new Set(["tox.ini", "noxfile.py"]);
 
@@ -20,11 +23,12 @@ const TEST_ENVS = new Set(["tox.ini", "noxfile.py"]);
 function devEnvLine(p: string): string {
   const file = p.toLowerCase();
   if (file === "package.json") return "Project tasks are the `scripts` in `package.json`.";
-  if (TASK_RUNNERS.has(file)) return `Common tasks are targets in \`${p}\`.`;
+  if (TASK_RUNNER.test(file)) return `Common tasks are targets in \`${p}\`.`;
   if (WRAPPERS.has(file)) return `Use the \`./${p}\` wrapper, not a system install.`;
   if (TEST_ENVS.has(file)) return `Test environments are defined in \`${p}\`.`;
   if (file === "bin/setup") return `Setup is scripted in \`${p}\`.`;
-  return `A reproducible environment is defined in \`${p}\`.`;
+  if (ENVIRONMENT.test(file)) return `A reproducible environment is defined in \`${p}\`.`;
+  return `Setup starts from \`${p}\`.`;
 }
 
 // Paths only: the checks record where a file is, never what it runs, so every

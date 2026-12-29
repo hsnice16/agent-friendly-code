@@ -151,4 +151,25 @@ describe("walks stay bounded on a hostile tree", () => {
     const large = time(5000);
     assert.ok(large < 30 * small, `${large.toFixed(0)}ms vs ${small.toFixed(0)}ms`);
   });
+
+  // Listed once per link, 1,000 links to 1,000 folders took over a minute.
+  it("reads a folder once, however many links point at it", () => {
+    const time = (links: number) => {
+      const dir = repo();
+      for (let i = 0; i < links; i++) {
+        mkdirSync(join(dir, ".agents", "skills", `s${i}`), { recursive: true });
+        mkdirSync(join(dir, "big", `d${i}`), { recursive: true });
+        mkdirSync(join(dir, `p${i}`, ".agents"), { recursive: true });
+        symlinkSync("../../.agents/skills", join(dir, `p${i}`, ".agents", "skills"));
+        symlinkSync("../../big", join(dir, ".agents", "skills", `l${i}`));
+      }
+      const start = performance.now();
+      assert.equal(signal(dir, "agent_skills")?.pass, 0);
+      return performance.now() - start;
+    };
+
+    const small = time(40);
+    const large = time(400);
+    assert.ok(large < 30 * small, `${large.toFixed(0)}ms vs ${small.toFixed(0)}ms`);
+  });
 });

@@ -12,9 +12,16 @@ export function GoogleAnalytics() {
   // The host check runs in the browser: the same prerendered page is also served by
   // `next start`, previews and local copies, and their visits are not traffic.
   // Consent defaults must be queued before 'config', or the first page view goes out unconsented.
+  // Dodo adds the buyer's email to the checkout return URL. The forms clean it too, but nothing
+  // makes them run before gtag reads the page's address.
   return (
     <Script id="ga-init" strategy="afterInteractive">{`
       if (location.host === ${js(APP_HOST)}) {
+        var here = new URL(location.href);
+        if (here.searchParams.has('email')) {
+          here.searchParams.delete('email');
+          history.replaceState(history.state, '', here.href);
+        }
         window.dataLayer = window.dataLayer || [];
         window.gtag = function gtag(){dataLayer.push(arguments);};
         gtag('consent', 'default', {

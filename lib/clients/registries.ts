@@ -1,5 +1,5 @@
-import { USER_AGENT } from "../constants/hosts";
-import { type ParsedRepo, parseRepoUrl } from "../repo-url";
+import { HOST_DOMAINS, USER_AGENT } from "../constants/hosts";
+import { type ParsedRepo, parseRepoUrl, type RepoHost } from "../repo-url";
 import { obj, str } from "../utils/json";
 
 export type Registry = "npm" | "pypi" | "cargo";
@@ -24,11 +24,19 @@ export function normalizeToRepoUrl(raw: unknown): ParsedRepo | null {
   const cleaned = raw
     .trim()
     .replace(/^git\+/, "")
-    .replace(/^git:\/\//, "https://")
-    .replace(/^ssh:\/\/git@/, "https://")
-    .replace(/^git@([^:/]+):/, "https://$1/");
+    .replace(/^git:\/\//, "https://");
 
   return parseRepoUrl(cleaned);
+}
+
+// npm serves the `owner/name` shorthand as published; with no host named it means GitHub.
+const NPM_SHORTHAND = /^(?:(github|gitlab|bitbucket):)?([\w.-]+\/[\w.-]+)$/;
+
+function npmRepo(raw: unknown): ParsedRepo | null {
+  const short = typeof raw === "string" ? NPM_SHORTHAND.exec(raw.trim()) : null;
+  if (!short) return normalizeToRepoUrl(raw);
+  const host = (short[1] ?? "github") as RepoHost;
+  return parseRepoUrl(`https://${HOST_DOMAINS[host]}/${short[2]}`);
 }
 
 function pypiRepo(info: Record<string, unknown>): ParsedRepo | null {
@@ -65,7 +73,7 @@ export async function resolvePackageToRepo(
     if (registry === "npm") {
       // The latest version's manifest: the full document carries every version and can run to megabytes.
       const j = await getJson(`https://registry.npmjs.org/${pkg}/latest`);
-      return normalizeToRepoUrl(str(j.repository) ?? obj(j.repository).url);
+      return npmRepo(str(j.repository) ?? obj(j.repository).url);
     }
 
     if (registry === "pypi") {

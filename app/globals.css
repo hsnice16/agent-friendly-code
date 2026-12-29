@@ -461,7 +461,7 @@
   gap: calc(var(--spacing) * 2);
 
   @media (width < 40rem) {
-    /* The offsetParent BoardAgentPills measures the active pill against. */
+    /* The offsetParent centerPill measures against. */
     position: relative;
     flex-wrap: nowrap;
     overflow-x: auto;

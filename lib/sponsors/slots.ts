@@ -155,7 +155,10 @@ export async function checkoutAllowed(visitor: string, site: string | null = nul
  * show them. The daily count stands, so retrying a held slot still runs out.
  */
 export async function refundAttempt(visitor: string): Promise<void> {
-  await sponsorKv().decr(hourKey(visitor));
+  const kv = sponsorKv();
+  await kv.decr(hourKey(visitor));
+  // DECR recreates a key that expired meanwhile, with no expiry.
+  await kv.expire(hourKey(visitor), 60 * 60);
 }
 
 /** Frees a hold whose checkout never opened. */
