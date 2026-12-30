@@ -1,4 +1,5 @@
 import type { RepoRow } from "@/lib/types/db";
+import { formatDate } from "@/lib/utils/format";
 import { type RepoAboutData, repoAbout } from "@/lib/utils/repo-about";
 
 import { type HeroProps, RepoHeroView } from "./RepoHeroView";
@@ -8,7 +9,7 @@ export function RepoHero({
   repo,
   about,
   ...rest
-}: Omit<HeroProps, "repo" | "about"> & {
+}: Omit<HeroProps, "repo" | "about" | "scored"> & {
   repo: RepoRow;
   /** Parsed from `repo` when not passed; the repo page passes the copy it already has. */
   about?: RepoAboutData;
@@ -21,11 +22,15 @@ export function RepoHero({
     stars: repo.stars,
     language: repo.language,
     default_branch: repo.default_branch,
-    last_scored_at: repo.last_scored_at,
     overall_score: repo.overall_score,
     previous_overall_score: repo.previous_overall_score,
     badge_embedded: repo.badge_embedded,
   };
 
-  return <RepoHeroView repo={hero} about={about ?? repoAbout(repo)} {...rest} />;
+  const at = repo.last_scored_at;
+  const scored = at
+    ? { iso: new Date(at * 1000).toISOString(), date: formatDate(at), time: formatDate(at, { time: true }) }
+    : null;
+
+  return <RepoHeroView repo={hero} scored={scored} about={about ?? repoAbout(repo)} {...rest} />;
 }

@@ -6,7 +6,6 @@ import { FaqSection } from "@/components/FaqSection";
 import { GeneratorCallout } from "@/components/GeneratorCallout";
 import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
-import { LINK } from "@/components/link-class";
 import { PAGE_LEAD, PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
 import { PROSE } from "@/components/prose-class";
@@ -152,7 +151,7 @@ export default async function AgentsMdVsClaudeMdPage({ params }: { params: Promi
         <PanelHeading>Which agents read AGENTS.md and which read CLAUDE.md?</PanelHeading>
         <ReadsTableView rows={rows} />
         <p className={`${PROSE} mt-3 text-[13px]`}>
-          <IntentLink href="/agents" className={LINK}>
+          <IntentLink href="/agents" className="prose-link">
             Every file each agent reads
           </IntentLink>
           , with links to their docs.

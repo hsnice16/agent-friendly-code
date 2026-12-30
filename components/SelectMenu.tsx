@@ -16,7 +16,6 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-// Keeps an opened menu this far inside the viewport's edge.
 const EDGE_PX = 8;
 
 // The ARIA listbox pattern: focus moves to the list, and aria-activedescendant

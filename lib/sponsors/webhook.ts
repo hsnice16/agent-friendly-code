@@ -2,20 +2,29 @@ import type { DodoEvent } from "./dodo";
 import { activatePromotion, endPromotion, isPromotionActivated } from "./promoted";
 import { activate, end, isActivated, markRefunded, wasRefunded } from "./slots";
 
-/** What the route must still do with Dodo after the store is updated. */
-export type FollowUp = "none" | "refund";
+/**
+ * What the route must still do. `review`: money came in that our checkout didn't start, so a person decides.
+ */
+export type FollowUp = "none" | "refund" | "review";
 
 /**
  * Did this payment buy the product its booking is for? Metadata alone can't say:
  * a static payment link for a cheaper product can carry any booking's id.
  */
-export type PaidFor = (paymentId: string, kind: "sponsor" | "promote") => Promise<boolean>;
+type PaidFor = (paymentId: string, kind: "sponsor" | "promote") => Promise<boolean>;
+
+export type PaymentChecks = {
+  paidFor: PaidFor;
+  fullyRefunded: (paymentId: string) => Promise<boolean>;
+  /** Did our checkout issue this booking id? */
+  issued: (bookingId: string, signature: unknown) => boolean;
+};
 
 /**
  * Safe to run twice for one event: Dodo retries. `refund` means the buyer paid
  * but nothing could be shown, so the payment must go back.
  */
-export async function handlePaymentEvent(event: DodoEvent, paidFor: PaidFor): Promise<FollowUp> {
+export async function handlePaymentEvent(event: DodoEvent, checks: PaymentChecks): Promise<FollowUp> {
   const paymentId = event.data?.payment_id;
   // Signed, but it still ends up in store keys and a Dodo URL path.
   if (!paymentId || !/^pay_[A-Za-z0-9]{1,64}$/.test(paymentId)) return "none";
@@ -23,6 +32,8 @@ export async function handlePaymentEvent(event: DodoEvent, paidFor: PaidFor): Pr
   const meta = event.data?.metadata;
   const sponsorId = typeof meta?.sponsor_id === "string" ? meta.sponsor_id : undefined;
   const promoId = typeof meta?.promo_id === "string" ? meta.promo_id : undefined;
+  const bookingId = promoId ?? sponsorId;
+  const giveBack = (): FollowUp => (bookingId && checks.issued(bookingId, meta?.booking_sig) ? "refund" : "review");
   const takeDown = async () => {
     await end(paymentId, sponsorId);
     await endPromotion(paymentId, promoId);
@@ -38,17 +49,20 @@ export async function handlePaymentEvent(event: DodoEvent, paidFor: PaidFor): Pr
       }
       if (promoId) {
         if (await isPromotionActivated(paymentId)) return "none";
-        if (!(await paidFor(paymentId, "promote"))) return "refund";
-        if ((await activatePromotion(promoId, paymentId)) !== "live") return "refund";
+        if (!(await checks.paidFor(paymentId, "promote"))) return giveBack();
+        if ((await activatePromotion(promoId, paymentId)) !== "live") return giveBack();
         // A refund that landed mid-activation found nothing to end.
         if (await wasRefunded(paymentId)) await takeDown();
         return "none";
       }
       if (await isActivated(paymentId)) return "none";
-      // Not one of ours: another product on the same Dodo account.
-      if (!sponsorId) return "none";
-      if (!(await paidFor(paymentId, "sponsor"))) return "refund";
-      if ((await activate(sponsorId, { paymentId })) !== "live") return "refund";
+      if (!sponsorId) {
+        // Our product through its bare payment link, or another product on the same Dodo account.
+        const ours = (await checks.paidFor(paymentId, "sponsor")) || (await checks.paidFor(paymentId, "promote"));
+        return ours ? "review" : "none";
+      }
+      if (!(await checks.paidFor(paymentId, "sponsor"))) return giveBack();
+      if ((await activate(sponsorId, { paymentId })) !== "live") return giveBack();
       if (await wasRefunded(paymentId)) await takeDown();
       return "none";
     }
@@ -59,7 +73,9 @@ export async function handlePaymentEvent(event: DodoEvent, paidFor: PaidFor): Pr
     case "dispute.accepted":
     case "dispute.lost":
       // Part of the price back is goodwill; the buyer still paid for the slot.
-      if (event.type === "refund.succeeded" && event.data?.is_partial) return "none";
+      if (event.type === "refund.succeeded" && event.data?.is_partial && !(await checks.fullyRefunded(paymentId))) {
+        return "none";
+      }
       // Webhooks arrive in any order: the mark stops a later payment.succeeded from showing it.
       await markRefunded(paymentId);
       await takeDown();

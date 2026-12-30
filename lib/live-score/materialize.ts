@@ -10,6 +10,7 @@ import {
   blobUrl,
   hostToken,
   listTree,
+  MAX_FOLDERS,
   rawUrl,
   requestHeaders,
   TooLargeError,
@@ -191,6 +192,8 @@ export async function materialize(
   const headers = requestHeaders(host, token);
   const entries = await listTree(host, owner, name, ref, token, deadline);
 
+  if (tooManyFolders(entries)) throw new TooLargeError(host);
+
   mkdirSync(dest, { recursive: true });
   onDisk++;
   try {
@@ -200,6 +203,20 @@ export async function materialize(
   } finally {
     onDisk--;
   }
+}
+
+/** Counts parents too: Bitbucket lists only so deep, and a file's path creates every folder above it. */
+function tooManyFolders(entries: TreeEntry[]): boolean {
+  const folders = new Set<string>();
+  for (const { kind, path } of entries) {
+    let dir = kind === "dir" ? path : path.slice(0, Math.max(0, path.lastIndexOf("/")));
+    while (dir && !folders.has(dir)) {
+      folders.add(dir);
+      if (folders.size > MAX_FOLDERS) return true;
+      dir = dir.slice(0, Math.max(0, dir.lastIndexOf("/")));
+    }
+  }
+  return false;
 }
 
 // Trees sharing this instance's disk.

@@ -11,6 +11,7 @@ type PromoteTarget = Omit<PendingPromotion, "id">;
 
 /** `latestLiveScore`; passed in so tests needn't clone. */
 type LiveScorer = (parsed: ParsedRepo) => Promise<{
+  fullName?: string;
   overall: number;
   stars: number | null;
   description: string | null;
@@ -57,15 +58,19 @@ export async function promoteTarget(url: string, live: LiveScorer): Promise<Prom
   try {
     const score = await live(parsed);
     if (!score) return { error: "That repo is private or doesn't exist." };
+    // Under a former name the same repo would miss its board row, and could show twice.
+    const current = (score.fullName && parseRepoUrl(`https://github.com/${score.fullName}`)) || parsed;
+    const renamed = boardTarget(host, current.owner, current.name);
+    if (renamed) return renamed;
     const models = Object.fromEntries(score.modelScores.map((m) => [m.modelId, m.score]));
     return {
       host,
-      owner,
-      name,
+      owner: current.owner,
+      name: current.name,
       stars: score.stars,
       description: score.description,
-      url: parsed.canonicalUrl,
-      path: liveScorePath(parsed),
+      url: current.canonicalUrl,
+      path: liveScorePath(current),
       scores: { overall: score.overall, models },
       ranks: {},
     };

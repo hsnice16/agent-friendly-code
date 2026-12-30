@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { latestLiveScore } from "@/lib/live-score/cached";
 import { parseRepoUrl } from "@/lib/repo-url";
 import { PROMOTE_PATH, URL_MAX } from "@/lib/sponsors/config";
-import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
+import { createCheckout, dodoConfig, signBooking } from "@/lib/sponsors/dodo";
 import { promoteTarget } from "@/lib/sponsors/promote-target";
 import { savePending } from "@/lib/sponsors/promoted";
 import { noStoreJson, parseForm, readBody, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     await savePending({ id, ...target });
     const checkoutUrl = await createCheckout(cfg, {
       productId: cfg.promoteProductId,
-      metadata: { promo_id: id },
+      metadata: { promo_id: id, booking_sig: signBooking(cfg.webhookSecret, id) },
       // With the repo, so a declined buyer needn't paste it again.
       returnUrl: `${back}?promote=done&repo=${encodeURIComponent(target.url)}`,
       cancelUrl: `${back}?promote=cancelled&repo=${encodeURIComponent(target.url)}`,

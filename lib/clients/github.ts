@@ -24,6 +24,8 @@ async function fetchGitLabLanguage(
 }
 
 type RepoMeta = {
+  /** GitHub only: the current owner/name, which a renamed repo's old address still answers for. */
+  fullName?: string;
   stars?: number;
   defaultBranch?: string;
   language?: string | null;
@@ -56,6 +58,7 @@ export async function fetchRepoMetaOrPrivate(parsed: ParsedRepo): Promise<RepoMe
       const j = obj(await res.json());
       if (j.private === true || (j.visibility && j.visibility !== "public")) return "private";
       return {
+        fullName: str(j.full_name),
         stars: num(j.stargazers_count),
         language: canonicalLanguage(str(j.language)),
         defaultBranch: str(j.default_branch),

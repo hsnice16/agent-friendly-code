@@ -233,7 +233,7 @@ export default async function LanguageExamplesPage({ params }: { params: Params 
             <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[14px] text-ink-dim">
               {others.map((l) => (
                 <li key={l.slug}>
-                  <IntentLink href={languageExamplesPath(l.slug)} className={LINK}>
+                  <IntentLink href={languageExamplesPath(l.slug)} className="prose-link">
                     {l.label}
                   </IntentLink>{" "}
                   <span className="tabular-nums text-muted">({l.rows.length})</span>

@@ -56,7 +56,7 @@ function signalDiffs(clone: ReturnType<typeof scoreRepo>, live: ReturnType<typeo
       s.matchedPath !== t.matchedPath ||
       JSON.stringify(s.byModel ?? {}) !== JSON.stringify(t.byModel ?? {})
     ) {
-      lines.push(`    ${s.id}: clone=${s.pass} "${s.detail}" | live=${t.pass} "${t.detail}"`);
+      lines.push(`    ${s.id}: clone=${s.pass} "${s.detail}" | live=${t.pass} "${t.detail}"`.replace(/\p{Cc}/gu, "?"));
     }
   }
 

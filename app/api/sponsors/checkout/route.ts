@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ADVERTISE_PATH, HOLD_SECONDS, LOGO_MAX_BYTES } from "@/lib/sponsors/config";
-import { createCheckout, dodoConfig } from "@/lib/sponsors/dodo";
+import { createCheckout, dodoConfig, signBooking } from "@/lib/sponsors/dodo";
 import { noStoreJson, parseForm, readBody, sameOrigin, siteKey, visitorKey } from "@/lib/sponsors/request";
 import {
   checkoutAllowed,
@@ -103,7 +103,11 @@ export async function POST(req: Request) {
   try {
     const checkoutUrl = await createCheckout(cfg, {
       productId: cfg.productId,
-      metadata: { sponsor_id: pending.id, slot: pending.slot },
+      metadata: {
+        sponsor_id: pending.id,
+        slot: pending.slot,
+        booking_sig: signBooking(cfg.webhookSecret, pending.id),
+      },
       returnUrl: `${origin}${ADVERTISE_PATH}?checkout=done&slot=${pending.slot}`,
       // Carries the booking, so a buyer who backs out can retry their slot at once.
       cancelUrl: `${origin}${ADVERTISE_PATH}?slot=${pending.slot}&hold=${pending.id}`,

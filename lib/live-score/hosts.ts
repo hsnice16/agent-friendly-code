@@ -34,6 +34,10 @@ const BITBUCKET_MAX_DEPTH = 10;
 // which paginates at 100 entries per call.
 export const MAX_ENTRIES = 200_000;
 
+// Each folder costs far more than a file to create, scan and delete, all synchronous, so no
+// deadline can interrupt it. Above the most folders seen in a real repo (elastic/kibana, ~32k).
+export const MAX_FOLDERS = 45_000;
+
 export class TooLargeError extends Error {
   constructor(host: RepoHost) {
     super(`Repository is too large to score on demand (${host})`);

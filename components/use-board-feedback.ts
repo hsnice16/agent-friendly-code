@@ -3,6 +3,8 @@
 import {
   type MouseEvent as ReactMouseEvent,
   type RefObject,
+  startTransition,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -16,6 +18,26 @@ import { isBoardPath, isPlainClick, readBoardLocation, writeBoardLocation } from
 import type { ModelId } from "@/lib/scoring/weights";
 import { boardBasePath } from "@/lib/utils/leaderboard-href";
 import type { FilterChange } from "./BoardFilters";
+
+/**
+ * The board's query, and the last one asked for. `query` lags `asked` while a transition
+ * renders, so a change built on `query` would undo the one just before it.
+ */
+export function useBoardQuery(initial: BoardQuery) {
+  const [query, set] = useState(initial);
+  const asked = useRef(initial);
+  const setQuery = useCallback((next: BoardQuery) => {
+    asked.current = next;
+    set(next);
+  }, []);
+  // In a transition, so the control answers before the rows re-render, and a
+  // keystroke that lands first drops the render for the one before it.
+  const showQuery = useCallback((next: BoardQuery) => {
+    asked.current = next;
+    startTransition(() => set(next));
+  }, []);
+  return { query, asked, setQuery, showQuery };
+}
 
 // Long enough to skip the keystrokes of one word; GA, screen readers and the
 // address bar only hear about the query someone settled on.

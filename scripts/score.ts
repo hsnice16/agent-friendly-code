@@ -126,7 +126,8 @@ async function scoreCommand(target: string): Promise<void> {
   console.log("\nSignals:");
   for (const s of result.signals) {
     const mark = s.pass >= 1 ? "✔" : s.pass > 0 ? "~" : "✗";
-    console.log(`  ${mark} ${s.label.padEnd(28)} ${s.detail}`);
+    // A file name can hold a newline, and CI reads a line starting "::" as a command.
+    console.log(`  ${mark} ${s.label.padEnd(28)} ${s.detail.replace(/\p{Cc}/gu, "?")}`);
   }
 
   console.log(

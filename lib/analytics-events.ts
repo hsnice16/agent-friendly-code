@@ -36,6 +36,9 @@ export type AnalyticsEvent =
   // `house`: our own repo, filling the spot while none is sold.
   | { name: "promoted_impression"; repo: string; house: boolean }
   | { name: "promoted_click"; repo: string; house: boolean }
+  // GA's automatic outbound `click` can't tell these from the repo's normal row, or from search visitors.
+  | { name: "promoted_open_click"; repo: string; house: boolean }
+  | { name: "promoted_host_click"; repo: string; house: boolean }
   | { name: "promote_checkout" }
   | { name: "theme_switch"; to: "light" | "dark" }
   | { name: "promote_nudge_click"; page: "repo" | "live_score" | "board"; at: "hero" | "card" | "intro" | "tag" }

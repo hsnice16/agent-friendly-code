@@ -43,6 +43,20 @@ describe("resolvePackageToRepo", () => {
     assert.equal(slug(await resolvePackageToRepo("npm", "c")), "github/a/c");
   });
 
+  test("a runaway answer is unavailable, not read whole", async () => {
+    let sent = 0;
+    const chunk = new Uint8Array(1024 * 1024).fill(32);
+    const body = new ReadableStream({
+      pull(c) {
+        c.enqueue(chunk);
+        if (++sent > 100) c.close();
+      },
+    });
+    globalThis.fetch = (async () => new Response(body)) as unknown as typeof fetch;
+    assert.equal(await resolvePackageToRepo("npm", "huge"), "unavailable");
+    assert.ok(sent < 30, `read ${sent} MB`);
+  });
+
   test("npm: the owner/name shorthand, with or without a host", async () => {
     for (const [url, want] of [
       ["vercel/next.js", "github/vercel/next.js"],

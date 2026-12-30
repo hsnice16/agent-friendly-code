@@ -5,7 +5,8 @@ import { describe, it } from "node:test";
 
 import { GUIDE_NOTES, GUIDES } from "../lib/guides";
 import { getAgentBoard } from "../lib/guides/agent-board";
-import { fillStats, getGuideStats, statKeys } from "../lib/guides/stats";
+import { statKeys } from "../lib/guides/modified";
+import { fillStats, getGuideStats } from "../lib/guides/stats";
 import type { Guide } from "../lib/guides/types";
 import { MODELS } from "../lib/scoring/weights";
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH, pageTitle } from "../lib/utils/page-title";

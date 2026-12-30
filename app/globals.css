@@ -939,6 +939,11 @@
   line-height: 1.25;
   color: var(--color-ink);
 
+  /* iOS zooms the page into a focused field under 16px, and leaves it zoomed. */
+  @media (width < 40rem) {
+    font-size: 16px;
+  }
+
   &::placeholder {
     color: var(--color-muted);
   }
@@ -1084,7 +1089,6 @@
     cursor: pointer;
   }
 
-  /* tabular-nums text-muted */
   & > tr > td:nth-child(1) {
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal,) var(--tw-slashed-zero,) var(--tw-numeric-figure,) var(--tw-numeric-spacing,)
@@ -1092,14 +1096,12 @@
     color: var(--color-muted);
   }
 
-  /* font-medium [overflow-wrap:anywhere] */
   & > tr > td:nth-child(2) > .cover-link {
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
     overflow-wrap: anywhere;
   }
 
-  /* whitespace-nowrap text-right tabular-nums text-ink-dim wide-only */
   & > tr > td:nth-child(3) {
     white-space: nowrap;
     text-align: right;
@@ -1113,7 +1115,6 @@
     text-align: right;
   }
 
-  /* relative inline-flex items-center gap-1 whitespace-nowrap, and an icon-out at 14px */
   & > tr > td:nth-child(5) > a {
     position: relative;
     display: inline-flex;
@@ -1157,13 +1158,11 @@
     color: var(--color-ink-dim);
   }
 
-  /* whitespace-nowrap text-ink-dim wide-only */
   & tbody td:nth-child(5):not(:last-child) {
     white-space: nowrap;
     color: var(--color-ink-dim);
   }
 
-  /* text-right wide-only */
   & tbody td:last-child {
     text-align: right;
   }
@@ -1188,7 +1187,6 @@
 /* ContributeTableView's table: `with-language` when the optional third column
    shows, which moves the ones after it along. */
 @utility contribute-cells {
-  /* text-right tabular-nums text-muted */
   & tbody td:nth-child(1) {
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -1200,7 +1198,7 @@
     overflow-wrap: break-word;
   }
 
-  /* Language and AI policy: whitespace-nowrap text-ink-dim */
+  /* Language and AI policy */
   &.with-language tbody td:is(:nth-child(3), :nth-child(9)),
   &:not(.with-language) tbody td:nth-child(8) {
     white-space: nowrap;
@@ -1216,13 +1214,13 @@
     color: var(--color-ink-dim);
   }
 
-  /* Score: text-right */
+  /* Score */
   &.with-language tbody td:nth-child(5),
   &:not(.with-language) tbody td:nth-child(4) {
     text-align: right;
   }
 
-  /* The marks: text-center, a tick in font-bold */
+  /* The marks */
   &.with-language tbody td:is(:nth-child(6), :nth-child(7), :nth-child(8)),
   &:not(.with-language) tbody td:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
     text-align: center;
@@ -1238,7 +1236,6 @@
     }
   }
 
-  /* wide-only */
   @media (width < 40rem) {
     &.with-language tbody td:is(:nth-child(3), :nth-child(4), :nth-child(n + 7)),
     &:not(.with-language) tbody td:is(:nth-child(3), :nth-child(n + 6)) {
@@ -1451,7 +1448,9 @@ input,
 select,
 textarea,
 .link-row,
+.link-target,
 .tile,
+[data-board-rows] td,
 .data-table td,
 .data-table tbody th {
   transition:

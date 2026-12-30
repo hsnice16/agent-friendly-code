@@ -7,6 +7,7 @@ import { POST as checkout } from "../app/api/sponsors/checkout/route";
 import { GET as logoRoute } from "../app/api/sponsors/logo/[id]/route";
 import { GET as cachedList } from "../app/api/sponsors/route";
 import { POST as webhook } from "../app/api/sponsors/webhook/route";
+import { signBooking } from "../lib/sponsors/dodo";
 import { resetMemoryKv, sponsorKv } from "../lib/sponsors/kv";
 import type { PublicSlot } from "../lib/sponsors/slots";
 import { cacheStore } from "./_next-cache";
@@ -38,6 +39,7 @@ let paidCurrency = "USD";
 let paidCents = 2000;
 let paidProduct = "pdt_test";
 let paidAt = "";
+let refundStatus: string | null = null;
 /** Per payment lookup, in order: how long Dodo takes to answer. */
 let lookupDelays: number[] = [];
 let dodoCalls: { method: string; url: string; body: unknown }[] = [];
@@ -51,6 +53,7 @@ beforeEach(() => {
   paidCents = 2000;
   paidAt = new Date().toISOString();
   refundsFail = false;
+  refundStatus = null;
   lookupDelays = [];
   process.env.DODO_PAYMENTS_API_KEY = "dodo_test_x";
   process.env.DODO_SPONSOR_PRODUCT_ID = "pdt_test";
@@ -75,6 +78,7 @@ beforeEach(() => {
         currency: paidCurrency,
         total_amount: paidCents,
         created_at: paidAt,
+        refund_status: refundStatus,
       });
     }
     return Response.json({});
@@ -112,12 +116,16 @@ function signed(event: unknown, at = Date.now()) {
   });
 }
 
-function dodoEvent(type: string, data: Record<string, unknown>) {
+function dodoEvent(type: string, data: Record<string, unknown> & { metadata?: Record<string, unknown> }) {
+  const id = data.metadata?.sponsor_id;
+  // As our checkout sends it, unless the test forges one.
+  const signature = id ? { booking_sig: signBooking(process.env.DODO_WEBHOOK_SECRET as string, String(id)) } : {};
+  const metadata = data.metadata ? { metadata: { ...signature, ...data.metadata } } : {};
   return {
     business_id: "bus_1",
     type,
     timestamp: new Date().toISOString(),
-    data: { payload_type: "Payment", payment_id: "pay_1", status: "succeeded", ...data },
+    data: { payload_type: "Payment", payment_id: "pay_1", status: "succeeded", ...data, ...metadata },
   };
 }
 
@@ -376,6 +384,24 @@ describe("sponsor flow, end to end", () => {
     const ev = dodoEvent("payment.succeeded", { payment_id: "pay_old", metadata: { sponsor_id: randomUUID() } });
     assert.equal((await webhook(signed(ev))).status, 204);
     assert.ok(!dodoCalls.some((c) => c.url.endsWith("/refunds")));
+  });
+
+  it("never refunds unasked a booking id our checkout didn't issue", async (t) => {
+    const log = t.mock.method(console, "error", () => undefined);
+    for (const metadata of [{ sponsor_id: randomUUID(), booking_sig: "forged" }, {}]) {
+      const ev = dodoEvent("payment.succeeded", { payment_id: "pay_link", metadata });
+      assert.equal((await webhook(signed(ev))).status, 204);
+    }
+    assert.ok(!dodoCalls.some((c) => c.url.endsWith("/refunds")));
+    assert.equal(log.mock.calls.filter((c) => /pay_link.*by hand/.test(String(c.arguments[0]))).length, 2);
+  });
+
+  it("takes the slot down once partial refunds add up to the whole payment", async () => {
+    const id = await book();
+    await webhook(signed(dodoEvent("payment.succeeded", { metadata: { sponsor_id: id } })));
+    refundStatus = "full";
+    await webhook(signed(dodoEvent("refund.succeeded", { is_partial: true })));
+    assert.equal((await slots())[0]?.open, true);
   });
 
   it("asks Dodo to charge in US dollars, whatever the buyer's country", async () => {

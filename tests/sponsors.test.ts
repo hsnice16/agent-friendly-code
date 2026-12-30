@@ -36,7 +36,7 @@ function resetHold(slot: number) {
   return sponsorKv().del(`sponsor:hold:${slot}`);
 }
 
-const paidForAll = async () => true;
+const paidForAll = { paidFor: async () => true, fullyRefunded: async () => true, issued: () => true };
 
 function event(type: string, payment: string, data: Record<string, unknown> = {}) {
   return { type, data: { payment_id: payment, ...data } };
@@ -255,7 +255,8 @@ describe("slot lifecycle", () => {
   });
 
   it("ignores payments for other products", async () => {
-    assert.equal(await handlePaymentEvent(event("payment.succeeded", "pay_other"), paidForAll), "none");
+    const other = { ...paidForAll, paidFor: async () => false };
+    assert.equal(await handlePaymentEvent(event("payment.succeeded", "pay_other"), other), "none");
   });
 
   for (const type of ["refund.succeeded", "dispute.opened", "dispute.accepted", "dispute.lost"]) {

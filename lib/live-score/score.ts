@@ -13,6 +13,7 @@ const DEADLINE_MS = 50_000;
 
 type LiveScore = {
   sha: string;
+  fullName?: string;
   overall: number;
   language: string | null;
   stars: number | null;
@@ -50,6 +51,7 @@ export async function liveScore(parsed: ParsedRepo, sha: string): Promise<LiveSc
 
     return {
       sha,
+      fullName: meta.fullName,
       overall: result.overall,
       signals: result.signals,
       stars: meta.stars ?? null,

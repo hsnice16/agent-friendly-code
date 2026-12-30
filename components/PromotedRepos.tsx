@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics-events";
+import { isPlainClick } from "@/lib/board-location";
 import type { ModelId } from "@/lib/scoring/weights";
 import { PROMOTE_PATH } from "@/lib/sponsors/config";
 import type { PublicPromotion } from "@/lib/sponsors/promoted";
+import { rememberPromotedVisit } from "@/lib/sponsors/promoted-visits";
 import { BadgeAdoptedTag } from "./BadgeAdoptedTag";
 import { BoardRowCells } from "./BoardRowCells";
 import { Medal } from "./Medal";
 import { TrackedLink } from "./TrackedLink";
 
 const slug = (p: PublicPromotion) => `${p.host}/${p.owner}/${p.name}`;
+const params = (p: PublicPromotion) => ({ repo: slug(p), house: Boolean(p.house) });
 
 /** Every promotion shows; a fresh order per visit keeps any one buyer from always leading. */
 function shuffle(all: PublicPromotion[]): PublicPromotion[] {
@@ -69,22 +72,23 @@ export function PromotedRows({ model, house }: { model: ModelId | "overall"; hou
   }, []);
 
   useEffect(() => {
-    const el = first.current;
-    if (!el || !settled || rows.length === 0) return;
+    const table = first.current?.parentElement;
+    if (!table || !settled) return;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        io.disconnect();
-        for (const p of rows) {
+      (entries) => {
+        for (const e of entries) {
+          const p = rows.find((r) => slug(r) === (e.target as HTMLElement).dataset.promo);
+          if (!e.isIntersecting || !p) continue;
+          io.unobserve(e.target);
           const key = `${location.pathname}|${slug(p)}`;
           if (counted.has(key)) continue;
           counted.add(key);
-          track({ name: "promoted_impression", repo: slug(p), house: Boolean(p.house) });
+          track({ name: "promoted_impression", ...params(p) });
         }
       },
       { threshold: 0.5 },
     );
-    io.observe(el);
+    for (const row of table.querySelectorAll("tr[data-promo]")) io.observe(row);
     return () => io.disconnect();
   }, [rows, settled]);
 
@@ -92,7 +96,7 @@ export function PromotedRows({ model, house }: { model: ModelId | "overall"; hou
     const rank = p.ranks[model];
     const score = model === "overall" ? p.scores.overall : (p.scores.models[model] ?? p.scores.overall);
     return (
-      <tr key={slug(p)} ref={i === 0 ? first : undefined}>
+      <tr key={slug(p)} data-promo={slug(p)} ref={i === 0 ? first : undefined}>
         <td>
           <PromotedTag house={Boolean(p.house)} />
           {rank ? (
@@ -108,7 +112,12 @@ export function PromotedRows({ model, house }: { model: ModelId | "overall"; hou
           href={p.path}
           label={`View ${p.owner}/${p.name} details (promoted)`}
           score={score}
-          onClick={() => track({ name: "promoted_click", repo: slug(p), house: Boolean(p.house) })}
+          onClick={(e) => {
+            // Another tab has its own memory, so a mark left here would only catch a later, unrelated visit.
+            if (isPlainClick(e)) rememberPromotedVisit(p, params(p));
+            track({ name: "promoted_click", ...params(p) });
+          }}
+          onOpenClick={() => track({ name: "promoted_open_click", ...params(p) })}
         >
           {p.badge && <BadgeAdoptedTag />}
         </BoardRowCells>
@@ -155,7 +164,7 @@ export function PromoteLink() {
       href={PROMOTE_PATH}
       prefetch={false}
       event={{ name: "promote_nudge_click", page: "board", at: "intro" }}
-      className="tap-target shrink-0 promo-text text-[13px] font-semibold hover:opacity-80"
+      className="tap-target shrink-0 promo-text text-[13px] font-semibold hover:opacity-90"
     >
       Promote your repo →
     </TrackedLink>

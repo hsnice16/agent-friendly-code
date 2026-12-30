@@ -13,8 +13,7 @@ type Props = {
 };
 
 export function ReleaseAnnouncement({ version, title }: Props) {
-  // Never set during the server render — localStorage is unreadable there, and
-  // deciding at render time would hydrate a mismatch.
+  // Set after mount: the server can't read localStorage.
   const [isOpen, setIsOpen] = useState(false);
 
   const card = useRef<HTMLDivElement>(null);

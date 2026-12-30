@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { POST as checkout } from "../app/api/promoted/checkout/route";
 import { GET as cachedList } from "../app/api/promoted/route";
 import { POST as webhook } from "../app/api/sponsors/webhook/route";
+import { signBooking } from "../lib/sponsors/dodo";
 import { resetMemoryKv, sponsorKv } from "../lib/sponsors/kv";
 import { promoteTarget } from "../lib/sponsors/promote-target";
 import { activatePromotion, type PublicPromotion, publicPromotions, savePending } from "../lib/sponsors/promoted";
@@ -81,7 +82,15 @@ function signed(event: unknown) {
 }
 
 const paid = (payment: string, promoId: string) =>
-  webhook(signed({ type: "payment.succeeded", data: { payment_id: payment, metadata: { promo_id: promoId } } }));
+  webhook(
+    signed({
+      type: "payment.succeeded",
+      data: {
+        payment_id: payment,
+        metadata: { promo_id: promoId, booking_sig: signBooking(process.env.DODO_WEBHOOK_SECRET as string, promoId) },
+      },
+    }),
+  );
 
 async function shown(): Promise<PublicPromotion[]> {
   return (await list()).json();
@@ -329,6 +338,23 @@ describe("repo promotions", () => {
     } finally {
       kv.incr = incr;
     }
+  });
+
+  it("sells a renamed repo under its current name, with its board row", async () => {
+    const own = new URL(REPO_URL).pathname.slice(1);
+    const score = { overall: 42, stars: 3, description: null, modelScores: [] };
+    const onBoard = await promoteTarget("https://github.com/someone/old-name-xyz", async () => ({
+      ...score,
+      fullName: own,
+    }));
+    assert.ok(!("error" in onBoard));
+    assert.equal(onBoard.path, `/repo/github/${own}`);
+    const off = await promoteTarget("https://github.com/someone/old-name-xyz", async () => ({
+      ...score,
+      fullName: "someone/new-name-xyz",
+    }));
+    assert.ok(!("error" in off));
+    assert.deepEqual([off.name, off.url], ["new-name-xyz", "https://github.com/someone/new-name-xyz"]);
   });
 
   it("scores a repo off the board with Live Score, and links its Live Score page", async () => {

@@ -1,11 +1,13 @@
 "use client";
 
 import { ArrowDown } from "@phosphor-icons/react";
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
+import { track } from "@/lib/analytics-events";
 import { PROMOTE_PATH } from "@/lib/sponsors/config";
+import { takePromotedVisit } from "@/lib/sponsors/promoted-visits";
 import type { RepoRow } from "@/lib/types/db";
-import { compactStars, formatDate } from "@/lib/utils/format";
+import { compactStars } from "@/lib/utils/format";
 import type { RepoAboutData } from "@/lib/utils/repo-about";
 import { scoreTier, TIER_TEXT_CLASS } from "@/lib/utils/score";
 
@@ -28,7 +30,6 @@ export type HeroRepo = Pick<
   | "stars"
   | "language"
   | "default_branch"
-  | "last_scored_at"
   | "overall_score"
   | "previous_overall_score"
   | "badge_embedded"
@@ -36,6 +37,8 @@ export type HeroRepo = Pick<
 
 export type HeroProps = {
   repo: HeroRepo;
+  /** Formatted on the server, as `formatDate` needs. */
+  scored: { iso: string; date: string; time: string } | null;
   about: RepoAboutData;
   commitSha?: string;
   /** The hub to link, when the repo's language has one. */
@@ -47,7 +50,13 @@ export type HeroProps = {
 
 // `commitSha` is the live-score path: there is no "last scored" when the page
 // render *is* the scoring, so the commit is the only honest freshness fact.
-export function RepoHeroView({ repo, about, commitSha, language, topicLinks, hasFixes }: HeroProps) {
+export function RepoHeroView({ repo, scored, about, commitSha, language, topicLinks, hasFixes }: HeroProps) {
+  const promoted = useRef<ReturnType<typeof takePromotedVisit>>(undefined);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per visit to the page
+  useEffect(() => {
+    // `??=`: React's dev double-run would find it already taken.
+    promoted.current ??= takePromotedVisit(repo);
+  }, []);
   const overall = repo.overall_score ?? 0;
   const overallTier = scoreTier(overall);
 
@@ -74,6 +83,9 @@ export function RepoHeroView({ repo, about, commitSha, language, topicLinks, has
             target="_blank"
             href={repo.url}
             rel="noopener noreferrer"
+            onClick={() => {
+              if (promoted.current) track({ name: "promoted_host_click", ...promoted.current });
+            }}
             className="tap-target mt-1 block wrap-anywhere text-sm text-muted hover:text-ink"
           >
             {/* Breaks after a slash before mid-name. */}
@@ -131,13 +143,7 @@ export function RepoHeroView({ repo, about, commitSha, language, topicLinks, has
                   {/* A date, not "3h ago": the page is rendered once per deploy, and a
                       relative time would freeze at whatever it said then. */}
                   <dd className="inline font-medium text-ink">
-                    {repo.last_scored_at ? (
-                      <time dateTime={new Date(repo.last_scored_at * 1000).toISOString()}>
-                        {formatDate(repo.last_scored_at)}
-                      </time>
-                    ) : (
-                      "—"
-                    )}
+                    {scored ? <time dateTime={scored.iso}>{scored.date}</time> : "—"}
                   </dd>
                 </>
               )}
@@ -154,11 +160,7 @@ export function RepoHeroView({ repo, about, commitSha, language, topicLinks, has
             {overall.toFixed(1)}
           </div>
           {hasDelta && prev != null && repo.overall_score != null && (
-            <ScoreDeltaPopover
-              current={repo.overall_score}
-              previous={prev}
-              scoredAt={repo.last_scored_at ? formatDate(repo.last_scored_at, { time: true }) : null}
-            />
+            <ScoreDeltaPopover current={repo.overall_score} previous={prev} scoredAt={scored?.time ?? null} />
           )}
           <OwnScoreChange
             host={repo.host}
@@ -181,7 +183,7 @@ export function RepoHeroView({ repo, about, commitSha, language, topicLinks, has
             href={`${PROMOTE_PATH}?repo=${encodeURIComponent(repo.url)}`}
             prefetch={false}
             event={{ name: "promote_nudge_click", page, at: "hero" }}
-            className="tap-target mt-2.5 block promo-text text-[12.5px] font-semibold hover:opacity-80"
+            className="tap-target mt-2.5 block promo-text text-[12.5px] font-semibold hover:opacity-90"
           >
             Promote this repo →
           </TrackedLink>

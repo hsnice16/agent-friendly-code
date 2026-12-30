@@ -46,8 +46,6 @@ export type AiPolicy = {
 
 export type AiPolicyData = { checked: string; source: string; scanned: number; policies: AiPolicy[] };
 
-export const MAX_SUMMARY_WORDS = 18;
-
 // Fixed: `checked` moves with each re-read of the policies.
 const AI_POLICY_PUBLISHED = "2026-11-16";
 

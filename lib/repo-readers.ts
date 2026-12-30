@@ -63,9 +63,6 @@ function mainReaders(file: string, root: RootFiles): string | null {
   return readers.length ? agentList(readers) : null;
 }
 
-/**
- * Which agents read the agent files the checks found at the root, per their docs.
- */
 export function fileReaders(signals: SignalResult[], root: RootFiles): FileReaders[] {
   const byId = new Map(signals.map((s) => [s.id, s]));
   const out: FileReaders[] = [];

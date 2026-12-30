@@ -3,13 +3,15 @@ import {
   autoRefundable,
   type DodoEvent,
   dodoConfig,
+  fullyRefunded,
   paymentBought,
   refundPayment,
+  signBooking,
   verifyWebhook,
 } from "@/lib/sponsors/dodo";
 import { readBody } from "@/lib/sponsors/request";
 import { claimRefund, markRefunded } from "@/lib/sponsors/slots";
-import { handlePaymentEvent } from "@/lib/sponsors/webhook";
+import { handlePaymentEvent, type PaymentChecks } from "@/lib/sponsors/webhook";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +39,20 @@ export async function POST(req: Request) {
 
   try {
     const paymentId = event.data?.payment_id;
-    const paidFor = (id: string, kind: "sponsor" | "promote") => {
-      const product = kind === "sponsor" ? cfg.productId : cfg.promoteProductId;
-      const usd = kind === "sponsor" ? SPONSOR_PRICE_USD : PROMOTE_PRICE_USD;
-      return product ? paymentBought(cfg, id, product, usd) : Promise.resolve(false);
+    const checks: PaymentChecks = {
+      paidFor: (id, kind) => {
+        const product = kind === "sponsor" ? cfg.productId : cfg.promoteProductId;
+        const usd = kind === "sponsor" ? SPONSOR_PRICE_USD : PROMOTE_PRICE_USD;
+        return product ? paymentBought(cfg, id, product, usd) : Promise.resolve(false);
+      },
+      fullyRefunded: (id) => fullyRefunded(cfg, id),
+      issued: (bookingId, signature) => signature === signBooking(cfg.webhookSecret, bookingId),
     };
-    if ((await handlePaymentEvent(event, paidFor)) === "refund" && paymentId) {
+    const next = await handlePaymentEvent(event, checks);
+    if (next === "review") {
+      console.error(`sponsor: payment ${paymentId} didn't come from our checkout; check it by hand in Dodo`);
+    }
+    if (next === "refund" && paymentId) {
       if (!(await autoRefundable(cfg, paymentId))) {
         console.error(`sponsor: nothing to show for old payment ${paymentId}; not refunded, check it by hand`);
         return new Response(null, { status: 204 });

@@ -54,7 +54,7 @@ export const CLAUDE_MD: Guide = {
     "Where CLAUDE.md goes, how Claude Code loads it, how long it should be and how to shorten it, @imports, a starter template and real CLAUDE.md files.",
   lead: "CLAUDE.md is the Markdown file Claude Code loads into every session as project instructions. Put it at the repo root (or in `.claude/`), keep it under about 200 lines of concrete commands and conventions, and move what matters only for part of the codebase into `.claude/rules/` or a nested CLAUDE.md.",
   published: "2026-11-16",
-  updated: "2026-12-23",
+  updated: "2026-12-30",
   about: ["CLAUDE.md", "Claude Code", "AGENTS.md", "AI coding agents"],
   sections: [
     {
@@ -146,7 +146,7 @@ export const CLAUDE_MD: Guide = {
             ],
             [
               "Over 40,000 characters, loaded on demand (a subdirectory CLAUDE.md or a path-scoped rule)",
-              "Claude gets only the start. On a 1M window the limit is 150,000 characters, or 200,000 on Opus 4.6 and Sonnet 4.6 ([docs](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md))",
+              "Claude gets only the start (v2.1.309 and later). On a 1M window the limit is 150,000 characters, or 200,000 on Opus 4.6 and Sonnet 4.6 ([docs](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md))",
             ],
             [
               "Over 4 MiB",

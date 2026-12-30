@@ -11,7 +11,6 @@ import { IntentLink } from "@/components/IntentLink";
 import { JsonLd } from "@/components/JsonLd";
 import { LinkedText } from "@/components/LinkedText";
 import { LiveScoreNudge } from "@/components/LiveScoreNudge";
-import { LINK } from "@/components/link-class";
 import { OtherChecksView } from "@/components/OtherChecksView";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel, PanelHeading } from "@/components/Panel";
@@ -226,7 +225,7 @@ export default async function CheckPage({ params }: { params: Promise<Params> })
 
       {Object.hasOwn(VS_AGENTS_MD, id) && (
         <p className="mt-3.5 mb-0 text-[14.5px] text-ink-dim">
-          <IntentLink href={checkSubPath(id, "vs-agents-md")} className={LINK}>
+          <IntentLink href={checkSubPath(id, "vs-agents-md")} className="prose-link">
             {VS_AGENTS_MD[id].name} vs AGENTS.md
           </IntentLink>
           : which to use, and how to keep one source.

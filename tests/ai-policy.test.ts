@@ -9,7 +9,6 @@ import {
   aiPolicyDescription,
   aiPolicyTitle,
   groupByStance,
-  MAX_SUMMARY_WORDS,
   namedProjects,
   parseAiPolicy,
   policyAsks,
@@ -24,6 +23,8 @@ const census = JSON.parse(readFileSync(new URL("../data/file-census.json", impor
   repos: CensusRepo[];
 };
 const censusByKey = new Map(census.repos.map((r) => [repoKey(r), r]));
+
+const MAX_SUMMARY_WORDS = 18;
 
 describe("data/ai-policy.json", () => {
   it("has the documented shape", () => {

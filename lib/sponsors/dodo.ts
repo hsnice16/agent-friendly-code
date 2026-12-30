@@ -21,7 +21,7 @@ export function dodoConfig(): DodoConfig | null {
   const webhookSecret = process.env.DODO_WEBHOOK_SECRET;
   if (!apiKey || !productId || !webhookSecret) return null;
   // A short or empty key would let anyone sign a webhook.
-  if (Buffer.from(webhookSecret.replace(/^whsec_/, ""), "base64").length < 24) return null;
+  if (webhookKey(webhookSecret).length < 24) return null;
   // A key works only against its own mode's host.
   const live = apiKey.startsWith("dodo_live_");
   // In production, a test card would book a real slot for free.
@@ -68,6 +68,7 @@ export async function createCheckout(
 }
 
 type Payment = {
+  refund_status?: "partial" | "full" | null;
   product_cart?: { product_id: string }[] | null;
   total_amount?: number;
   currency?: string;
@@ -96,6 +97,11 @@ export async function paymentBought(
   );
 }
 
+/** Dodo calls a refund of what an earlier one left "partial" too, so the event alone can't say. */
+export async function fullyRefunded(cfg: DodoConfig, paymentId: string): Promise<boolean> {
+  return (await getPayment(cfg, paymentId)).refund_status === "full";
+}
+
 // Longer than Dodo keeps retrying a webhook.
 const AUTO_REFUND_DAYS = 3;
 
@@ -116,6 +122,16 @@ export async function refundPayment(cfg: DodoConfig, paymentId: string, reason: 
   if (refund.status === "failed") throw new Error(`Dodo refused the refund of ${paymentId}`);
 }
 
+const webhookKey = (secret: string) => Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+
+/**
+ * Proves a booking id came from our checkout. A product's public payment link accepts any
+ * metadata, and Dodo keeps its fees on a refund, so made-up ids must not be refunded unasked.
+ */
+export function signBooking(secret: string, bookingId: string): string {
+  return createHmac("sha256", webhookKey(secret)).update(`booking:${bookingId}`).digest("hex");
+}
+
 /** Standard Webhooks: HMAC-SHA256 over `{id}.{timestamp}.{body}`, keyed by the base64 secret. */
 export function verifyWebhook(secret: string, headers: Headers, body: string, now = Date.now()): boolean {
   const id = headers.get("webhook-id");
@@ -125,8 +141,7 @@ export function verifyWebhook(secret: string, headers: Headers, body: string, no
   // Rejecting old timestamps stops a captured request from being replayed later.
   if (!/^\d+$/.test(ts) || Math.abs(now / 1000 - Number(ts)) > TOLERANCE_SECONDS) return false;
 
-  const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
-  const expected = createHmac("sha256", key).update(`${id}.${ts}.${body}`).digest();
+  const expected = createHmac("sha256", webhookKey(secret)).update(`${id}.${ts}.${body}`).digest();
   // Several entries during a secret rotation; any one matching is enough.
   return sigs.split(" ").some((entry) => {
     const [version, sig] = entry.split(",");

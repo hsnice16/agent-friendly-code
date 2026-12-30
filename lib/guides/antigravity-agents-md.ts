@@ -29,7 +29,7 @@ export const ANTIGRAVITY_AGENTS_MD: Guide = {
     "Antigravity reads AGENTS.md and GEMINI.md with no setting, but not CLAUDE.md or files in subfolders. Where each goes, size limits, and how to check.",
   lead: "Yes, Google Antigravity reads AGENTS.md with no setting, in the app, the CLI and the IDE. It also reads GEMINI.md and `.agents/rules/*.md`, and combines everything it finds from the folder you opened up to the repo root. It does not read a project's CLAUDE.md, or an AGENTS.md in a subfolder below the one you opened.",
   published: "2026-12-23",
-  updated: "2026-12-23",
+  updated: "2026-12-30",
   about: ["Google Antigravity", "AGENTS.md", "GEMINI.md", "AI coding agents"],
   sections: [
     {
@@ -134,7 +134,7 @@ export const ANTIGRAVITY_AGENTS_MD: Guide = {
           items: [
             `App: Settings, pick the project under Projects, then scroll to Customizations. It lists the rules and the tokens they use ([docs](${DISCOVERY}#check-what-antigravity-loaded)).`,
             `CLI: \`/context\` shows the tokens your rules use and lists the files behind them by path ([docs](${CONTEXT}#understand-the-context-breakdown)).`,
-            `IDE and extensions: the … menu on the agent panel, Customizations, then the Rules tab ([docs](${RULES}#managing-rules-in-antigravity-ide-and-extensions)).`,
+            `IDE and extensions: the … menu on the agent panel, Customizations, then the Rules tab ([docs](${RULES}#manage-rules-by-surface)).`,
           ],
         },
         {

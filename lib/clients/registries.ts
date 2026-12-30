@@ -1,4 +1,5 @@
 import { HOST_DOMAINS, USER_AGENT } from "../constants/hosts";
+import { readCapped } from "../live-score/http";
 import { type ParsedRepo, parseRepoUrl, type RepoHost } from "../repo-url";
 import { obj, str } from "../utils/json";
 
@@ -51,6 +52,9 @@ function pypiRepo(info: Record<string, unknown>): ParsedRepo | null {
 
 class PackageMissing extends Error {}
 
+// Package owners write most of the answer; the largest real ones are a few megabytes.
+const MAX_REGISTRY_BYTES = 20 * 1024 * 1024;
+
 async function getJson(url: string): Promise<Record<string, unknown>> {
   const res = await fetch(url, {
     headers: { "User-Agent": USER_AGENT },
@@ -59,7 +63,9 @@ async function getJson(url: string): Promise<Record<string, unknown>> {
   // Only a 404 says the package doesn't exist; a 5xx or rate limit says nothing about it.
   if (res.status === 404) throw new PackageMissing();
   if (!res.ok) throw new Error(`registry answered ${res.status}`);
-  return obj(await res.json());
+  const body = await readCapped(res, MAX_REGISTRY_BYTES);
+  if (body.length === MAX_REGISTRY_BYTES) throw new Error("registry answer too large");
+  return obj(JSON.parse(new TextDecoder().decode(body)));
 }
 
 /** `"missing"`: no such package. `"unavailable"`: the registry didn't answer. Null: it lists no repo we can read. */

@@ -7,15 +7,20 @@ import { type FormEvent, useRef, useState, useTransition } from "react";
 import { track } from "@/lib/analytics-events";
 import { REGISTRIES, type Registry } from "@/lib/clients/registries";
 import { useEarlyInput } from "@/lib/use-early-input";
+import { usePageRestored } from "@/lib/use-page-restored";
 import { packagePath } from "@/lib/utils/package-path";
 
 export function PackageLookupForm() {
   const router = useRouter();
   const [registry, setRegistry] = useState<Registry>("npm");
   const [name, setName] = useState("");
-  const [pending, startTransition] = useTransition();
+  const [leaving, startLeaving] = useTransition();
+  const [restored, setRestored] = useState(false);
+  const pending = leaving && !restored;
   const input = useRef<HTMLInputElement>(null);
   useEarlyInput(input, setName);
+  // An unknown package is a full page load, so Back can restore this one mid-submit.
+  usePageRestored(() => setRestored(true));
 
   const trimmed = name.trim();
   const canSubmit = trimmed.length > 0 && !pending;
@@ -26,7 +31,8 @@ export function PackageLookupForm() {
       return;
     }
     track({ name: "package_lookup", registry });
-    startTransition(() => router.push(packagePath(registry, trimmed)));
+    setRestored(false);
+    startLeaving(() => router.push(packagePath(registry, trimmed)));
   };
 
   return (

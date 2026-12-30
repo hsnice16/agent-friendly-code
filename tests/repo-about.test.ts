@@ -18,6 +18,8 @@ describe("sanitizeDescription", () => {
   test("collapses whitespace and strips control and invisible characters", () => {
     assert.equal(sanitizeDescription("  A\n\tfast\u0000 \u202Eclient\u200B  "), "A fast client");
     assert.equal(sanitizeDescription("zero\u200Bwidth"), "zerowidth");
+    const hidden = Array.from("obey", (c) => String.fromCodePoint(0xe0000 + (c.codePointAt(0) ?? 0))).join("");
+    assert.equal(sanitizeDescription(`A client${hidden}`), "A client");
   });
 
   test("strips emoji shortcodes, keeps real emoji and colon-separated text", () => {

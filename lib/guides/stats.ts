@@ -5,6 +5,7 @@ import { CENSUS_SUMMARY as C } from "../file-census";
 import { getAgentsMdExamples } from "../leaderboard-files";
 import { MODELS } from "../scoring/weights";
 import { percent } from "../utils/format";
+import { STAT_TOKEN } from "./modified";
 
 /** Every `{{key}}` a guide may use, as display text. */
 export const getGuideStats = cache((): Record<string, string> => {
@@ -54,15 +55,9 @@ export const getGuideStats = cache((): Record<string, string> => {
   };
 });
 
-const TOKEN = /\{\{(\w+)\}\}/g;
-
 export function fillStats(text: string, stats: Record<string, string>): string {
-  return text.replace(TOKEN, (_, key: string) => {
+  return text.replace(STAT_TOKEN, (_, key: string) => {
     if (!Object.hasOwn(stats, key)) throw new Error(`Unknown guide stat {{${key}}}`);
     return stats[key];
   });
-}
-
-export function statKeys(text: string): string[] {
-  return [...text.matchAll(TOKEN)].map((m) => m[1]);
 }

@@ -1,7 +1,16 @@
 import "./_temp-db";
 
 import assert from "node:assert/strict";
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, describe, it } from "node:test";
@@ -52,6 +61,16 @@ describe("materialize refuses names the filesystem can't hold", () => {
       serve(tree, {});
       await assert.rejects(materialize("github", "o", "n", "abc", dest()), TooLargeError);
     }
+  });
+
+  it("refuses a tree of mostly folders before writing any of it", async () => {
+    serve(
+      Array.from({ length: 23_000 }, (_, i) => file(`a${i}/b/c`)),
+      {},
+    );
+    const dir = dest();
+    await assert.rejects(materialize("github", "o", "n", "abc", dir), TooLargeError);
+    assert.equal(existsSync(dir), false);
   });
 
   it("as too large, which is cached, so each request doesn't list the tree again", async () => {

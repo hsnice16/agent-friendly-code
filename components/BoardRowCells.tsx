@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { compactStars } from "@/lib/utils/format";
 import { sanitizeDescription } from "@/lib/utils/repo-about";
@@ -24,13 +24,15 @@ export function BoardRowCells({
   label,
   score,
   onClick,
+  onOpenClick,
   children,
 }: {
   repo: Repo;
   href: string;
   label: string;
   score: number | null;
-  onClick?: () => void;
+  onClick?: (e: MouseEvent) => void;
+  onOpenClick?: () => void;
   /** Tags after the host pill. */
   children?: ReactNode;
 }) {
@@ -62,6 +64,7 @@ export function BoardRowCells({
           target="_blank"
           aria-label={`Open ${repo.owner}/${repo.name} on ${repo.host} (new tab)`}
           className="dim-link"
+          onClick={onOpenClick}
         >
           open <span aria-hidden="true" className="icon-out" />
         </a>

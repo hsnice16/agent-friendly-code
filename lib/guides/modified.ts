@@ -22,7 +22,11 @@ export function seriesChangedOn(points: AdoptionPoint[], fields: (keyof Adoption
   return points[0]?.date ?? null;
 }
 
-const TOKEN = /\{\{(\w+)\}\}/g;
+export const STAT_TOKEN = /\{\{(\w+)\}\}/g;
+
+export function statKeys(text: string): string[] {
+  return [...text.matchAll(STAT_TOKEN)].map((m) => m[1]);
+}
 
 /**
  * A guide's YYYY-MM-DD dateModified: its last prose edit, or a later move in a
@@ -36,7 +40,7 @@ export function guideModified(
 ): string {
   const fields = new Set<keyof AdoptionPoint>();
   let census = false;
-  for (const [, key] of JSON.stringify(g).matchAll(TOKEN)) {
+  for (const key of statKeys(JSON.stringify(g))) {
     if (Object.hasOwn(BOARD_STATS, key)) for (const f of BOARD_STATS[key]) fields.add(f);
     else if (!CODE_STATS.has(key)) census = true;
   }

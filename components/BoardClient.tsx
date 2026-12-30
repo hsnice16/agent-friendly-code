@@ -3,7 +3,6 @@
 import {
   type MouseEvent,
   type ReactNode,
-  startTransition,
   useDeferredValue,
   useEffect,
   useLayoutEffect,
@@ -35,6 +34,7 @@ import { SearchBar } from "./SearchBar";
 import {
   SEARCH_SETTLE_MS,
   useBoardAddress,
+  useBoardQuery,
   useResultAnnouncement,
   useSearchTracking,
   useStableHandlers,
@@ -66,7 +66,7 @@ let arriving: { byKeyboard: boolean } | null = null;
 export function BoardClient({ model, agents, activeLabel, intro, server, summary, afterToolbar, promoted }: Props) {
   // Starts as the prerendered page so hydration matches; the address is read
   // in the first layout effect, before anything is painted.
-  const [query, setQuery] = useState<BoardQuery>({ ...DEFAULT_QUERY, page: server.page });
+  const { query, asked, setQuery, showQuery } = useBoardQuery({ ...DEFAULT_QUERY, page: server.page });
   const [input, setInput] = useState("");
   const [synced, setSynced] = useState(false);
   const [openedRecut, setOpenedRecut] = useState(false);
@@ -123,7 +123,7 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     const read = withEarlySearch(readBoardLocation());
     const recut = isRecut(read) || read.page !== server.page;
     // An equal query keeps its identity, or hydration is followed by a render of every row.
-    setQuery((prev) => (leaderboardHref({ model, ...prev }) === leaderboardHref({ model, ...read }) ? prev : read));
+    if (leaderboardHref({ model, ...query }) !== leaderboardHref({ model, ...read })) setQuery(read);
     setInput(read.q);
     setSettledQ(read.q);
     setOpenedRecut(recut);
@@ -163,10 +163,12 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
   const shownPage = computed?.page;
   useEffect(() => {
     if (shownPage == null || shownPage === queryRef.current.page) return;
+    // A newer change is still rendering, and will bring its own page.
+    if (asked.current !== queryRef.current) return;
     const next = { ...queryRef.current, page: shownPage };
     setQuery(next);
     writeBoardLocation(leaderboardHref({ model, ...next }), "replace");
-  }, [shownPage, model]);
+  }, [shownPage, model, asked, setQuery]);
 
   useEffect(() => () => clearTimeout(searchTimer.current), []);
 
@@ -190,38 +192,36 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     setSettledQ(q);
   }
 
-  // In a transition, so the control answers before the rows re-render, and a
-  // keystroke that lands first drops the render for the one before it.
   function apply(next: BoardQuery) {
     settleSearch(next.q);
-    startTransition(() => setQuery(next));
+    showQuery(next);
     write(next, "replace");
   }
 
   function onSearch(value: string) {
     const q = cleanQuery(value);
-    const next = { ...query, q, page: q === query.q ? query.page : 1 };
+    const from = asked.current;
     setInput(value);
-    startTransition(() => setQuery(next));
+    showQuery({ ...from, q, page: q === from.q ? from.page : 1 });
     clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(() => {
       searchTimer.current = undefined;
-      write(queryRef.current, "replace");
-      setSettledQ(queryRef.current.q);
+      write(asked.current, "replace");
+      setSettledQ(asked.current.q);
     }, SEARCH_SETTLE_MS);
   }
 
   function clearSearch() {
     setInput("");
-    apply({ ...query, q: "", page: 1 });
+    apply({ ...asked.current, q: "", page: 1 });
   }
 
   function clearBadge() {
-    apply({ ...query, q: cleanQuery(input), badge: false, page: 1 });
+    apply({ ...asked.current, q: cleanQuery(input), badge: false, page: 1 });
   }
 
   function onFilter({ patch, filter, option }: FilterChange) {
-    apply({ ...query, q: cleanQuery(input), ...patch, page: 1 });
+    apply({ ...asked.current, q: cleanQuery(input), ...patch, page: 1 });
     track({ name: "leaderboard_filter", filter, option });
   }
 
@@ -240,11 +240,11 @@ export function BoardClient({ model, agents, activeLabel, intro, server, summary
     }
     e.preventDefault();
     if (searchTimer.current) {
-      write(queryRef.current, "replace");
-      settleSearch(queryRef.current.q);
+      write(asked.current, "replace");
+      settleSearch(asked.current.q);
     }
-    const next = { ...query, page };
-    startTransition(() => setQuery(next));
+    const next = { ...asked.current, page };
+    showQuery(next);
     write(next, "push");
     scrollToBoard();
   }
