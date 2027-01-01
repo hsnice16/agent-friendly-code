@@ -46,9 +46,9 @@ export default function ActionPage() {
         title="Agent Friendly Action: score every pull request"
         lead={
           <>
-            Comments on every pull request with how it changes your score for each agent, for example &ldquo;this PR
-            drops your Claude Code score by 4.1 points because it removed CI config&rdquo;. It runs in your CI and needs
-            no secret.
+            Comments on pull requests with how they change your score for each agent, for example &ldquo;this PR drops
+            your Claude Code score by 4.1 points because it removed CI config&rdquo;. It runs in your CI and needs no
+            secret.
           </>
         }
       />

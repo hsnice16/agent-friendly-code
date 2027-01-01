@@ -393,14 +393,14 @@
 
 /* The rules under a hovered row and under the row above it would cut through
    the highlight, so both fade, in lists and tables alike. A board row under a
-   hovered Promoted chip has no highlight (`board-cells`), so it keeps them. */
+   hovered link of its own has no highlight (`board-cells`), so it keeps them. */
 @media (hover: hover) {
   .link-row:has(+ .link-row:hover),
   .data-table tbody > tr:has(.cover-link):hover > *,
   .data-table tbody > tr:has(+ tr:has(.cover-link):hover) > *,
-  [data-board-rows] > tr:hover:not(:has([data-promo-tag]:hover)) > td,
+  [data-board-rows] > tr:hover:not(:has([data-own-target]:hover)) > td,
   /* Not `:has()` inside `:has()`: that is invalid and would drop the whole rule. */
-  [data-board-rows] > tr:has(+ tr:hover):not(:has(+ tr [data-promo-tag]:hover)) > td {
+  [data-board-rows] > tr:has(+ tr:hover):not(:has(+ tr [data-own-target]:hover)) > td {
     border-bottom-color: transparent;
   }
 
@@ -965,7 +965,6 @@
   }
 }
 
-/* The Live Score prompt and the AGENTS.md generator call to action. */
 @utility callout {
   border-radius: var(--radius-xl);
   border: 1px solid color-mix(in oklab, var(--color-tip) 40%, transparent);
@@ -1072,14 +1071,12 @@
 }
 
 /* Per-column cell styles for the long tables, set once on the table or tbody:
-   a class string on a cell is repeated in the HTML for every row. Each rule
-   restates the utilities named beside it, declaration for declaration. */
+   a class string on a cell is repeated in the HTML for every row. */
 
-/* LeaderboardTable's rows tbody. */
 @utility board-cells {
   @media (hover: hover) {
-    /* Not while over the Promoted chip: it goes to /promote, not the row's repo. */
-    & > tr:hover:not(:has([data-promo-tag]:hover)) > td {
+    /* Not while over a link that doesn't go where the row does. */
+    & > tr:hover:not(:has([data-own-target]:hover)) > td {
       background-color: var(--color-surface-hover);
     }
   }

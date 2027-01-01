@@ -65,7 +65,7 @@ function jsonLd(size: AgentsMdSize, modified: string): Record<string, unknown> {
     "@type": "Dataset",
     "@id": `${APP_URL}${SIZE_REPORT_PATH}#dataset`,
     name: sizeTitle(size.measured),
-    description: `Lengths in characters of the AGENTS.md or CLAUDE.md at the root of ${size.measured} repos on the ${APP_NAME} leaderboard: percentiles, size buckets, and medians by file, stars and language.`,
+    description: `Lengths in characters of the AGENTS.md or CLAUDE.md in ${size.measured} repos on the ${APP_NAME} leaderboard: percentiles, size buckets, and medians by file, stars and language.`,
     url: `${APP_URL}${SIZE_REPORT_PATH}`,
     keywords: ["AGENTS.md", "CLAUDE.md", "AGENTS.md size", "CLAUDE.md length", "AI coding agents"],
     isAccessibleForFree: true,
@@ -222,8 +222,9 @@ export default function AgentsMdSizePage() {
           <PanelHeading>Methodology</PanelHeading>
           <ul className="m-0 ml-5 flex list-disc flex-col gap-1.5 text-[14.5px] leading-relaxed text-ink-dim">
             <li>
-              One file per repo: the AGENTS.md or CLAUDE.md the check found at the root, with content. Nested files
-              aren&apos;t measured, so a repo under Codex&apos;s cap here can still exceed it once they add up.
+              One file per repo: the AGENTS.md or CLAUDE.md the check found at the root or in <code>.claude/</code>,
+              with content. Nested files aren&apos;t measured, so a repo under Codex&apos;s cap here can still exceed it
+              once they add up.
             </li>
             <li>
               Length is characters after trimming leading and trailing whitespace. Claude Code&apos;s guidance counts

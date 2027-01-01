@@ -11,9 +11,11 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { shallowClone } from "../lib/clients/git";
 import { parseRepoUrl } from "../lib/clients/github";
+import { RateLimitedError } from "../lib/live-score/hosts";
 import { materialize } from "../lib/live-score/materialize";
 import { scoreRepo } from "../lib/scoring/scorer";
 
@@ -38,6 +40,12 @@ const FIXTURES = [
   { url: "https://gitlab.com/graphviz/graphviz", why: "submodules, GitLab pagination" },
   { url: "https://bitbucket.org/snakeyaml/snakeyaml", why: "Bitbucket" },
 ];
+
+// GitHub asks for at least a minute after a burst limit. A spent hourly quota outlasts
+// both waits, so that still fails the run.
+const RATE_LIMIT_WAITS_MS = [60_000, 120_000];
+// Later fixtures would wait on the same spent quota, past the job's time limit.
+let quotaSpent = false;
 
 type Diff = { slug: string; lines: string[] };
 
@@ -110,6 +118,24 @@ async function compare(url: string, work: string): Promise<Diff | null> {
   }
 }
 
+async function compareWithRetry(url: string, work: string): Promise<Diff | null> {
+  for (const wait of quotaSpent ? [] : RATE_LIMIT_WAITS_MS) {
+    try {
+      return await compare(url, work);
+    } catch (err) {
+      if (!(err instanceof RateLimitedError)) throw err;
+      console.log(`  wait ${url} — rate limited, retrying in ${wait / 1000}s`);
+      await sleep(wait);
+    }
+  }
+  try {
+    return await compare(url, work);
+  } catch (err) {
+    quotaSpent ||= err instanceof RateLimitedError;
+    throw err;
+  }
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const urls = args.filter((a) => !a.startsWith("-"));
@@ -126,7 +152,7 @@ async function main(): Promise<void> {
 
   for (const url of targets) {
     try {
-      const diff = await compare(url, work);
+      const diff = await compareWithRetry(url, work);
       if (diff) diffs.push(diff);
     } catch (err) {
       const message = (err as Error).message.slice(0, 160);

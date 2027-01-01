@@ -1,6 +1,6 @@
-import { join } from "node:path";
+import { join, posix } from "node:path";
 
-import { withImports } from "./gemini-md";
+import { fenceEnds } from "./gemini-md";
 import { characters, firstFile, isFileEntry, readSafe, resolveRelative } from "./helpers";
 import type { Signal, SignalResult } from "./types";
 
@@ -22,6 +22,11 @@ const PI_FILES = ["AGENTS.override.md", "AGENTS.md", "CLAUDE.md"];
 // Claude Code reads AGENTS.md only when there is no CLAUDE.md, or through a CLAUDE.md
 // import: a CLAUDE.md that just links to AGENTS.md leaves it unread.
 const CLAUDE_FILES = ["CLAUDE.md", ".claude/CLAUDE.md"];
+
+// Anywhere in a line, unlike Gemini CLI's. Bounded, since a long run of backticks
+// would otherwise backtrack quadratically.
+const CLAUDE_IMPORT = /(?:^|\s)@(\S+)/g;
+const CODE_SPAN = /(`{1,8})[^`]*\1/g;
 
 type Found = { matched: string | null; len: number };
 
@@ -50,15 +55,44 @@ function piReads(repo: string): Found {
   return { matched, len: matched ? readSafe(matched, repo).trim().length : 0 };
 }
 
+/** Length of a file plus what it imports. Claude Code resolves an import from the importing file's folder. */
+function claudeLength(repo: string, rel: string, seen: Set<string>): number {
+  const text = readSafe(join(repo, rel), repo).trim();
+  const lines = text.split("\n");
+  const ends = fenceEnds(lines);
+  let len = text.length;
+
+  for (let i = 0; i < lines.length; i++) {
+    if (ends[i] >= 0) {
+      i = ends[i];
+      continue;
+    }
+
+    for (const [, path] of lines[i].replace(CODE_SPAN, "`").matchAll(CLAUDE_IMPORT)) {
+      if (path.startsWith("/")) continue;
+      const target = posix.join(posix.dirname(rel), path).toLowerCase();
+      // Only these: the live-score path fetches no other file's content.
+      if (seen.has(target) || !CANDIDATES.some((c) => c.toLowerCase() === target)) continue;
+      seen.add(target);
+
+      const hit = resolveRelative(repo, target);
+      if (hit && isFileEntry(repo, join(repo, hit))) len += claudeLength(repo, hit, seen) - path.length - 1;
+    }
+  }
+
+  return len;
+}
+
 function claudeReads(repo: string): Found {
   const files = CLAUDE_FILES.flatMap((c) => {
     const rel = resolveRelative(repo, c);
-    return rel && isFileEntry(repo, join(repo, rel)) ? [join(repo, rel)] : [];
+    return rel && isFileEntry(repo, join(repo, rel)) ? [rel] : [];
   });
   if (files.length === 0) return firstWithContent(repo, ["AGENTS.md", ".claude/AGENTS.md"]);
 
-  const len = files.reduce((n, f) => n + withImports(repo, readSafe(f, repo)).trim().length, 0);
-  return { matched: files[0], len };
+  const seen = new Set(files.map((f) => f.toLowerCase()));
+  const len = files.reduce((n, f) => n + claudeLength(repo, f, seen), 0);
+  return { matched: join(repo, files[0]), len };
 }
 
 function grade({ matched, len }: Found): Omit<SignalResult, "id" | "label"> {

@@ -4,6 +4,7 @@ import type { ScoreTier } from "./utils/score";
 export type AnalyticsEvent =
   | { name: "live_score_submit"; host: string; page: LiveScoreFormPage }
   | { name: "live_score_result"; outcome: LiveScoreOutcome; tier?: ScoreTier; repo?: string }
+  | { name: "live_score_example_click"; page: LiveScoreFormPage }
   | { name: "share_score"; network: ShareNetwork }
   | { name: "badge_copy"; page: "repo" | "live_score" | "live_score_callout" }
   | {
@@ -35,8 +36,9 @@ export type AnalyticsEvent =
   | { name: "advertise_checkout_return"; outcome: "paid" | "pending" | "failed" }
   // `house`: our own repo, filling the spot while none is sold.
   | { name: "promoted_impression"; repo: string; house: boolean }
+  // To our page about the repo: the row's score now, the whole row before January 2027.
   | { name: "promoted_click"; repo: string; house: boolean }
-  // GA's automatic outbound `click` can't tell these from the repo's normal row, or from search visitors.
+  // To its host. GA's automatic outbound `click` can't tell these from the repo's normal row, or from search visitors.
   | { name: "promoted_open_click"; repo: string; house: boolean }
   | { name: "promoted_host_click"; repo: string; house: boolean }
   | { name: "promote_checkout" }

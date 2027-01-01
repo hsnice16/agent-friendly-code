@@ -6,6 +6,7 @@ import { checkSubPath } from "@/lib/utils/check-path";
 import { GENERATOR_PATH } from "@/lib/utils/generator-path";
 import { GUIDE_PATH } from "@/lib/utils/guide-path";
 import { PACKAGE_PATH } from "@/lib/utils/package-path";
+import { repoPath } from "@/lib/utils/repo-path";
 import { APP_VERSION } from "@/lib/version";
 
 import { BoardKeyStat } from "./BoardKeyStat";
@@ -20,6 +21,9 @@ import { SponsorMarquee } from "./SponsorSlots";
 import { TrackedLink } from "./TrackedLink";
 
 const CTA = "font-medium text-tip hover:text-ink";
+
+// Widely known, with fixes left to show. Not offered if it ever leaves the board.
+const EXAMPLE = "react/react";
 
 type Props = {
   view: LeaderboardView;
@@ -48,6 +52,8 @@ export function HomeLeaderboard({ view, stats }: Props) {
     );
   }
 
+  const example = view.allRows.find((r) => r.host === "github" && `${r.owner}/${r.name}` === EXAMPLE);
+
   return (
     <>
       <HomeJsonLd view={view} contentChangedAt={stats.contentChangedAt} />
@@ -62,14 +68,28 @@ export function HomeLeaderboard({ view, stats }: Props) {
         >
           <HomeRecents>
             <p className="m-0 mt-2.5 text-[13px] text-muted">
+              {example && (
+                <span className="sm:mr-4 max-sm:mb-1.5 max-sm:block">
+                  Just looking?{" "}
+                  <TrackedLink
+                    href={repoPath(example)}
+                    prefetch={false}
+                    event={{ name: "live_score_example_click", page: "home" }}
+                    className={`tap-target ${CTA}`}
+                  >
+                    See {EXAMPLE}&apos;s score →
+                  </TrackedLink>
+                </span>
+              )}
               No AGENTS.md yet?{" "}
               <TrackedLink
                 href={GENERATOR_PATH}
                 prefetch={false}
                 event={{ name: "generator_cta_click", page: "home" }}
-                className={CTA}
+                // Above the example link's larger tap area, which reaches into this line.
+                className={`relative ${CTA}`}
               >
-                Draft one from your repo →
+                Draft one →
               </TrackedLink>
             </p>
           </HomeRecents>

@@ -92,7 +92,7 @@ export function SlotsUnavailable({ onRetry }: { onRetry: () => void }) {
 export function SlotsFull() {
   return (
     <p className="m-0 text-[14.5px] text-ink-dim">
-      All {SPONSOR_SLOTS} slots are taken. Each runs for {SLOT_DAYS} days, so one opens soon; check back.
+      All {SPONSOR_SLOTS} slots are taken. Each runs for {SLOT_DAYS} days, so one opens within that time.
     </p>
   );
 }

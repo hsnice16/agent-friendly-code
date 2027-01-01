@@ -138,6 +138,42 @@ describe("agentsMd signal", () => {
       assert.equal(agentsMd.check(fixture).byModel, undefined);
     });
 
+    test("Claude Code imports resolve from the importing file, anywhere in a line", () => {
+      const cases: [Record<string, string>, number | undefined][] = [
+        [{ ".claude/CLAUDE.md": "@../AGENTS.md" }, undefined],
+        [{ ".claude/CLAUDE.md": "See @../AGENTS.md for the rules" }, undefined],
+        [{ "CLAUDE.md": "Agent rules: read @AGENTS.md" }, undefined],
+        [{ "CLAUDE.md": "@.claude/AGENTS.md", ".claude/AGENTS.md": "@../AGENTS.md" }, undefined],
+        [{ ".claude/CLAUDE.md": "@AGENTS.md" }, 0.5],
+        [{ "CLAUDE.md": "See `@AGENTS.md` and ``@AGENTS.md``" }, 0.5],
+        [{ "CLAUDE.md": "```\n@AGENTS.md\n```" }, 0.5],
+        [{ "CLAUDE.md": "@../AGENTS.md" }, 0.5],
+        [{ "CLAUDE.md": "@/AGENTS.md" }, 0.5],
+        [{ "CLAUDE.md": "mail me@AGENTS.md" }, 0.5],
+      ];
+      for (const [files, want] of cases) {
+        fixture = makeFixture({ "AGENTS.md": full, ...files });
+        assert.equal(agentsMd.check(fixture).byModel?.["claude-code"], want, JSON.stringify(files));
+        removeFixture(fixture);
+      }
+      fixture = "";
+    });
+
+    test("imports that loop end, and a repeated one counts once", () => {
+      fixture = makeFixture({ "AGENTS.md": "@CLAUDE.md", "CLAUDE.md": "@AGENTS.md ".repeat(5) });
+      assert.equal(agentsMd.check(fixture).byModel, undefined);
+    });
+
+    test("a hostile CLAUDE.md is read in linear time", () => {
+      fixture = makeFixture({
+        "AGENTS.md": full,
+        "CLAUDE.md": `${"`".repeat(500_000)}\n${"@AGENTS.md ".repeat(40_000)}`,
+      });
+      const start = performance.now();
+      agentsMd.check(fixture);
+      assert.ok(performance.now() - start < 2000);
+    });
+
     test("AGENTS.override.md counts for Codex and Pi; .kimi-code/AGENTS.md for Kimi only", () => {
       fixture = makeFixture({ "AGENTS.override.md": full, ".kimi-code/AGENTS.md": full });
       assert.deepEqual(agentsMd.check(fixture).byModel, { "gpt-5-codex": 1, "kimi-cli": 1, pi: 1 });

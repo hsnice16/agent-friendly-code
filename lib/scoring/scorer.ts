@@ -1,4 +1,4 @@
-import { relative } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
 
 import { DEFAULT_SUGGESTION_LIMIT } from "../constants/scoring";
 import { runAllSignals, SIGNAL_BY_ID, type SignalResult } from "./signals";
@@ -58,7 +58,7 @@ function scoreOneModel(profile: ModelProfile, signals: SignalResult[]): ModelSco
 // Some signals return absolute paths. Relativised once here so no stored or
 // rendered path carries the scanner's filesystem layout.
 function toRelative(repoPath: string, p: string | undefined): string | undefined {
-  if (!p) {
+  if (!p || !isAbsolute(p)) {
     return p;
   }
 
@@ -67,10 +67,11 @@ function toRelative(repoPath: string, p: string | undefined): string | undefined
 }
 
 export function scoreRepo(repoPath: string, models: ModelProfile[] = MODELS): RepoScore {
-  const rawSignals = runAllSignals(repoPath);
+  const root = resolve(repoPath);
+  const rawSignals = runAllSignals(root);
   const signals = rawSignals.map((s) => ({
     ...s,
-    matchedPath: toRelative(repoPath, s.matchedPath),
+    matchedPath: toRelative(root, s.matchedPath),
   }));
 
   const modelScores = models.map((m) => scoreOneModel(m, signals));

@@ -6,6 +6,7 @@ import { APP_HOST } from "../version";
  */
 export function sponsorLink(url: string): { href: string; host: string } {
   const u = new URL(url);
-  if (!u.searchParams.has("ref")) u.searchParams.set("ref", APP_HOST);
+  // Appended as text: searchParams.set re-encodes the sponsor's own query, which can break their link.
+  if (!u.searchParams.has("ref")) u.search += `${u.search ? "&" : "?"}ref=${APP_HOST}`;
   return { href: u.href, host: u.hostname };
 }

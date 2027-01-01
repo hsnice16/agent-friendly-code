@@ -120,7 +120,7 @@ export const AGENT_SETUP: Record<ModelId, AgentSetup> = {
     sources: [KIMI, KIMI_COMMANDS, KIMI_CONFIG],
   },
   "gemini-cli": {
-    reads: `\`~/.gemini/GEMINI.md\`, then GEMINI.md in the workspace directories and their parents. When a tool touches a file, that directory and its ancestors up to a trusted root ([docs](${GEMINI})). For unpaid and Google One users, Antigravity CLI replaced it on June 18, 2026 ([docs](${GEMINI})); that reads GEMINI.md and AGENTS.md in the active directory ([migration](${ANTIGRAVITY_CLI})).`,
+    reads: `\`~/.gemini/GEMINI.md\`, then GEMINI.md in the workspace directories and their parents. When a tool touches a file, that directory and its ancestors up to a trusted root ([docs](${GEMINI})). For unpaid and Google One users, Antigravity CLI replaced it on June 18, 2026 ([docs](${GEMINI})); that reads GEMINI.md and AGENTS.md from the working directory up to the repo root ([migration](${ANTIGRAVITY_CLI})).`,
     needs: `Yes. AGENTS.md loads only when named in the \`context.fileName\` setting; the docs' example is \`["AGENTS.md", "CONTEXT.md", "GEMINI.md"]\` ([docs](${GEMINI})).`,
     limit: `None on the GEMINI.md page ([docs](${GEMINI})).`,
     confirm: `The footer shows how many context files loaded; \`/memory show\` prints their combined text ([docs](${GEMINI})).`,

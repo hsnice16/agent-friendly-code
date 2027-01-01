@@ -27,13 +27,13 @@ export default function PromotePage() {
         <PanelHeading>What you get</PanelHeading>
         <ul className={LIST}>
           <li>
-            Your repo at the top of the leaderboard on the home page and every agent&apos;s board, with its real rank,
-            its score and a link to its page. If several repos are promoted, all show, in a new order each visit.
-            Searches and filters show results only.
+            Your repo at the top of the leaderboard on the home page and every agent&apos;s board, with its real rank
+            and score. A click opens it on GitHub, GitLab or Bitbucket; the score links to its page here. If several
+            repos are promoted, all show, in a new order each visit. Searches and filters show results only.
           </li>
           <li>
-            Any public repo on the board, or any public GitHub repo: one not on the board yet is scored at checkout and
-            shows without a rank.
+            Any public repo on the board, or any public GitHub repo Live Score can score: one not on the board yet is
+            scored at checkout and shows without a rank.
           </li>
           <li>
             ${PROMOTE_PRICE_USD} once, in US dollars, for {PROMOTE_DAYS} days. Nothing renews; buying again for a repo

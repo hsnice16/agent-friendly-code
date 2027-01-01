@@ -8,7 +8,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
     "SWE-bench tests fixing GitHub issues; Terminal-Bench tests terminal tasks. Compare five benchmarks, where Claude Code and Codex rank, and how to read them.",
   lead: "Coding agent benchmarks run a model, usually inside an agent harness, on a fixed set of tasks and count how many it solves: SWE-bench and its successors use real GitHub issues, Terminal-Bench uses terminal tasks, Aider Polyglot uses programming exercises. They rank models and agents on the benchmark's own repos, not how well yours is set up for one.",
   published: "2026-11-16",
-  updated: "2026-12-29",
+  updated: "2027-01-01",
   about: [
     "SWE-bench",
     "Terminal-Bench",
@@ -72,7 +72,7 @@ export const CODING_AGENT_BENCHMARKS: Guide = {
         },
         {
           kind: "p",
-          text: "tbench.ai's leaderboard now shows Terminal-Bench 4.1: [4.0](https://www.tbench.ai/news/terminal-bench-4-0) removed 8 saturated, leaked or broken tasks and [4.1](https://www.tbench.ai/news/terminal-bench-4-1) fixed the verifiers. Check which version a quoted score used.",
+          text: "tbench.ai's leaderboard now shows Terminal-Bench 4.1: [4.0](https://www.tbench.ai/news/terminal-bench-4-0) removed 8 saturated, refused, leaked or broken tasks and [4.1](https://www.tbench.ai/news/terminal-bench-4-1) fixed the verifiers. Check which version a quoted score used.",
         },
       ],
     },

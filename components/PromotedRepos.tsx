@@ -7,6 +7,7 @@ import type { ModelId } from "@/lib/scoring/weights";
 import { PROMOTE_PATH } from "@/lib/sponsors/config";
 import type { PublicPromotion } from "@/lib/sponsors/promoted";
 import { rememberPromotedVisit } from "@/lib/sponsors/promoted-visits";
+import { hostLabel } from "@/lib/utils/format";
 import { BadgeAdoptedTag } from "./BadgeAdoptedTag";
 import { BoardRowCells } from "./BoardRowCells";
 import { Medal } from "./Medal";
@@ -110,14 +111,17 @@ export function PromotedRows({ model, house }: { model: ModelId | "overall"; hou
         <BoardRowCells
           repo={p}
           href={p.path}
-          label={`View ${p.owner}/${p.name} details (promoted)`}
+          label={`Open ${p.owner}/${p.name} on ${hostLabel(p.host)} (promoted, new tab)`}
           score={score}
-          onClick={(e) => {
-            // Another tab has its own memory, so a mark left here would only catch a later, unrelated visit.
-            if (isPlainClick(e)) rememberPromotedVisit(p, params(p));
-            track({ name: "promoted_click", ...params(p) });
+          promoted={{
+            paid: !p.house,
+            onOpen: () => track({ name: "promoted_open_click", ...params(p) }),
+            onScore: (e) => {
+              // Another tab has its own memory, so a mark left here would only catch a later, unrelated visit.
+              if (isPlainClick(e)) rememberPromotedVisit(p, params(p));
+              track({ name: "promoted_click", ...params(p) });
+            },
           }}
-          onOpenClick={() => track({ name: "promoted_open_click", ...params(p) })}
         >
           {p.badge && <BadgeAdoptedTag />}
         </BoardRowCells>
@@ -137,7 +141,7 @@ function PromotedTag({ house }: { house: boolean }) {
       prefetch={false}
       event={{ name: "promote_nudge_click", page: "board", at: "tag" }}
       aria-label={`Promoted: ${what} Promote your repo`}
-      data-promo-tag
+      data-own-target
       // In the corner the row's padding leaves empty, so it takes no space of its own.
       // On touch the 13px chip grows its hit area down and right, so a near miss doesn't open the repo.
       className="group/tag max-sm:after:absolute max-sm:after:top-0 max-sm:after:-right-3 max-sm:after:-bottom-3 max-sm:after:left-0 absolute top-0 left-0 z-10 hover:z-20 focus-visible:z-20 rounded-br-md bg-linear-to-r from-promo-from to-promo-to px-1.5 py-[2px] text-[9px] leading-none font-semibold tracking-[0.08em] text-accent-ink uppercase"

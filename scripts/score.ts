@@ -8,6 +8,7 @@ import { detectBadgeEmbed } from "../lib/badge-adoption";
 import { shallowClone } from "../lib/clients/git";
 import { fetchRepoMetaOrPrivate, parseRepoUrl } from "../lib/clients/github";
 import { saveScoredRepo } from "../lib/db";
+import { findLeaks } from "../lib/db-leaks";
 import { scoreRepo } from "../lib/scoring/scorer";
 import { PRIVATE_EXIT_CODE } from "../lib/seeds";
 
@@ -99,6 +100,16 @@ async function scoreCommand(target: string): Promise<void> {
   // A local path is not a public repo: its row would list on the board and
   // write the caller's absolute path into the committed database.
   if (host !== "local") {
+    // Checked per repo: a folder called `Users` would otherwise fail the whole file's
+    // check, and no repo's new score would be published.
+    const stored = [
+      about?.description,
+      ...(about?.topics ?? []),
+      ...result.signals.flatMap((s) => [s.detail, s.matchedPath]),
+    ];
+    const leak = findLeaks(Buffer.from(stored.filter(Boolean).join("\n")))[0];
+    if (leak) throw new Error(`${url} not saved: its data reads as a ${leak.label} (${leak.match})`);
+
     saveScoredRepo({
       url,
       host,

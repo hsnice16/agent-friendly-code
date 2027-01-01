@@ -14,7 +14,10 @@ if (!/^pay_[A-Za-z0-9]{1,64}$/.test(paymentId)) {
   process.exit(1);
 }
 // Without the store's credentials this would "succeed" on an empty in-memory store.
-if (!(process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL)) {
+if (
+  !(process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL) ||
+  !(process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN)
+) {
   console.error("Set KV_REST_API_URL and KV_REST_API_TOKEN to the store to change.");
   process.exit(1);
 }

@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 
-import { compactStars } from "@/lib/utils/format";
+import { compactStars, hostLabel } from "@/lib/utils/format";
 import { sanitizeDescription } from "@/lib/utils/repo-about";
 
 import { HostPill } from "./HostPill";
@@ -23,27 +23,44 @@ export function BoardRowCells({
   href,
   label,
   score,
-  onClick,
-  onOpenClick,
+  promoted,
   children,
 }: {
   repo: Repo;
   href: string;
   label: string;
   score: number | null;
-  onClick?: (e: MouseEvent) => void;
-  onOpenClick?: () => void;
+  /** The row opens the repo on its host, which is what a promotion buys; `href` moves to the score. */
+  promoted?: { paid: boolean; onOpen: () => void; onScore: (e: MouseEvent) => void };
   /** Tags after the host pill. */
   children?: ReactNode;
 }) {
   const description = sanitizeDescription(repo.description);
+  // A promoted link sends no `noreferrer`, so the host's traffic page shows the buyer visits from here.
+  const rel = promoted ? `${promoted.paid ? "sponsored " : ""}noopener` : "noopener noreferrer";
   return (
     <>
       <td>
-        <IntentLink href={href} aria-label={label} className="ink-link cover-link" onClick={onClick}>
-          {repo.owner}/<wbr />
-          {repo.name}
-        </IntentLink>
+        {promoted ? (
+          <a
+            href={repo.url}
+            rel={rel}
+            target="_blank"
+            aria-label={label}
+            className="ink-link cover-link"
+            onClick={promoted.onOpen}
+          >
+            {repo.owner}/<wbr />
+            {repo.name}
+            {/* Phones hide the last column, and with it the sign that the row leaves the site. */}
+            <span aria-hidden="true" className="icon-out ml-1 sm:hidden" />
+          </a>
+        ) : (
+          <IntentLink href={href} aria-label={label} className="ink-link cover-link">
+            {repo.owner}/<wbr />
+            {repo.name}
+          </IntentLink>
+        )}
         <OwnRepoTag repo={repo} />
         <HostPill host={repo.host} />
         {children}
@@ -54,17 +71,32 @@ export function BoardRowCells({
         <span>{compactStars(repo.stars)}</span>
       </td>
       <td>
-        <ScoreCell score={score} />
+        {promoted ? (
+          <IntentLink
+            href={href}
+            aria-label={`Score ${(score ?? 0).toFixed(1)}: see what ${repo.owner}/${repo.name} was checked on`}
+            className="tap-target relative block transition-opacity hover:opacity-70"
+            data-own-target
+            onClick={promoted.onScore}
+          >
+            <ScoreCell score={score} />
+          </IntentLink>
+        ) : (
+          <ScoreCell score={score} />
+        )}
       </td>
       {/* Below `sm` the table would scroll sideways; the repo page links the host anyway. */}
       <td>
         <a
           href={repo.url}
-          rel="noopener noreferrer"
+          rel={rel}
           target="_blank"
-          aria-label={`Open ${repo.owner}/${repo.name} on ${repo.host} (new tab)`}
+          // A promoted row's name already is this link.
+          {...(promoted
+            ? { "aria-hidden": true, tabIndex: -1 }
+            : { "aria-label": `Open ${repo.owner}/${repo.name} on ${hostLabel(repo.host)} (new tab)` })}
           className="dim-link"
-          onClick={onOpenClick}
+          onClick={promoted?.onOpen}
         >
           open <span aria-hidden="true" className="icon-out" />
         </a>

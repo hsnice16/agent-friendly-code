@@ -161,11 +161,11 @@ export const REPO_BASIC_CHECKS: Record<string, CheckContent> = {
   },
   size: {
     published: "2026-10-12",
-    updated: "2026-12-19",
+    updated: "2027-01-01",
     title: "Codebase size: how large repos strain AI coding agents",
     description:
       "Why very large repos are harder for AI coding agents, how we count files, and how popular open source repos are spread across the size bands.",
-    what: "This check counts the repo's files, skipping dotfiles, anything `.gitignore` excludes, and vendored or build folders such as `node_modules`, `vendor`, `target`, `dist` and `build`.",
+    what: "This check counts the repo's files down to 8 folders deep, skipping dotfiles, anything `.gitignore` excludes, and vendored or build folders such as `node_modules`, `vendor`, `target`, `dist` and `build`.",
     why: "An agent holds only part of a large codebase in context. The more files, the harder it is to find the right ones and the easier to miss code a change affects.",
     scoring: [
       "Full pass: 50 to 499 files.",

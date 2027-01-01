@@ -32,7 +32,7 @@ export const SCORE_FAQ: FaqItem[] = [
   },
   {
     q: "Do you save or list my repo anywhere?",
-    a: "No. The result is only cached on our servers, and refreshed after an hour. Nothing goes into our database or onto the leaderboard, and search engines are told not to index it. Your list of scored repos stays in your browser.",
+    a: "Not in our database or on the leaderboard. The result is cached on our servers and refreshed after an hour, and analytics records the page address, which names the repo. Search engines are told not to index it. Your list of scored repos stays in your browser.",
   },
   {
     q: "How up to date is the score?",

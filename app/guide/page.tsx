@@ -67,7 +67,7 @@ const TOOLS = [
   { href: "/score", label: "Live Score", note: "paste a public GitHub URL" },
   { href: GENERATOR_PATH, label: "AGENTS.md generator", note: "a starter drafted from the scan" },
   { href: "/skill", label: "Agent Skill", note: "scores the repo you're in, locally" },
-  { href: "/action", label: "GitHub Action", note: "comments the score change on every pull request" },
+  { href: "/action", label: "GitHub Action", note: "comments the score change on pull requests" },
 ];
 
 export default function GuidePage() {

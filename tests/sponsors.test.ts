@@ -4,6 +4,7 @@ import { beforeEach, describe, it } from "node:test";
 
 import { dodoConfig, verifyWebhook } from "../lib/sponsors/dodo";
 import { resetMemoryKv, sponsorKv } from "../lib/sponsors/kv";
+import { sponsorLink } from "../lib/sponsors/link";
 import { siteKey, visitorKey } from "../lib/sponsors/request";
 import {
   checkoutAllowed,
@@ -44,6 +45,20 @@ function event(type: string, payment: string, data: Record<string, unknown> = {}
 
 const paid = (payment: string, sponsorId: string) =>
   handlePaymentEvent(event("payment.succeeded", payment, { metadata: { sponsor_id: sponsorId } }), paidForAll);
+
+describe("sponsor link", () => {
+  it("adds ref without re-encoding the sponsor's own query", () => {
+    const ref = "ref=agentfriendlycode.com";
+    for (const [url, want] of [
+      ["https://acme.dev/", `https://acme.dev/?${ref}`],
+      ["https://acme.dev/?/docs/a", `https://acme.dev/?/docs/a&${ref}`],
+      ["https://acme.dev/?page&q=a%20b#top", `https://acme.dev/?page&q=a%20b&${ref}#top`],
+      ["https://acme.dev/?ref=mine", "https://acme.dev/?ref=mine"],
+    ]) {
+      assert.equal(sponsorLink(url).href, want);
+    }
+  });
+});
 
 describe("sponsor input", () => {
   it("accepts only public https links", () => {
@@ -329,5 +344,11 @@ describe("sponsor guards", () => {
     }
     assert.equal(allowed, 24);
     assert.equal(siteKey(new Headers({ "x-real-ip": "203.0.113.7" }), "s"), null);
+
+    // Refused from memory: a fresh visitor there costs the store nothing.
+    const h = new Headers({ "x-real-ip": "2001:db8:1:ffff::1" });
+    const visitor = visitorKey(h, "s") as string;
+    assert.equal(await checkoutAllowed(visitor, siteKey(h, "s")), false);
+    assert.equal(await sponsorKv().get(`sponsor:rate:${visitor}`), null);
   });
 });

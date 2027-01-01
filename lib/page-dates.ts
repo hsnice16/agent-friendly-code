@@ -37,16 +37,16 @@ export function pageModified(copy: string, rows: Dated[] = [], ...also: (string 
 const COPY = {
   frameworkGuides: "2026-12-25",
   languageGuides: "2026-11-16",
-  examples: "2026-12-19",
+  examples: "2027-01-01",
   vsClaudeMd: "2026-12-25",
   vsAgentsMd: "2026-12-25",
-  agents: "2026-12-29",
-  sizeReport: "2026-12-25",
+  agents: "2027-01-01",
+  sizeReport: "2027-01-01",
   contribute: "2026-12-25",
   languageHub: "2026-12-23",
   topicHub: "2026-12-23",
-  guideHub: "2026-12-23",
-  modelSetup: "2026-12-29",
+  guideHub: "2027-01-01",
+  modelSetup: "2027-01-01",
 };
 
 export const frameworkModified = (f: { rows: Dated[]; guide: { published: string } }) =>

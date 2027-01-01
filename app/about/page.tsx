@@ -65,12 +65,12 @@ export default function AboutPage() {
           <PanelHeading>The work behind it</PanelHeading>
           <ul className="m-0 ml-5 list-disc text-[14.5px] leading-relaxed text-ink-dim">
             <li>
-              A scorer of {SIGNALS.length} file checks, weighted for each of {MODELS.length} agents from that
-              agent&apos;s own docs. The{" "}
+              A scorer of {SIGNALS.length} file checks, weighted for each of {MODELS.length} agents by what it looks
+              for. The{" "}
               <IntentLink href="/methodology#agents" className="prose-link">
                 methodology
               </IntentLink>{" "}
-              links the docs behind each weight.
+              links each agent&apos;s docs.
             </li>
             <li>
               {count} repos, rescored daily. Every score is committed to the repo, so its git history shows how each one

@@ -23,5 +23,5 @@ export const REFUNDS_ANCHOR = "refunds";
 
 /** Sponsors and promotions change without a deploy; a few minutes stale is fine. */
 export const SPONSORS_CACHE_CONTROL = "public, max-age=60, s-maxage=300, stale-while-revalidate=300";
-/** A day at most: an ended slot's logo must go with it (privacy policy). */
-export const LOGO_CACHE_CONTROL = "public, max-age=86400, s-maxage=86400";
+/** Short, so a logo taken down for abuse stops being served soon after its slot does. */
+export const LOGO_CACHE_CONTROL = "public, max-age=3600, s-maxage=3600";

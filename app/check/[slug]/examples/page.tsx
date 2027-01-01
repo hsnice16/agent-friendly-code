@@ -232,7 +232,7 @@ export default async function AgentsMdExamplesPage({ params }: { params: Promise
             <IntentLink href="/methodology" className="prose-link">
               methodology
             </IntentLink>{" "}
-            links the docs behind each weight.
+            links each agent&apos;s docs.
           </p>
         </Panel>
       </div>

@@ -53,14 +53,14 @@ import { APP_URL } from "@/lib/version";
 
 // Pages that show no date of their own; bump one when its copy changes. The board
 // counts on /check, /language and /score don't move them (lib/page-dates.ts says why).
-const ACTION_UPDATED = "2026-12-23";
+const ACTION_UPDATED = "2027-01-01";
 const SKILL_UPDATED = "2026-12-25";
 const METHODOLOGY_UPDATED = "2026-12-25";
-const ABOUT_UPDATED = "2026-12-19";
+const ABOUT_UPDATED = "2027-01-01";
 const ROADMAP_UPDATED = "2026-12-23";
-const SCORE_UPDATED = "2026-12-30";
+const SCORE_UPDATED = "2027-01-01";
 const PACKAGE_UPDATED = "2026-12-19";
-const GENERATOR_UPDATED = "2026-12-19";
+const GENERATOR_UPDATED = "2027-01-01";
 const LANGUAGES_UPDATED = "2026-11-25";
 const CHECKS_UPDATED = "2026-11-18";
 

@@ -93,11 +93,11 @@ export default function TermsPage() {
         <Panel>
           <PanelHeading>Intellectual property</PanelHeading>
           <p className="m-0 text-[14.5px] leading-relaxed text-ink-dim">
-            The Service&apos;s source code is released under the MIT License (see{" "}
-            <ExternalLink href={`${REPO_URL}/blob/main/LICENSE`}>LICENSE</ExternalLink>). The textual content and visual
-            design of this Service are © Himanshu Singh and provided for personal, non-commercial reading. All
-            third-party trademarks (Claude Code, Grok Build, Cursor, Devin, Codex, Gemini, Kimi, Aider, OpenHands, Pi,
-            GitHub, GitLab, Bitbucket, and others) belong to their respective owners.
+            The Service&apos;s source code, text and data are released under the MIT License (see{" "}
+            <ExternalLink href={`${REPO_URL}/blob/main/LICENSE`}>LICENSE</ExternalLink>). Text quoted from a listed repo
+            stays under that repo&apos;s own license. All third-party trademarks (Claude Code, Grok Build, Cursor,
+            Devin, Codex, Gemini, Kimi, Aider, OpenHands, Pi, GitHub, GitLab, Bitbucket, and others) belong to their
+            respective owners.
           </p>
         </Panel>
       </div>

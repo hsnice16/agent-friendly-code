@@ -134,20 +134,22 @@ const refusedUntil = new Map<string, number>();
 /** False once this visitor, or the /48 around them (`siteKey`), has opened too many checkouts. */
 export async function checkoutAllowed(visitor: string, site: string | null = null): Promise<boolean> {
   const now = Date.now();
-  if ((refusedUntil.get(visitor) ?? 0) > now) return false;
+  if ([visitor, site].some((k) => k && (refusedUntil.get(k) ?? 0) > now)) return false;
   const kv = sponsorKv();
   const [hour, day] = await Promise.all([
     kv.incr(hourKey(visitor), 60 * 60),
     kv.incr(`sponsor:rate-day:${visitor}`, DAY_SECONDS),
   ]);
-  let allowed = hour <= CHECKOUTS_PER_HOUR && day <= CHECKOUTS_PER_DAY;
+  let refused = hour <= CHECKOUTS_PER_HOUR && day <= CHECKOUTS_PER_DAY ? null : visitor;
   // Counted only for a visitor within their own limit, so one person's retries can't use up their neighbours'.
-  if (allowed && site) allowed = (await kv.incr(`sponsor:rate-site:${site}`, DAY_SECONDS)) <= CHECKOUTS_PER_SITE_DAY;
-  if (!allowed) {
-    if (refusedUntil.size >= 10_000) refusedUntil.clear();
-    refusedUntil.set(visitor, now + REFUSED_MS);
+  if (!refused && site && (await kv.incr(`sponsor:rate-site:${site}`, DAY_SECONDS)) > CHECKOUTS_PER_SITE_DAY) {
+    refused = site;
   }
-  return allowed;
+  if (refused) {
+    if (refusedUntil.size >= 10_000) refusedUntil.clear();
+    refusedUntil.set(refused, now + REFUSED_MS);
+  }
+  return !refused;
 }
 
 /**

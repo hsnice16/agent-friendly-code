@@ -7,7 +7,7 @@ import { liveScorePath, repoPath } from "@/lib/utils/repo-path";
 
 import { IntentLink } from "./IntentLink";
 
-/** A returning visitor's last repo, in place of `children`: one line for one line, so the board doesn't move. */
+/** A returning visitor's last repo, in place of `children` at the same height, so the board doesn't move. */
 export function HomeRecents({ children }: { children: ReactNode }) {
   const [last, setLast] = useState<RecentScore | null>(null);
 
@@ -18,7 +18,7 @@ export function HomeRecents({ children }: { children: ReactNode }) {
   if (!last) return children;
 
   return (
-    <p className="m-0 mt-2.5 flex items-baseline gap-x-1.5 text-[13px] text-muted">
+    <p className="m-0 mt-2.5 flex items-baseline gap-x-1.5 max-sm:min-h-[49px] text-[13px] text-muted">
       <span className="shrink-0">Check again:</span>
       <IntentLink
         href={last.board ? repoPath(last) : liveScorePath(last)}

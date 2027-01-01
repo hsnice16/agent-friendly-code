@@ -9,7 +9,7 @@ const LABEL = "GEMINI.md";
 // path fetches no other file's content, so any other would break parity.
 const IMPORTABLE = ["AGENTS.md", "CLAUDE.md", "AGENT.md"];
 
-// Gemini CLI skips imports in code blocks. A fence opens on a ``` or ~~~ line
+// Gemini CLI and Claude Code skip imports in code blocks. A fence opens on a ``` or ~~~ line
 // and closes on the next bare one; an opener that never closes is ignored.
 // Line by line, not one regex: a lazy fence pattern rescans the rest of the
 // file from every unclosed opener, which a hostile file turns into minutes.
@@ -20,13 +20,20 @@ const IMPORT = /^[ \t]*@(?:\.\/)?([^\s/]+\.md)[ \t]*\r?$/i;
 // Repeated imports could otherwise grow the text without bound.
 const MAX_EXPANDED = 4 * MAX_READ_BYTES;
 
-export function withImports(repo: string, text: string): string {
-  const lines = text.split("\n");
+/** For each line, the last line of the code block it opens, or -1. */
+export function fenceEnds(lines: string[]): number[] {
   // nextClose[i]: the first bare fence line at or after i, so each lookup is O(1).
   const nextClose = new Array<number>(lines.length + 1).fill(-1);
   for (let i = lines.length - 1; i >= 0; i--) {
     nextClose[i] = FENCE_CLOSE.test(lines[i]) ? i : nextClose[i + 1];
   }
+
+  return lines.map((line, i) => (FENCE_OPEN.test(line) ? nextClose[i + 1] : -1));
+}
+
+function withImports(repo: string, text: string): string {
+  const lines = text.split("\n");
+  const ends = fenceEnds(lines);
 
   const imported = new Map<string, string | null>();
   const out: string[] = [];
@@ -37,7 +44,7 @@ export function withImports(repo: string, text: string): string {
   };
 
   for (let i = 0; i < lines.length; i++) {
-    const close = i < lines.length - 1 && FENCE_OPEN.test(lines[i]) ? nextClose[i + 1] : -1;
+    const close = ends[i];
     if (close >= 0) {
       for (let j = i; j <= close; j++) push(lines[j]);
       i = close;

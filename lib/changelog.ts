@@ -12,6 +12,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    label: "0.10.4",
+    date: "2027-01-01",
+    title: "Promoted rows open the repo",
+    highlights: [
+      "A promoted repo's row opens the repo itself on GitHub, GitLab or Bitbucket; its score links to its page here.",
+      "Claude Code's score counts an AGENTS.md that CLAUDE.md imports mid-sentence or from `.claude/`, as Claude Code does.",
+      "The home page's Live Score box offers an example score in one click.",
+    ],
+  },
+  {
     label: "0.10.3",
     date: "2026-12-29",
     title: "Forms that keep what you typed",

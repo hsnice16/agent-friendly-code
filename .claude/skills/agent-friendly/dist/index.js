@@ -1004,17 +1004,18 @@ function scoreOneModel(profile, signals) {
 // Some signals return absolute paths. Relativised once here so no stored or
 // rendered path carries the scanner's filesystem layout.
 function toRelative(repoPath, p) {
-    if (!p) {
+    if (!p || !(0, node_path_1.isAbsolute)(p)) {
         return p;
     }
     const rel = (0, node_path_1.relative)(repoPath, p);
     return rel.startsWith("..") ? p : rel || ".";
 }
 function scoreRepo(repoPath, models = weights_1.MODELS) {
-    const rawSignals = (0, signals_1.runAllSignals)(repoPath);
+    const root = (0, node_path_1.resolve)(repoPath);
+    const rawSignals = (0, signals_1.runAllSignals)(root);
     const signals = rawSignals.map((s) => ({
         ...s,
-        matchedPath: toRelative(repoPath, s.matchedPath),
+        matchedPath: toRelative(root, s.matchedPath),
     }));
     const modelScores = models.map((m) => scoreOneModel(m, signals));
     const overall = modelScores.length === 0
@@ -1186,6 +1187,10 @@ const PI_FILES = ["AGENTS.override.md", "AGENTS.md", "CLAUDE.md"];
 // Claude Code reads AGENTS.md only when there is no CLAUDE.md, or through a CLAUDE.md
 // import: a CLAUDE.md that just links to AGENTS.md leaves it unread.
 const CLAUDE_FILES = ["CLAUDE.md", ".claude/CLAUDE.md"];
+// Anywhere in a line, unlike Gemini CLI's. Bounded, since a long run of backticks
+// would otherwise backtrack quadratically.
+const CLAUDE_IMPORT = /(?:^|\s)@(\S+)/g;
+const CODE_SPAN = /(`{1,8})[^`]*\1/g;
 // An empty stub must not hide a full file after it.
 function firstWithContent(repo, candidates) {
     let matched = null;
@@ -1208,15 +1213,42 @@ function piReads(repo) {
     const matched = (0, helpers_1.firstFile)(repo, PI_FILES);
     return { matched, len: matched ? (0, helpers_1.readSafe)(matched, repo).trim().length : 0 };
 }
+/** Length of a file plus what it imports. Claude Code resolves an import from the importing file's folder. */
+function claudeLength(repo, rel, seen) {
+    const text = (0, helpers_1.readSafe)((0, node_path_1.join)(repo, rel), repo).trim();
+    const lines = text.split("\n");
+    const ends = (0, gemini_md_1.fenceEnds)(lines);
+    let len = text.length;
+    for (let i = 0; i < lines.length; i++) {
+        if (ends[i] >= 0) {
+            i = ends[i];
+            continue;
+        }
+        for (const [, path] of lines[i].replace(CODE_SPAN, "`").matchAll(CLAUDE_IMPORT)) {
+            if (path.startsWith("/"))
+                continue;
+            const target = node_path_1.posix.join(node_path_1.posix.dirname(rel), path).toLowerCase();
+            // Only these: the live-score path fetches no other file's content.
+            if (seen.has(target) || !CANDIDATES.some((c) => c.toLowerCase() === target))
+                continue;
+            seen.add(target);
+            const hit = (0, helpers_1.resolveRelative)(repo, target);
+            if (hit && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, hit)))
+                len += claudeLength(repo, hit, seen) - path.length - 1;
+        }
+    }
+    return len;
+}
 function claudeReads(repo) {
     const files = CLAUDE_FILES.flatMap((c) => {
         const rel = (0, helpers_1.resolveRelative)(repo, c);
-        return rel && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, rel)) ? [(0, node_path_1.join)(repo, rel)] : [];
+        return rel && (0, helpers_1.isFileEntry)(repo, (0, node_path_1.join)(repo, rel)) ? [rel] : [];
     });
     if (files.length === 0)
         return firstWithContent(repo, ["AGENTS.md", ".claude/AGENTS.md"]);
-    const len = files.reduce((n, f) => n + (0, gemini_md_1.withImports)(repo, (0, helpers_1.readSafe)(f, repo)).trim().length, 0);
-    return { matched: files[0], len };
+    const seen = new Set(files.map((f) => f.toLowerCase()));
+    const len = files.reduce((n, f) => n + claudeLength(repo, f, seen), 0);
+    return { matched: (0, node_path_1.join)(repo, files[0]), len };
 }
 function grade({ matched, len }) {
     if (!matched)
@@ -1888,14 +1920,14 @@ exports.devEnv = {
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.geminiMd = void 0;
-exports.withImports = withImports;
+exports.fenceEnds = fenceEnds;
 const node_path_1 = __nccwpck_require__(760);
 const helpers_1 = __nccwpck_require__(742);
 const LABEL = "GEMINI.md";
 // Gemini CLI inlines `@file.md` imports. Only these are followed: the live-score
 // path fetches no other file's content, so any other would break parity.
 const IMPORTABLE = ["AGENTS.md", "CLAUDE.md", "AGENT.md"];
-// Gemini CLI skips imports in code blocks. A fence opens on a ``` or ~~~ line
+// Gemini CLI and Claude Code skip imports in code blocks. A fence opens on a ``` or ~~~ line
 // and closes on the next bare one; an opener that never closes is ignored.
 // Line by line, not one regex: a lazy fence pattern rescans the rest of the
 // file from every unclosed opener, which a hostile file turns into minutes.
@@ -1904,13 +1936,18 @@ const FENCE_CLOSE = /^[ \t]*(?:```|~~~)[ \t]*\r?$/;
 const IMPORT = /^[ \t]*@(?:\.\/)?([^\s/]+\.md)[ \t]*\r?$/i;
 // Repeated imports could otherwise grow the text without bound.
 const MAX_EXPANDED = 4 * helpers_1.MAX_READ_BYTES;
-function withImports(repo, text) {
-    const lines = text.split("\n");
+/** For each line, the last line of the code block it opens, or -1. */
+function fenceEnds(lines) {
     // nextClose[i]: the first bare fence line at or after i, so each lookup is O(1).
     const nextClose = new Array(lines.length + 1).fill(-1);
     for (let i = lines.length - 1; i >= 0; i--) {
         nextClose[i] = FENCE_CLOSE.test(lines[i]) ? i : nextClose[i + 1];
     }
+    return lines.map((line, i) => (FENCE_OPEN.test(line) ? nextClose[i + 1] : -1));
+}
+function withImports(repo, text) {
+    const lines = text.split("\n");
+    const ends = fenceEnds(lines);
     const imported = new Map();
     const out = [];
     let size = 0;
@@ -1920,7 +1957,7 @@ function withImports(repo, text) {
         size += s.length + 1;
     };
     for (let i = 0; i < lines.length; i++) {
-        const close = i < lines.length - 1 && FENCE_OPEN.test(lines[i]) ? nextClose[i + 1] : -1;
+        const close = ends[i];
         if (close >= 0) {
             for (let j = i; j <= close; j++)
                 push(lines[j]);

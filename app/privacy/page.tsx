@@ -32,7 +32,8 @@ export default function PrivacyPage() {
           Changed on December 23, 2026: we no longer keep a sponsor&apos;s email, we keep the checkout-limit hash for up
           to a day (was an hour), we count hovers on sponsor slots, repo promotions are sold, and your theme choice,
           previous scores, last submitted repo and sponsor form text are kept in your browser. Changed on December 30,
-          2026: we count clicks from a promoted repo to its host.
+          2026: we count clicks from a promoted repo to its host. Changed on January 1, 2027: we count clicks on the
+          home page&apos;s example score.
         </p>
       </PageHeader>
 
@@ -56,8 +57,8 @@ export default function PrivacyPage() {
               addresses, to measure aggregate traffic patterns — page views, leaderboard searches (the words searched
               and how many repos matched), filter and sort changes, Live Score submissions and results, package lookups,
               clicks on the share, badge, copy, agent, theme switch, Promote, Advertise, &ldquo;Score your repo&rdquo;,
-              skill, skills.sh, Action, AGENTS.md generator, starter-draft, &ldquo;See what to fix&rdquo; and
-              booking-notice buttons, starting the sponsor form, starting or returning from a checkout, referrers,
+              example score, skill, skills.sh, Action, AGENTS.md generator, starter-draft, &ldquo;See what to fix&rdquo;
+              and booking-notice buttons, starting the sponsor form, starting or returning from a checkout, referrers,
               approximate location, device and browser type, and time on page. This data is not used to identify
               individual visitors.
             </li>
@@ -95,8 +96,8 @@ export default function PrivacyPage() {
               <strong className="text-ink">Browser storage.</strong> The repositories you scored, with their latest and
               previous scores, the site's latest release as of your last visit, your theme choice and your analytics
               choice are kept in your browser&apos;s localStorage, and the last repository you submitted and the text of
-              a sponsor form you sent to checkout in its sessionStorage, which ends with the tab. These stored copies
-              are never sent to us, and clearing site data for this site removes them.
+              a sponsor form you started in its sessionStorage, which ends with the tab. These stored copies are never
+              sent to us, and clearing site data for this site removes them.
             </li>
           </ul>
 
@@ -184,7 +185,7 @@ export default function PrivacyPage() {
           <p className="mt-3 text-[14.5px] leading-relaxed text-ink-dim">
             If you promote a repo, we store the repo, its public description, scores, ranks and star count, whether it
             shows our badge, and your payment id, on the same deletion schedule. Views and clicks of promoted repos, and
-            clicks on to the repo&apos;s host from a page opened through one, are counted the same way.
+            clicks on to the repo&apos;s host, from the row or a page opened through it, are counted the same way.
           </p>
         </Panel>
       </div>
