@@ -23,6 +23,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: hsnice16/agent-friendly-action@5287e9b212a740022c84d4885bc3b710bc459fd8 # v0.1.18
+      - uses: hsnice16/agent-friendly-action@126e1fd3edf37cb3d58f00083a2c00412755ba9d # v0.1.19
         with:
           comment: on-change

@@ -2,7 +2,7 @@
 
 **Status**: released
 
-A patch, with skill 0.1.19: Claude Code imports resolve from the importing file, anywhere in a line. No weights changed.
+A patch, with action and skill 0.1.19: Claude Code imports resolve from the importing file, anywhere in a line. No weights changed.
 
 ## Shipped
 
