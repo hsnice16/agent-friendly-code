@@ -2,7 +2,7 @@
   "repos": {
     "https://github.com/a2ui-project/a2ui": {"agentsMd":["2026-12-23","2026-12-23"],"agentSkills":["2026-12-23","2026-12-23"]},
     "https://github.com/aaif-goose/goose": {"agentsMd":["2026-06-02","2026-06-02"]},
-    "https://github.com/abhigyanpatwari/gitnexus": {"agentsMd":["2026-12-23","2026-12-23"],"cursorRules":["2026-12-23","2026-12-23"]},
+    "https://github.com/abhigyanpatwari/gitnexus": {"agentsMd":["2026-12-23","2026-12-23"],"cursorRules":["2026-12-23","2026-12-23"],"agentSkills":["2026-12-23","2027-01-01"]},
     "https://github.com/ag-ui-protocol/ag-ui": {"agentsMd":["2026-12-23","2026-12-23"],"cursorRules":["2026-12-23","2026-12-23"]},
     "https://github.com/aio-libs/aiohttp": {"agentsMd":["2026-07-15","2026-07-15"]},
     "https://github.com/alibaba/nacos": {"agentsMd":["2026-11-17","2026-11-17"]},
